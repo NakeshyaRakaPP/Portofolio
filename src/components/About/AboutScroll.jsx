@@ -21,7 +21,7 @@ const ABOUT_STEPS = [
     number: '03',
     tag: 'NOW',
     title: 'SHIPPING',
-    text: 'SIM student and IT Developer intern at Telkom, turning that thinking into working products — from a multi-location POS to data-warehouse reporting.',
+    text: 'Good thinking means nothing until it runs. I ship systems that survive real users, real data, and real deadlines.',
     cta: { href: '#works', label: 'See the systems' }
   }
 ];

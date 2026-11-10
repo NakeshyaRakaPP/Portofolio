@@ -738,8 +738,11 @@ export default function ToolsSection() {
    * report BOTH a fine pointer (mouse) and a coarse one (touch).
    */
   useEffect(() => {
-    if (!assemblyReady) return undefined;
-
+    /*
+     * Runs on mount, NOT gated on assemblyReady: floating chips exist
+     * before the bench is assembled, and the hit-test below already
+     * distinguishes docked vs floating via the is-docked class.
+     */
     if (
       window.matchMedia('(hover: none)').matches ||
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -769,11 +772,123 @@ export default function ToolsSection() {
 
     let current = null;
     let raf = null;
+    let pending = null;
+    let lastX = -1;
+    let lastY = -1;
 
     const reset = () => {
       if (current) {
         current.style.transform = '';
+        current.style.transition = '';
+        current.classList.remove('is-tilt-hovered');
         current = null;
+      }
+    };
+
+    const applyTilt = (card, clientX, clientY) => {
+      const rect = card.getBoundingClientRect();
+      const px = (clientX - rect.left) / rect.width - 0.5;
+      const py = (clientY - rect.top) / rect.height - 0.5;
+      const lift = liftFor.get(card) || { x: 0, y: -10 };
+
+      if (current && current !== card) {
+        current.style.transform = '';
+        current.style.transition = '';
+        current.classList.remove('is-tilt-hovered');
+      }
+
+      current = card;
+      current.classList.add('is-tilt-hovered');
+
+      /*
+       * Short transition while tracking: the stylesheet's .25s
+       * transition would leave the tilt perpetually 250ms behind
+       * the cursor, so it never reaches its angle. .1s stays
+       * smooth without the lag.
+       *
+       * Sign convention (CSS: +X right, +Y down, +Z toward viewer):
+       * positive rotateX tips the top edge AWAY, positive rotateY
+       * sends the right edge AWAY — so leaning TOWARD the cursor
+       * needs rotateX = py * k and rotateY = -px * k.
+       */
+      card.style.transition = 'transform .1s ease-out';
+      card.style.transform =
+        `perspective(700px) ` +
+        `translate3d(${lift.x.toFixed(1)}px, ${lift.y.toFixed(1)}px, 0) ` +
+        `rotateX(${(py * 14).toFixed(2)}deg) ` +
+        `rotateY(${(-px * 18).toFixed(2)}deg)`;
+    };
+
+    /*
+     * Floating (not yet docked) cards have pointer-events: none so the
+     * cinematic intro stays undisturbed — they never become the event
+     * target, so hit-test them manually by rectangle. Purely visual:
+     * clicks and drags stay disabled until the bench is live.
+     */
+    const hitTestFloating = (clientX, clientY) => {
+      const cards = document.querySelectorAll(
+        '.workbench-tool-actor:not(.is-docked) .tool-card'
+      );
+
+      for (const card of cards) {
+        const actor = card.closest('.workbench-tool-actor');
+
+        if (
+          !actor ||
+          actor.style.visibility === 'hidden' ||
+          actor.style.opacity === '0'
+        ) {
+          continue;
+        }
+
+        const r = card.getBoundingClientRect();
+
+        if (
+          clientX >= r.left &&
+          clientX <= r.right &&
+          clientY >= r.top &&
+          clientY <= r.bottom
+        ) {
+          return card;
+        }
+      }
+
+      return null;
+    };
+
+    const flush = () => {
+      raf = null;
+
+      if (!pending) return;
+
+      const { x, y } = pending;
+      pending = null;
+
+      /* Docked cards: real hit-testing, respects occlusion. */
+      const el = document.elementFromPoint(x, y);
+      const dockedCard = el?.closest?.(
+        '.workbench-tool-actor.is-docked .tool-card'
+      );
+
+      if (dockedCard) {
+        applyTilt(dockedCard, x, y);
+        return;
+      }
+
+      const floating = hitTestFloating(x, y);
+
+      if (floating) {
+        applyTilt(floating, x, y);
+      } else {
+        reset();
+      }
+    };
+
+    const schedule = (x, y) => {
+      pending = { x, y };
+
+      if (!raf) {
+        raf = requestAnimationFrame(flush);
       }
     };
 
@@ -784,40 +899,21 @@ export default function ToolsSection() {
         return;
       }
 
-      const card = event.target.closest('.tool-card');
+      lastX = event.clientX;
+      lastY = event.clientY;
 
-      if (
-        !card ||
-        !card.closest('.workbench-tool-actor.is-docked')
-      ) {
-        if (!raf) reset();
-        return;
-      }
+      schedule(event.clientX, event.clientY);
+    };
 
-      if (raf) return;
+    const handleScroll = () => {
+      /*
+       * Cards glide on scroll during the intro — re-evaluate under the
+       * parked cursor so the tilt tracks the right card instead of
+       * sticking to empty space.
+       */
+      if (lastX < 0) return;
 
-      const { clientX, clientY } = event;
-      const lift = liftFor.get(card) || { x: 0, y: -10 };
-
-      raf = requestAnimationFrame(() => {
-        raf = null;
-
-        const rect = card.getBoundingClientRect();
-        const px = (clientX - rect.left) / rect.width - 0.5;
-        const py = (clientY - rect.top) / rect.height - 0.5;
-
-        if (current && current !== card) {
-          current.style.transform = '';
-        }
-
-        current = card;
-
-        card.style.transform =
-          `perspective(700px) ` +
-          `translate3d(${lift.x.toFixed(1)}px, ${lift.y.toFixed(1)}px, 0) ` +
-          `rotateX(${(-py * 10).toFixed(2)}deg) ` +
-          `rotateY(${(px * 12).toFixed(2)}deg)`;
-      });
+      schedule(lastX, lastY);
     };
 
     const handlePointerLeave = () => {
@@ -826,12 +922,22 @@ export default function ToolsSection() {
         raf = null;
       }
 
+      pending = null;
+      lastX = -1;
+      lastY = -1;
+
       reset();
     };
 
     document.addEventListener(
       'pointermove',
       handlePointerMove,
+      { passive: true }
+    );
+
+    window.addEventListener(
+      'scroll',
+      handleScroll,
       { passive: true }
     );
 
@@ -846,6 +952,11 @@ export default function ToolsSection() {
         handlePointerMove
       );
 
+      window.removeEventListener(
+        'scroll',
+        handleScroll
+      );
+
       document.documentElement.removeEventListener(
         'mouseleave',
         handlePointerLeave
@@ -853,7 +964,7 @@ export default function ToolsSection() {
 
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [assemblyReady]);
+  }, []);
 
   const renderTargetSlot = tool => (
     <div

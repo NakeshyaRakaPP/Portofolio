@@ -938,3 +938,13 @@
     }
 
 }
+/* =========================================================
+   TILT HOVER INDICATOR — toggled by JS.
+   This is the ONLY hover feedback floating cards can show:
+   they're pointer-events: none, so :hover never fires on them.
+   ========================================================= */
+
+.tool-card.is-tilt-hovered {
+    outline: 2px solid rgba(255, 180, 0, .65);
+    outline-offset: 3px;
+}
