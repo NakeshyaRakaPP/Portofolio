@@ -2,6 +2,8 @@ import { useRef, useState } from 'react';
 import { assets } from '../../data/assets';
 import TextRoll from '../common/TextRoll';
 import Magnetic from '../common/Magnetic';
+import HeroBuild from './HeroBuild';
+import { shouldPlayHeroBuild } from './heroBuildShared';
 
 const ROLES = [
   'SYSTEM ANALYST',
@@ -96,8 +98,15 @@ function SlideToWork() {
 }
 
 export default function Hero() {
+  const headerRef = useRef(null);
+  const [building, setBuilding] = useState(() => shouldPlayHeroBuild());
+
   return (
-    <header id="hero-section" className="hero-system">
+    <header
+      id="hero-section"
+      ref={headerRef}
+      className={`hero-system${building ? ' hero-building' : ''}`}
+    >
       <div
         className="hero-bg-layer"
         data-parallax="0.012"
@@ -108,23 +117,23 @@ export default function Hero() {
       <div className="hero-glow" aria-hidden="true" />
 
       <div className="hero-system-shell">
-        <div className="hero-entry-meta reveal in-left" data-delay="90">
+        <div className="hero-entry-meta reveal in-left" data-delay="90" data-build>
           <span>// ENTRY POINT</span>
           <b>RAKA / 2026</b>
         </div>
 
-        <div className="hero-kicker reveal in-left" data-delay="130">
+        <div className="hero-kicker reveal in-left" data-delay="130" data-build>
           <span>IDEAS</span><i>/</i><span>SYSTEMS</span><i>/</i><span>BETTER TOMORROW</span>
         </div>
 
         <div className="hero-title-wrap" data-parallax="0.022" data-parallax-scroll="0.1">
-          <h1 className="hero-title-big reveal in-zoom" data-delay="0">
+          <h1 className="hero-title-big reveal in-zoom" data-delay="0" data-build>
             <span className="hero-title-solid"><TextRoll>SYSTEM</TextRoll></span>
             <span className="hero-title-outline"><TextRoll>THINKER</TextRoll></span>
           </h1>
         </div>
 
-        <div className="hero-copy reveal in-left" data-delay="460">
+        <div className="hero-copy reveal in-left" data-delay="460" data-build>
           <p>
             I design systems, craft experiences, and turn ideas into meaningful digital solutions.
           </p>
@@ -137,7 +146,7 @@ export default function Hero() {
           </Magnetic>
         </div>
 
-        <div className="hero-profile-zone reveal in-up" data-delay="160">
+        <div className="hero-profile-zone reveal in-up" data-delay="160" data-build>
           <div className="hero-photo-frame" aria-hidden="true" />
           <img
             src={assets.heroProfile}
@@ -149,18 +158,18 @@ export default function Hero() {
           />
         </div>
 
-        <div className="hero-identity-tag reveal in-left" data-delay="560">
+        <div className="hero-identity-tag reveal in-left" data-delay="560" data-build>
           <span>RAKA_01</span>
           <strong>Nakeshya Raka Putra Priyatna</strong>
           <small>Visual System Architect &amp; UI/UX Engineer</small>
         </div>
 
-        <div className="status-badge hero-status reveal in-right" data-delay="620">
+        <div className="status-badge hero-status reveal in-right" data-delay="620" data-build>
           <span className="status-dot" />
           <span>Available for work</span>
         </div>
 
-        <div className="hero-process" aria-hidden="true">
+        <div className="hero-process" aria-hidden="true" data-build>
           <div><b>01</b><span>THINK</span></div>
           <div><b>02</b><span>DESIGN</span></div>
           <div><b>03</b><span>BUILD</span></div>
@@ -184,6 +193,13 @@ export default function Hero() {
           ))}
         </div>
       </div>
+
+      {building && (
+        <HeroBuild
+          rootRef={headerRef}
+          onDone={() => setBuilding(false)}
+        />
+      )}
     </header>
   );
 }

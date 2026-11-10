@@ -1,8 +1,18 @@
 import { useEffect } from 'react';
+import { shouldPlayHeroBuild } from '../components/Hero/heroBuildShared';
 
 export function useReveal() {
   useEffect(() => {
-    const elements = [...document.querySelectorAll('.reveal')];
+    /*
+     * While the hero live-build plays, its [data-build] elements are
+     * owned by the build choreography — the observer must not reveal
+     * them first. Both sides consult the same gate, so they agree.
+     */
+    const heroBuildOwns = shouldPlayHeroBuild();
+
+    const elements = [...document.querySelectorAll('.reveal')].filter(
+      el => !(heroBuildOwns && el.hasAttribute('data-build'))
+    );
     if (!elements.length) return;
 
     elements.forEach(el => {
