@@ -237,10 +237,6 @@ export default function AboutScroll() {
 
         <div className="container about-scroll-container">
           <div className="about-scroll-intro">
-            <div className="about-scroll-eyebrow">
-              // ABOUT ME
-            </div>
-
             <h2
               id="about-scroll-title"
               className="about-scroll-title"

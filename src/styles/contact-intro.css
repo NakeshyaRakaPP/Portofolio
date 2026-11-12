@@ -164,8 +164,8 @@
     font-size:
         clamp(
             4.2rem,
-            9.2vw,
-            10rem
+            9vw,
+            9rem
         );
 
     font-weight: 800;
@@ -210,16 +210,15 @@
 
 
 .contact-scroll-label {
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-meta);
 
-    font-size: .55rem;
-
-    font-weight: 600;
+    font-size: .62rem;
 
     letter-spacing: .18em;
 
-    color:
-        rgba(255, 255, 255, .28);
+    text-transform: uppercase;
+
+    color: var(--text-faint);
 }
 
 

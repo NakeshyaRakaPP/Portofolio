@@ -8,6 +8,7 @@ import Projects from './components/Projects/Projects';
 import Contact from './components/Contact/Contact';
 import CinematicFooter from './components/Footer/CinematicFooter';
 import Loader from './components/common/Loader';
+import PressStart from './components/common/PressStart';
 import CustomCursor from './components/common/CustomCursor';
 import { useReveal } from './hooks/useReveal';
 import { useCounters } from './hooks/useCounters';
@@ -15,6 +16,7 @@ import { useCursor } from './hooks/useCursor';
 import { useParallax } from './hooks/useParallax';
 import { useMagneticText } from './hooks/useMagneticText';
 import { useContactScrollGate } from './hooks/useContactScrollGate';
+import { useSmoothScroll } from './hooks/useSmoothScroll';
 
 export default function HomePage() {
   useEffect(() => {
@@ -27,6 +29,7 @@ export default function HomePage() {
     return () => cancelAnimationFrame(frame);
   }, []);
 
+  useSmoothScroll();
   useReveal();
   useCounters();
   useCursor();
@@ -36,6 +39,7 @@ export default function HomePage() {
 
   return (
     <>
+      <PressStart />
       <Loader />
       <CustomCursor />
       <Navbar />

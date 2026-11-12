@@ -149,7 +149,7 @@
     margin: 0;
     max-width: 900px;
     font-family: var(--font-display);
-    font-size: clamp(3rem, 7vw, 7.6rem);
+    font-size: clamp(3rem, 9vw, 9rem);
     font-weight: 800;
     line-height: .88;
     letter-spacing: -.06em;
@@ -216,8 +216,8 @@
 
 .stats-section {
     position: relative;
-    width: min(calc(100% - 32px), 1320px);
-    margin: clamp(28px, 5vw, 64px) auto;
+    width: min(calc(100% - 32px), 1520px);
+    margin: 16px auto;
     padding: 0;
     border: 0;
 }
@@ -236,7 +236,7 @@
     max-width: none;
     padding: clamp(18px, 2.8vw, 30px);
     border: 1px solid var(--line-color);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-scene);
     background:
         linear-gradient(135deg, var(--surface-glass), transparent),
         var(--surface-1);
@@ -510,6 +510,15 @@
         border-radius: 24px;
     }
 
+    .stats-section {
+        width: calc(100% - 20px);
+        margin: 10px auto;
+    }
+
+    .stats-section .container {
+        border-radius: 24px;
+    }
+
     .about-scroll-sticky {
         top: 0;
         width: calc(100% - 20px);
@@ -584,7 +593,7 @@
 
     .stats-section {
         width: calc(100% - 12px);
-        margin: 18px auto 28px;
+        margin: 6px auto;
     }
 
     .stats-section .container {

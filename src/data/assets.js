@@ -1,5 +1,8 @@
 export const assets = {
   heroProfile: new URL('../img/foto-raka-transparan.webp', import.meta.url).href,
+  heroPortrait: new URL('../img/foto-raka-blazer.webp', import.meta.url).href,
+  heroGlow: new URL('../img/foto-raka-glow.webp', import.meta.url).href,
+
   backgroundTexture: new URL('../img/background-texture.webp', import.meta.url).href,
   relaskaThumb: new URL('../img/thumbnail-relaska.webp', import.meta.url).href,
   logos: {

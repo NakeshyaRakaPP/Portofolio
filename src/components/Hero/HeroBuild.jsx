@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { whenLoaderDone } from './heroBuildShared';
+import { whenReadyToBuild } from './heroBuildShared';
+import { unlockHeroSounds, soundTick, soundType, soundPop, soundChime, soundThump } from './heroSounds';
 
 /*
  * HeroBuild — a swarm of multiplayer-style cursors that rebuilds
@@ -23,6 +24,15 @@ import { whenLoaderDone } from './heroBuildShared';
  *   original copy is restored verbatim if the build is cut short.
  * - A hard timeout and a resize guard guarantee the hero can never
  *   stay hidden or misaligned if anything goes wrong.
+ *
+ * Finale choreography (the poster's centre trio is exempt from
+ * the parallel build):
+ * - The beat circle is the LAST cursor job: after every other
+ *   plan has landed, one agent draws it like any other shape.
+ * - The portrait then rises in from below — no cursor.
+ * - The headline words glide out of the centre to their seats,
+ *   SYSTEM to the left and THINKER to the right, together — no
+ *   cursor either. Their text is never stashed or typed.
  */
 
 const AGENTS = [
@@ -102,8 +112,13 @@ export default function HeroBuild({ rootRef, onDone }) {
     let stopped = false;
     let finished = false;
     let layersDone = 0;
+    const finaleAnims = [];
+    const finaleGhosts = [];
     const timers = new Set();
-    const startWidth = window.innerWidth;
+    let startWidth = window.innerWidth;
+    let guardsArmed = false;
+    let finaleStarted = false;
+    let resizeSettleId = 0;
 
     const later = (fn, ms) => {
       const id = window.setTimeout(() => {
@@ -178,6 +193,8 @@ export default function HeroBuild({ rootRef, onDone }) {
     const statusEl = $('.hero-status');
     const processEl = $('.hero-process');
     const coordEls = [...root.querySelectorAll('.hero-coordinate')];
+    const orbitEl = $('.hero-orbit');
+    const microNoteEl = $('.hero-micro-note');
 
     const metaNodes = prepText(metaEl);
     const kickerNodes = prepText(kickerEl);
@@ -185,10 +202,12 @@ export default function HeroBuild({ rootRef, onDone }) {
     const statusNodes = prepText(statusEl);
     const coordNodes = coordEls.map(el => prepText(el));
 
-    /* Copy is typed by two agents: Alan takes the paragraph,
-       Jean takes the slide CTA and the CV link after him. */
+    /* The copy card is typed by THREE agents in parallel, one
+       per element: Alan takes the paragraph, Jean the slide
+       CTA, Ada the CV link — classified by ancestor. */
     let copyParaNodes = [];
-    let copyActionNodes = [];
+    let copySlideNodes = [];
+    let copyCvNodes = [];
     if (copyEl) {
       pinFrame(copyEl);
       const all = collectText(copyEl);
@@ -196,8 +215,11 @@ export default function HeroBuild({ rootRef, onDone }) {
       all.forEach(item => {
         stashedNodes.push(item);
         item.node.nodeValue = '';
+        const host = item.node.parentElement;
         if (paraSet.has(item.node)) copyParaNodes.push(item);
-        else copyActionNodes.push(item);
+        else if (host?.closest('.hero-slide-cta')) copySlideNodes.push(item);
+        else if (host?.closest('.hero-cv-link')) copyCvNodes.push(item);
+        else copyParaNodes.push(item);
       });
     }
 
@@ -207,30 +229,25 @@ export default function HeroBuild({ rootRef, onDone }) {
       : [];
     if (processEl) pinFrame(processEl);
 
-    /* The headline is special: TextRoll duplicates every letter
-       into a second (roll-over) layer, so its letters are stashed
-       per index and retyped into both layers at once. */
-    const titleJobs = [];
-    if (titleEl) {
-      pinFrame(titleEl);
-      titleEl.querySelectorAll('.text-roll').forEach(roll => {
-        const layers = [...roll.querySelectorAll('.text-roll-layer')];
-        if (!layers.length) return;
-        const firstLetters = [...layers[0].querySelectorAll('.text-roll-letter')];
-        const chars = firstLetters.map(span =>
-          span.firstChild ? span.firstChild.nodeValue : ''
-        );
-        layers.forEach(l =>
-          l.querySelectorAll('.text-roll-letter').forEach(span => {
-            if (span.firstChild) {
-              stashedNodes.push({ node: span.firstChild, text: span.firstChild.nodeValue });
-              span.firstChild.nodeValue = '';
-            }
-          })
-        );
-        titleJobs.push({ layers, chars });
-      });
+    /* The headline is NOT typed any more: its words arrive in
+       the finale with a centre-out glide (see run()). The
+       letters stay in the DOM from the start — which also lets
+       the headline warp measure the real glyphs immediately. */
+
+    /* The portrait waits below its seat for the finale rise;
+       the profile zone itself stays reveal-hidden until then,
+       so this offset is invisible while the swarm works. The
+       offset rides the CSS translate property, NOT transform:
+       the page parallax owns the img's transform and rewrites
+       it every frame, but translate composes on top of it. */
+    const profileImg = $('.hero-profile-img');
+    if (profileImg) {
+      profileImg.style.translate = '0px 76px';
+      profileImg.style.opacity = '0';
     }
+    const titleWords = titleEl
+      ? [...titleEl.querySelectorAll('.hero-title-solid, .hero-title-outline')]
+      : [];
 
     const restoreText = () => {
       stashedNodes.forEach(({ node, text }) => {
@@ -246,6 +263,34 @@ export default function HeroBuild({ rootRef, onDone }) {
 
     const revealAll = () => {
       restoreText();
+      /* Clear every finale inline state, so a skip or timeout
+         mid-finale still lands on the exact finished hero. */
+      finaleAnims.forEach(anim => {
+        try {
+          anim.cancel();
+        } catch {
+          /* already finished — nothing to cancel */
+        }
+      });
+      finaleGhosts.forEach(g => g.remove());
+      finaleGhosts.length = 0;
+      root.classList.remove('hero-finale');
+      if (profileImg) {
+        profileImg.style.translate = '';
+        profileImg.style.opacity = '';
+        profileImg.style.transition = '';
+      }
+      titleWords.forEach(el => {
+        el.style.translate = '';
+        el.style.scale = '';
+        el.style.opacity = '';
+        el.style.transition = '';
+      });
+      const beatElAny = $('.beat-circle');
+      if (beatElAny) {
+        beatElAny.style.scale = '';
+        beatElAny.style.transition = '';
+      }
       root.querySelectorAll('.reveal').forEach(el => {
         el.style.transitionDelay = '0ms';
         el.style.clipPath = '';
@@ -264,6 +309,7 @@ export default function HeroBuild({ rootRef, onDone }) {
 
       timers.forEach(id => window.clearTimeout(id));
       timers.clear();
+      window.clearTimeout(resizeSettleId);
 
       window.removeEventListener('keydown', handleKey);
       window.removeEventListener('resize', handleResize);
@@ -277,13 +323,63 @@ export default function HeroBuild({ rootRef, onDone }) {
       if (event.key === 'Escape') finish();
     }
 
+    /* A resize only counts once it settles — a window
+       drag, a returning scrollbar, or a snap gesture in
+       flight must not kill the show — and it never counts
+       during the finale: the finale rides a resize out,
+       snapping it would be the worse outcome. */
     function handleResize() {
-      if (Math.abs(window.innerWidth - startWidth) > 40) finish();
+      if (finaleStarted) return;
+      window.clearTimeout(resizeSettleId);
+      resizeSettleId = window.setTimeout(() => {
+        if (Math.abs(window.innerWidth - startWidth) > 40) finish();
+      }, 350);
     }
 
-    window.addEventListener('keydown', handleKey);
-    window.addEventListener('resize', handleResize);
-    later(finish, FORCE_FINISH_MS);
+    /* The force-finish is a failsafe for a stalled build,
+       not a wall clock to race: while the tab is hidden
+       the build's animations pause, so the deadline
+       politely waits with them. */
+    const forceFinishCheck = () => {
+      if (finished) return;
+      if (document.hidden) {
+        later(forceFinishCheck, 3000);
+        return;
+      }
+      finish();
+    };
+
+    /* The guards arm when the build actually starts, not
+       at page load. While the press-start gate is up the
+       visitor may resize the window, linger on the lockup
+       admiring it, or press Escape — none of that may
+       pre-finish a build that has not begun. (This was
+       the intermittent "the hero is just THERE, with no
+       entrance animation" bug: the 22s clock and the
+       resize guard used to run during the gate.) */
+    const armFinishGuards = () => {
+      if (guardsArmed) return;
+      guardsArmed = true;
+      startWidth = window.innerWidth;
+      window.addEventListener('keydown', handleKey);
+      window.addEventListener('resize', handleResize);
+      later(forceFinishCheck, FORCE_FINISH_MS);
+    };
+
+    /* Cursor sounds can only start after a genuine user gesture;
+       the first pointer/key press anywhere arms the engine. The
+       speaker toggle is exempt: it runs its own unlock, and a
+       generic pointerdown landing a moment earlier would flip the
+       engine to ready just in time for the toggle's click handler
+       to mistake "just unlocked" for "please mute". */
+    const unlockAudio = event => {
+      if (event?.target?.closest?.('.hero-sound-toggle')) return;
+      unlockHeroSounds();
+    };
+    window.addEventListener('pointerdown', unlockAudio);
+    window.addEventListener('keydown', unlockAudio);
+    window.addEventListener('touchend', unlockAudio);
+    window.addEventListener('click', unlockAudio);
 
     /* ------------------------------------------------ helpers */
 
@@ -297,6 +393,13 @@ export default function HeroBuild({ rootRef, onDone }) {
         h: r.height
       };
     };
+
+    /* Some poster-era pieces (the process strip, the floating
+       coordinates) are display:none in the centered layout.
+       Building them anyway sends agents typing into the void
+       with a collapsed selection box in the corner — tasks
+       only run on elements that are actually rendered. */
+    const isRendered = el => !!el && el.getClientRects().length > 0;
 
     const setShape = (i, shape) => {
       const agent = agentRefs.current[i];
@@ -322,6 +425,7 @@ export default function HeroBuild({ rootRef, onDone }) {
     const showSelection = (i, rect, label) => {
       const box = selectionRefs.current[i];
       if (!box) return;
+      soundTick(i);
       placeSelection(i, rect);
       const tag = box.querySelector('.swarm-selection-tag');
       if (tag) tag.textContent = label;
@@ -342,21 +446,46 @@ export default function HeroBuild({ rootRef, onDone }) {
       ring.classList.add('is-on');
     };
 
+    /* The layer total counts only work that is actually
+       rendered in this layout: the hidden process strip and
+       coordinates no longer pad the count, and the headline's
+       finale arrival takes their place as a counted layer. */
+    const totalLayers =
+      TOTAL_LAYERS -
+      (isRendered(processEl) ? 0 : 1) -
+      (coordEls.some(el => isRendered(el)) ? 0 : 1) +
+      1;
+
     const countLayer = () => {
       layersDone += 1;
       if (hudTextRef.current) {
-        hudTextRef.current.textContent = `${AGENTS.length} agents · ${layersDone}/${TOTAL_LAYERS} layers`;
+        hudTextRef.current.textContent = `${AGENTS.length} agents · ${layersDone}/${totalLayers} layers`;
       }
     };
 
-    const revealTarget = el => {
+    const revealTarget = (el, i) => {
       if (el.classList.contains('reveal')) {
         el.style.transitionDelay = '0ms';
         el.classList.add('is-visible');
       } else {
         el.classList.add('is-built');
       }
+      soundPop(i);
       countLayer();
+    };
+
+    /* Garnish reveal: the poster's decorative pieces land the
+       same way, but they are not counted layers — the HUD total
+       stays at TOTAL_LAYERS. */
+    const revealExtra = (el, i) => {
+      if (!el) return;
+      if (el.classList.contains('reveal')) {
+        el.style.transitionDelay = '0ms';
+        el.classList.add('is-visible');
+      } else {
+        el.classList.add('is-built');
+      }
+      soundPop(i);
     };
 
     /* Keep a selection box glued to its element while the element's
@@ -372,6 +501,25 @@ export default function HeroBuild({ rootRef, onDone }) {
         };
         requestAnimationFrame(tick);
       });
+
+    /* Type while the selection box stays glued to the element's
+       LIVE box. Stashed text leaves elements collapsed (a
+       paragraph at zero height, an inline span at zero size),
+       so a box fitted before typing frames an empty strip
+       while the words spill outside it. Refit every frame
+       until the typing settles. */
+    const typeWithSelection = async (i, el, nodes) => {
+      const typing = typeNodes(i, nodes);
+      if (!el) return typing;
+      let done = false;
+      typing.then(() => { done = true; });
+      while (!done && !stopped) {
+        placeSelection(i, rectOf(el));
+        await wait(40);
+      }
+      if (!stopped) placeSelection(i, rectOf(el));
+      return typing;
+    };
 
     /* ------------------------------------------------ typing */
 
@@ -417,6 +565,7 @@ export default function HeroBuild({ rootRef, onDone }) {
         for (let k = 1; k <= text.length; k += 1) {
           if (stopped) return;
           node.nodeValue = text.slice(0, k);
+          soundType(i);
           const point = caretPoint(node, k);
           if (point) {
             placeCaret(i, point);
@@ -451,11 +600,11 @@ export default function HeroBuild({ rootRef, onDone }) {
       if (stopped) return;
 
       showSelection(i, rect, label);
-      revealTarget(el);
+      revealTarget(el, i);
       await trackSelection(i, el, 400);
       if (stopped) return;
 
-      await typeNodes(i, nodes);
+      await typeWithSelection(i, el, nodes);
       unpin(el);
       hideSelection(i);
       setShape(i, 'arrow');
@@ -463,12 +612,17 @@ export default function HeroBuild({ rootRef, onDone }) {
 
     /* ------------------------------------------------ draw tasks */
 
-    const drawTask = async (i, selector, label, { media = false, drawMs = 650 } = {}) => {
+    const drawTask = async (i, selector, label, { media = false, drawMs = 650, frameSel = null } = {}) => {
       const target = $(selector);
       if (!target || stopped) return;
+      /* The outline can frame a different element than the one
+         being built: the beat circle's root box spans the whole
+         zone (particles and all), so Linus frames the white
+         disc itself while the root is what gets revealed. */
+      const frameEl = frameSel ? ($(frameSel) || target) : target;
 
       setShape(i, 'cross');
-      const rect = rectOf(target);
+      const rect = rectOf(frameEl);
       moveAgent(i, rect.x, rect.y, 340);
       await wait(340);
       if (stopped) return;
@@ -506,7 +660,7 @@ export default function HeroBuild({ rootRef, onDone }) {
           img.style.clipPath = 'inset(0 0 100% 0)';
           img.style.transition = 'clip-path 700ms ease';
         }
-        revealTarget(target);
+        revealTarget(target, i);
         requestAnimationFrame(() => {
           if (img) img.style.clipPath = 'inset(0 0 0% 0)';
         });
@@ -517,10 +671,10 @@ export default function HeroBuild({ rootRef, onDone }) {
           }
         }, 850);
       } else {
-        revealTarget(target);
+        revealTarget(target, i);
       }
 
-      await trackSelection(i, target, 460);
+      await trackSelection(i, frameEl, 460);
       hideSelection(i);
       setShape(i, 'arrow');
     };
@@ -539,7 +693,7 @@ export default function HeroBuild({ rootRef, onDone }) {
 
       showSelection(i, rect, label);
       if (ring) showRing(i, cx, cy);
-      revealTarget(target);
+      revealTarget(target, i);
       await trackSelection(i, target, 520);
       hideSelection(i);
     };
@@ -554,44 +708,36 @@ export default function HeroBuild({ rootRef, onDone }) {
 
     /* ------------------------------------------------ plans */
 
-    let resolveCopyPara;
-    const copyParaDone = new Promise(resolve => {
-      resolveCopyPara = resolve;
+    /* Resolved by Alan the moment the copy card is revealed,
+       so Ada and Jean can start typing their elements in
+       parallel with his paragraph instead of after it. */
+    let resolveCopyRevealed;
+    const copyRevealed = new Promise(resolve => {
+      resolveCopyRevealed = resolve;
     });
 
     const plans = [
-      /* Ada — headline: draw the text box, then type both words
-         into both TextRoll layers at once, letter by letter. */
+      /* Ada — the CV link: the copy card's third hand. She
+         starts before Alan, so she flies in first and waits
+         for him to open the card, then types in parallel. */
       async i => {
-        await drawTask(i, '.hero-title-big', 'Text · Headline', { drawMs: 540 });
-        if (stopped || !titleEl) return;
-        setShape(i, 'ibeam');
-        for (const job of titleJobs) {
-          for (let k = 0; k < job.chars.length; k += 1) {
-            if (stopped) return;
-            job.layers.forEach(l => {
-              const span = l.querySelectorAll('.text-roll-letter')[k];
-              if (span?.firstChild) span.firstChild.nodeValue = job.chars[k];
-            });
-            const baseSpan = job.layers[0].querySelectorAll('.text-roll-letter')[k];
-            if (baseSpan) {
-              const r = rectOf(baseSpan);
-              placeCaret(i, { x: r.x + r.w, y: r.y, h: r.h });
-              moveAgent(i, r.x + r.w + 5, r.y + r.h / 2, 70);
-            }
-            await wait(72 + rand(0, 26));
-          }
-          await wait(120);
-        }
-        hideCaret(i);
-        unpin(titleEl);
+        const cvEl = $('.hero-cv-link');
+        if (!cvEl || stopped) return;
+        const rect = rectOf(cvEl);
+        moveAgent(i, rect.x + 2, rect.y + rect.h / 2, 340);
+        await copyRevealed;
+        if (stopped) return;
+        showSelection(i, rectOf(cvEl), 'Link · CV');
+        await trackSelection(i, cvEl, 400);
+        if (stopped) return;
+        await typeWithSelection(i, cvEl, copyCvNodes);
+        hideSelection(i);
         setShape(i, 'arrow');
       },
 
-      /* Linus — the photo, drawn slowly, then swept in. */
-      async i => {
-        await drawTask(i, '.hero-profile-zone', 'Image · Profile', { media: true, drawMs: 640 });
-      },
+      /* Linus — standby too; his real job is the finale's beat
+         circle, which must land after every parallel plan. */
+      async () => {},
 
       /* Grace — drags the red guide out, types the kicker onto it,
          then hops to the corner coordinates and types those too. */
@@ -610,6 +756,7 @@ export default function HeroBuild({ rootRef, onDone }) {
         for (let c = 0; c < coordEls.length; c += 1) {
           if (stopped) return;
           const el = coordEls[c];
+          if (!isRendered(el)) continue;
           const rect = rectOf(el);
           moveAgent(i, rect.x + 2, rect.y + rect.h / 2, 300);
           await wait(300);
@@ -617,29 +764,31 @@ export default function HeroBuild({ rootRef, onDone }) {
           showSelection(i, rect, 'Coordinate');
           el.classList.add('is-built');
           if (c === coordEls.length - 1) countLayer();
-          await typeNodes(i, coordNodes[c]);
+          await typeWithSelection(i, el, coordNodes[c]);
           unpin(el);
           hideSelection(i);
           setShape(i, 'arrow');
         }
       },
 
-      /* Alan — the copy paragraph, the longest text on the hero. */
+      /* Alan — the copy paragraph, the longest text on the
+         hero. He opens the card; Ada and Jean type their
+         elements alongside him from that moment. */
       async i => {
-        if (!copyEl) return resolveCopyPara();
+        if (!copyEl) return resolveCopyRevealed();
         const rect = rectOf(copyEl);
         const paraRect = copyParaEl ? rectOf(copyParaEl) : rect;
         moveAgent(i, paraRect.x + 2, paraRect.y + paraRect.h / 2, 340);
         await wait(340);
-        if (stopped) return resolveCopyPara();
-        showSelection(i, rect, 'Text · Copy');
-        revealTarget(copyEl);
-        await trackSelection(i, copyEl, 400);
-        if (stopped) return resolveCopyPara();
-        await typeNodes(i, copyParaNodes);
+        if (stopped) return resolveCopyRevealed();
+        showSelection(i, paraRect, 'Text · Copy');
+        revealTarget(copyEl, i);
+        resolveCopyRevealed();
+        await trackSelection(i, copyParaEl || copyEl, 400);
+        if (stopped) return;
+        await typeWithSelection(i, copyParaEl || copyEl, copyParaNodes);
         hideSelection(i);
         setShape(i, 'arrow');
-        resolveCopyPara();
       },
 
       /* Mira — entry meta, top left. */
@@ -647,9 +796,11 @@ export default function HeroBuild({ rootRef, onDone }) {
         await typeTask(i, metaEl, metaNodes, 'Meta · Entry');
       },
 
-      /* Ken — the process strip, one typed step at a time. */
+      /* Ken — the process strip, one typed step at a time.
+         (Skipped where the strip is not rendered, as in the
+         centered layout — Ken then simply parks early.) */
       async i => {
-        if (!processEl || stopped) return;
+        if (!processEl || stopped || !isRendered(processEl)) return;
         setShape(i, 'arrow');
         for (let s = 0; s < processSteps.length; s += 1) {
           if (stopped) return;
@@ -659,8 +810,8 @@ export default function HeroBuild({ rootRef, onDone }) {
           await wait(300);
           if (stopped) return;
           showSelection(i, rect, `Step 0${s + 1}`);
-          if (s === 0) revealTarget(processEl);
-          await typeNodes(i, step.nodes);
+          if (s === 0) revealTarget(processEl, i);
+          await typeWithSelection(i, step.el, step.nodes);
           unpin(step.el);
           hideSelection(i);
           setShape(i, 'arrow');
@@ -683,68 +834,61 @@ export default function HeroBuild({ rootRef, onDone }) {
         await wait(340);
         if (stopped) return;
         showSelection(i, rect, 'Status');
-        revealTarget(statusEl);
+        revealTarget(statusEl, i);
         await trackSelection(i, statusEl, 400);
         if (stopped) return;
-        await typeNodes(i, statusNodes);
+        await typeWithSelection(i, statusEl, statusNodes);
         unpin(statusEl);
         showRing(i, rect.x + 14, rect.y + rect.h / 2);
         hideSelection(i);
         setShape(i, 'arrow');
       },
 
-      /* Radia — drags a vertical guide down the headline's left
-         edge, then reviews Ada's finished title with a flash. */
+      /* Radia — hangs the poster's garnish: the orbit line
+         fades in. (Her old headline guide and review flash
+         are retired — the headline belongs to the finale
+         now — and the ring badge is no longer hers to hang:
+         it arrives on its own after the whole build ends
+         and then travels the orbit; see Hero.jsx.) */
       async i => {
-        if (titleEl && guideYRef.current) {
-          const tr = rectOf(titleEl);
-          const guideX = Math.max(tr.x - 14, 22);
-          guideYRef.current.style.left = `${guideX}px`;
-          await wait(30);
-          if (stopped) return;
-          guideYRef.current.classList.add('is-on');
-          moveAgent(i, guideX, tr.y + 10, 420);
-          await wait(200);
-          if (stopped) return;
-          moveAgent(i, guideX, tr.y + tr.h - 10, 620);
-          await wait(700);
-          if (stopped) return;
-        }
         await wait(950);
-        if (stopped || !titleEl) return;
-        const rect = rectOf(titleEl);
-        moveAgent(i, rect.x + rect.w * 0.5, rect.y + rect.h * 0.5, 420);
-        await wait(420);
         if (stopped) return;
-        showSelection(i, rect, 'Review · Headline');
-        await wait(480);
-        hideSelection(i);
+        revealExtra(orbitEl, i);
       },
 
-      /* Jean — waits for Alan's paragraph, then types the slide
-         CTA and the CV link underneath it. */
+      /* Jean — the slide CTA, typed in parallel with Alan's
+         paragraph and Ada's CV link; then the corner
+         micro-note signs the poster. */
       async i => {
-        await copyParaDone;
-        if (stopped || !copyEl) return;
-        const rect = rectOf(copyEl);
-        moveAgent(i, rect.x + rect.w * 0.4, rect.y + rect.h - 16, 360);
-        await wait(360);
+        const slideEl = $('.hero-slide-cta');
+        if (slideEl && !stopped) {
+          const rect = rectOf(slideEl);
+          moveAgent(i, rect.x + 2, rect.y + rect.h / 2, 360);
+          await copyRevealed;
+          if (!stopped) {
+            showSelection(i, rectOf(slideEl), 'Slide · CTA');
+            countLayer();
+            await trackSelection(i, slideEl, 400);
+            if (!stopped) {
+              await typeWithSelection(i, slideEl, copySlideNodes);
+              hideSelection(i);
+              setShape(i, 'arrow');
+            }
+          }
+        }
         if (stopped) return;
-        showSelection(i, rect, 'Text · CTA');
-        countLayer();
-        await typeNodes(i, copyActionNodes);
-        unpin(copyEl);
-        hideSelection(i);
-        setShape(i, 'arrow');
+        /* Last touch: the corner micro-note signs the poster. */
+        revealExtra(microNoteEl, i);
       }
     ];
 
     /* ------------------------------------------------ choreography */
 
     const run = async () => {
-      await whenLoaderDone();
+      await whenReadyToBuild();
       if (stopped) return;
 
+      armFinishGuards();
       layer.classList.add('is-active');
 
       const rootRect = root.getBoundingClientRect();
@@ -795,11 +939,395 @@ export default function HeroBuild({ rootRef, onDone }) {
       );
       if (stopped) return;
 
+      /* ------------------------------------------------ finale
+         The centre trio as a montage: the beat circle by
+         cursor (the swarm's last job), the portrait rising
+         from below, and the headline words bursting out of
+         the centre to their seats — each act starting before
+         the previous one has finished. The hero-finale class
+         tells the headline warp to hold still meanwhile. */
+      finaleStarted = true;
+      root.classList.add('hero-finale');
+
+      /* LIGHT SHAKE — a short, small tremor on the stage
+         shell when the headline lands. Deliberately light:
+         an earlier heavy
+         full-section shake (20px, 460ms) felt DELAYED on
+         Raka's machine — repainting the whole hero (backdrop
+         blur, the big portrait) every frame made the shake
+         trail the hit. This 150ms / ±4px shell tremor is the
+         weight that felt right. (A flash overlay was also
+         tried and cancelled by Raka — no light effects.)
+         Registered in finaleAnims so a skip cancels it. */
+      const stageEl = root.querySelector('.hero-system-shell');
+      const lightShake = () => {
+        if (!stageEl) return;
+        finaleAnims.push(
+          stageEl.animate(
+            [
+              { transform: 'translate(0px, 0px)' },
+              { transform: 'translate(-4px, 2px)', offset: 0.25 },
+              { transform: 'translate(3px, -2px)', offset: 0.55 },
+              { transform: 'translate(-1px, 0px)', offset: 0.8 },
+              { transform: 'translate(0px, 0px)', offset: 1 }
+            ],
+            { duration: 150, fill: 'none' }
+          )
+        );
+      };
+
+      /* Montage rhythm: the circle draw starts the moment
+         the stage opens (its selection box tracks the zone
+         while it settles) and the portrait starts rising
+         while Linus is still finishing the circle. But the
+         words do NOT race the portrait — they wait for it
+         to land, plus a half-second of stillness, and only
+         then take their entrance. Each hit lands roughly on
+         the build's 150 BPM pulse. */
+      const beatEl = $('.beat-circle');
+      revealExtra($('.hero-profile-zone'), 1);
+      if (beatEl) beatEl.style.scale = '0.9';
+
+      /* 1 — the beat circle, drawn by Linus like any shape. */
+      const circleJob = drawTask(1, '.beat-circle', 'Shape · Beat Circle', { drawMs: 560, frameSel: '.beat-disc' });
+      await wait(1000);
+      if (stopped) return;
+
+      /* 2 — the portrait rises from below, mid-draw. No
+         cursor. The headline is revealed alongside, its
+         words held invisible individually, so the h1's zoom
+         reveal settles before the glide is measured; the
+         circle pops to full size as it lands. */
+      if (titleEl && titleWords.length === 2) {
+        titleWords.forEach(el => {
+          el.style.transition = 'none';
+          el.style.opacity = '0';
+        });
+        revealExtra(titleEl, 0);
+      }
+      let photoStartedAt = performance.now();
+      if (profileImg) {
+        /* The rise is a three-act move, not a slide: up to
+           the middle, a half-second hold that sags a touch
+           back down, then the climb home. Keyframed with the
+           Web Animations API; the inline translate already
+           holds the final seat underneath, so the animation
+           can simply be dropped when it ends. */
+        photoStartedAt = performance.now();
+        profileImg.style.transition = 'opacity 640ms ease';
+        profileImg.style.opacity = '1';
+        profileImg.style.translate = '0px 0px';
+        finaleAnims.push(
+          profileImg.animate(
+            [
+              { translate: '0px 76px', easing: 'cubic-bezier(.22,.9,.28,1)' },
+              { translate: '0px 36px', offset: 0.34, easing: 'ease-in-out' },
+              { translate: '0px 45px', offset: 0.6, easing: 'cubic-bezier(.22,.9,.28,1)' },
+              { translate: '0px 0px', offset: 1 }
+            ],
+            { duration: 1900, fill: 'none' }
+          )
+        );
+        soundPop(1);
+        countLayer();
+      }
+      if (beatEl) {
+        beatEl.style.transition = 'scale 620ms cubic-bezier(.22,1.3,.36,1)';
+        beatEl.style.scale = '1';
+      }
+      await circleJob;
+      if (stopped) return;
+      /* Linus's job is done — like every finished agent he
+         drifts down to the standby row instead of freezing
+         at the circle while the portrait and the headline
+         perform without him. */
+      parkAgent(1);
+      /* The portrait's second climb gets its surge: fire it
+         at the resume point of the rise (start + 1140ms),
+         anchored to the portrait's own clock. */
+      const toResume = 1140 - (performance.now() - photoStartedAt);
+      if (toResume > 0) await wait(toResume);
+      if (stopped) return;
+      window.dispatchEvent(new CustomEvent('hero-beat-surge'));
+      if (beatEl) {
+        finaleAnims.push(
+          beatEl.animate(
+            [
+              { scale: '1' },
+              { scale: '1.055', offset: 0.35 },
+              { scale: '1', offset: 1 }
+            ],
+            { duration: 620, easing: 'ease-out', fill: 'none' }
+          )
+        );
+      }
+      /* The portrait LANDS at the end of its rise (start +
+         1900ms): the thump marks the arrival. */
+      const toLand = 1900 - (performance.now() - photoStartedAt);
+      if (toLand > 0) await wait(toLand);
+      if (stopped) return;
+      /* No shake at the portrait's landing (Raka: it still
+         read as delayed) — only the thump stays. The light
+         tremor now belongs to the headline's hit alone. */
+      soundThump();
+      /* Patience: the words do NOT race the portrait. They
+         wait until it has fully landed, plus a half-second
+         of stillness, and only then start. */
+      const toWords = 1900 + 500 - (performance.now() - photoStartedAt);
+      if (toWords > 0) await wait(toWords);
+      if (stopped) return;
+      /* No surge at the start any more: the beat now lands
+         WITH the words, at their impact (see the hit below). */
+
+      /* 3 — the headline: both words start stacked below the
+         stage centre — the offset is solved through each
+         word's own warp matrix, so the start point is exact —
+         and ease in to their seats together. No cursor. */
+      if (titleEl && titleWords.length === 2) {
+        const stage = root.getBoundingClientRect();
+        const heroCx = stage.left + stage.width / 2;
+        /* The stack point sits BELOW the stage centre, over
+           the portrait's chest — dead centre read as floating
+           in empty space between the two seats. */
+        const heroCy = stage.top + stage.height / 2 + 84;
+        titleWords.forEach(el => {
+          const r = el.getBoundingClientRect();
+          let a = 1;
+          let b = 0;
+          let c = 0;
+          let d = 1;
+          const cs = getComputedStyle(el).transform;
+          if (cs && cs.startsWith('matrix3d')) {
+            const v = cs.slice(9, -1).split(',').map(Number);
+            a = v[0];
+            b = v[1];
+            c = v[4];
+            d = v[5];
+          } else if (cs && cs.startsWith('matrix(')) {
+            const v = cs.slice(7, -1).split(',').map(Number);
+            a = v[0];
+            b = v[1];
+            c = v[2];
+            d = v[3];
+          }
+          const sx = heroCx - (r.left + r.width / 2);
+          const sy = heroCy - (r.top + r.height / 2);
+          const det = a * d - b * c || 1;
+          let lx = (d * sx - c * sy) / det;
+          let ly = (-b * sx + a * sy) / det;
+          el.style.transition = 'none';
+          el.style.translate = `${lx}px ${ly}px`;
+          el.style.scale = '0.94';
+          el.style.opacity = '0';
+          /* One correction pass: the 2x2 solve ignores the
+             warp's perspective terms, which drift the start
+             point a few dozen px off centre at this offset.
+             Measure where the word actually landed and nudge
+             by the residual, so both words truly stack on
+             the centre before they burst out. */
+          const r2 = el.getBoundingClientRect();
+          const rx = heroCx - (r2.left + r2.width / 2);
+          const ry = heroCy - (r2.top + r2.height / 2);
+          lx += (d * rx - c * ry) / det;
+          ly += (-b * rx + a * ry) / det;
+          el.style.translate = `${lx}px ${ly}px`;
+        });
+        void root.offsetWidth;
+        /* ===== The entrance, ZZZ-style: three hits =====
+           The style does not change — same words, same warp,
+           same colours. Only the animation and the beat do.
+           (1) ANTICIPATION: one beat (400ms) of signal
+           stutter at the stack — the words flicker like a
+           TV catching its channel while slice ghosts jitter
+           sideways. (2) THE THROW: a fast snap to the seats.
+           (3) THE HIT: the landing lands ON the beat — the
+           circle surges, a low thump sounds, the words punch
+           scale for a few frames, the ghosts split off the
+           seats and die, and the stage shakes a few pixels.
+           The ghosts are clones of the words themselves
+           (same layout box, same warp matrix, same letters),
+           tinted amber and white and clipped to horizontal
+           bands; they live only for this sequence. All
+           animations are fill:'none' and the hand-offs are
+           synchronous, so the inline styles underneath always
+           hold the resting state. */
+        const shellEl = root.querySelector('.hero-system-shell');
+        const relToShell = el => {
+          let x = 0;
+          let y = 0;
+          let n = el;
+          while (n && n !== shellEl) {
+            x += n.offsetLeft;
+            y += n.offsetTop;
+            n = n.offsetParent;
+          }
+          return { x, y };
+        };
+        const ghostOf = [];
+        if (shellEl) {
+          titleWords.forEach((el, wi) => {
+            const pos = relToShell(el);
+            const warp = getComputedStyle(el).transform;
+            ['a', 'b'].forEach(kind => {
+              const g = el.cloneNode(true);
+              g.classList.add('hero-glitch-ghost', `hero-glitch-ghost--${kind}`);
+              g.style.position = 'absolute';
+              g.style.left = `${pos.x}px`;
+              g.style.top = `${pos.y}px`;
+              g.style.width = `${el.offsetWidth}px`;
+              g.style.height = `${el.offsetHeight}px`;
+              g.style.transform = warp;
+              g.style.translate = el.style.translate;
+              g.style.opacity = '0';
+              g.style.margin = '0';
+              g.style.pointerEvents = 'none';
+              g.style.zIndex = '30';
+              shellEl.appendChild(g);
+              finaleGhosts.push(g);
+              ghostOf.push({ g, wi, kind });
+            });
+          });
+        }
+        const stackOf = titleWords.map(el => {
+          const parts = el.style.translate.split(' ').map(parseFloat);
+          return { x: parts[0] || 0, y: parts[1] || 0 };
+        });
+
+        /* (1) anticipation — one beat of signal stutter */
+        const stutterAnims = [];
+        titleWords.forEach((el, wi) => {
+          const { x, y } = stackOf[wi];
+          el.style.transition = '';
+          el.style.scale = '0.94';
+          stutterAnims.push(
+            el.animate(
+              [
+                { translate: `${x}px ${y}px`, opacity: '0' },
+                { translate: `${x + 7}px ${y}px`, opacity: '0.85', offset: 0.18 },
+                { translate: `${x - 6}px ${y}px`, opacity: '0.2', offset: 0.38 },
+                { translate: `${x + 3}px ${y}px`, opacity: '0.9', offset: 0.58 },
+                { translate: `${x - 2}px ${y}px`, opacity: '0.35', offset: 0.78 },
+                { translate: `${x}px ${y}px`, opacity: '1', offset: 1 }
+              ],
+              { duration: 400, fill: 'none' }
+            )
+          );
+        });
+        ghostOf.forEach(({ g, wi, kind }) => {
+          const { x, y } = stackOf[wi];
+          const dir = kind === 'a' ? 1 : -1;
+          stutterAnims.push(
+            g.animate(
+              [
+                { translate: `${x + dir * 10}px ${y}px`, opacity: '0' },
+                { translate: `${x + dir * 13}px ${y}px`, opacity: '0.55', offset: 0.2 },
+                { translate: `${x - dir * 8}px ${y}px`, opacity: '0.1', offset: 0.42 },
+                { translate: `${x + dir * 11}px ${y}px`, opacity: '0.45', offset: 0.64 },
+                { translate: `${x}px ${y}px`, opacity: '0', offset: 1 }
+              ],
+              { duration: 400, fill: 'none' }
+            )
+          );
+        });
+        finaleAnims.push(...stutterAnims);
+        soundTick(1);
+        await wait(430);
+        if (stopped) return;
+        stutterAnims.forEach(anim => {
+          try {
+            anim.cancel();
+          } catch {
+            /* already finished */
+          }
+        });
+
+        /* (2) the throw — a fast snap to the seats */
+        ghostOf.forEach(({ g }) => {
+          g.style.opacity = '0';
+        });
+        titleWords.forEach((el, wi) => {
+          const { x, y } = stackOf[wi];
+          el.style.translate = '0px 0px';
+          el.style.scale = '1';
+          el.style.opacity = '1';
+          finaleAnims.push(
+            el.animate(
+              [
+                { translate: `${x}px ${y}px`, scale: '0.94' },
+                { translate: '0px 0px', scale: '1' }
+              ],
+              { duration: 460, easing: 'cubic-bezier(.22,1.15,.36,1)', fill: 'none' }
+            )
+          );
+        });
+        soundPop(0);
+        await wait(480);
+        if (stopped) return;
+
+        /* (3) the hit — everything lands on the beat */
+        window.dispatchEvent(new CustomEvent('hero-beat-surge'));
+        soundThump();
+        countLayer();
+        if (beatEl) {
+          finaleAnims.push(
+            beatEl.animate(
+              [
+                { scale: '1' },
+                { scale: '1.055', offset: 0.35 },
+                { scale: '1', offset: 1 }
+              ],
+              { duration: 620, easing: 'ease-out', fill: 'none' }
+            )
+          );
+        }
+        /* The stage takes this hit too — the same light
+           tremor as the portrait's landing. */
+        lightShake();
+        titleWords.forEach(el => {
+          finaleAnims.push(
+            el.animate(
+              [
+                { scale: '1', filter: 'brightness(1)' },
+                { scale: '1.035', filter: 'brightness(1.3)', offset: 0.3 },
+                { scale: '1', filter: 'brightness(1)', offset: 1 }
+              ],
+              { duration: 200, easing: 'ease-out', fill: 'none' }
+            )
+          );
+        });
+        ghostOf.forEach(({ g, kind }) => {
+          const dir = kind === 'a' ? 1 : -1;
+          g.style.translate = '0px 0px';
+          finaleAnims.push(
+            g.animate(
+              [
+                { translate: `${dir * 11}px 0px`, opacity: '0.55' },
+                { translate: '0px 0px', opacity: '0' }
+              ],
+              { duration: 210, easing: 'ease-out', fill: 'none' }
+            )
+          );
+        });
+        await wait(300);
+        if (stopped) return;
+        finaleGhosts.forEach(g => g.remove());
+        finaleGhosts.length = 0;
+        ghostOf.length = 0;
+        titleWords.forEach(el => {
+          el.style.translate = '';
+          el.style.scale = '';
+          el.style.opacity = '';
+          el.style.transition = '';
+        });
+      }
+      root.classList.remove('hero-finale');
+
       guideRef.current?.classList.remove('is-on');
       guideYRef.current?.classList.remove('is-on');
       if (hudTextRef.current) {
-        hudTextRef.current.textContent = `Build complete · ${TOTAL_LAYERS} layers`;
+        hudTextRef.current.textContent = `Build complete · ${totalLayers} layers`;
       }
+      soundChime();
 
       /* Finale: flock to the bottom centre, hold a beat so the
          finished hero can be read, then fade out. */
@@ -823,8 +1351,13 @@ export default function HeroBuild({ rootRef, onDone }) {
       stopped = true;
       timers.forEach(id => window.clearTimeout(id));
       timers.clear();
+      window.clearTimeout(resizeSettleId);
       window.removeEventListener('keydown', handleKey);
       window.removeEventListener('resize', handleResize);
+      window.removeEventListener('pointerdown', unlockAudio);
+      window.removeEventListener('keydown', unlockAudio);
+      window.removeEventListener('touchend', unlockAudio);
+      window.removeEventListener('click', unlockAudio);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { smoothScrollTo } from './useSmoothScroll';
 
 export function useContactScrollGate() {
   const hasGatedRef = useRef(false);
@@ -65,10 +66,7 @@ export function useContactScrollGate() {
       lockUntilRef.current =
         now + 850;
 
-      contactSection.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-      });
+      smoothScrollTo(contactSection, { duration: 0.85, lock: true });
     };
 
     const handleScroll = () => {

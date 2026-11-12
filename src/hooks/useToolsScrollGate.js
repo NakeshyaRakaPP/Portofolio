@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { smoothScrollTo } from './useSmoothScroll';
 
 export function useToolsScrollGate() {
   const hasGatedRef = useRef(false);
@@ -53,10 +54,7 @@ export function useToolsScrollGate() {
       // Beri waktu sedikit agar user "mendarat" di Tools
       lockUntilRef.current = now + 820;
 
-      toolsSection.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-      });
+      smoothScrollTo(toolsSection, { duration: 0.85, lock: true });
     };
 
     const handleScroll = () => {

@@ -41,14 +41,6 @@
     max-width: 560px;
 }
 
-.about-scroll-eyebrow {
-    margin-bottom: 18px;
-    font-family: 'TomkinRegular', monospace;
-    font-size: .82rem;
-    letter-spacing: .12em;
-    color: var(--accent-color);
-}
-
 .about-scroll-title {
     margin: 0;
     font-family: 'Poppins', sans-serif;
@@ -75,11 +67,11 @@
     align-items: center;
     gap: 12px;
     margin-top: 42px;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-meta);
     font-size: .62rem;
-    font-weight: 600;
-    letter-spacing: .16em;
-    color: var(--text-muted);
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--text-faint);
     opacity: calc(1 - var(--about-progress));
 }
 

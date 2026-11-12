@@ -42,8 +42,8 @@
 .hero-glow {
     position: absolute;
     z-index: -2;
-    right: 8%;
-    top: 15%;
+    right: 2.5%;
+    top: 7%;
     width: min(52vw, 820px);
     aspect-ratio: 1;
     border-radius: 50%;
@@ -262,25 +262,47 @@
 .hero-profile-zone {
     position: absolute;
     z-index: 4;
-    right: 7.5%;
-    bottom: 0;
-    width: min(48vw, 720px);
-    height: 89%;
+    right: 4.5%;
+    top: 14.5%;
+    width: min(30vw, 452px);
+    aspect-ratio: 10 / 10.8;
+    pointer-events: none;
+}
+
+/* Offset outline ring around the portrait card. */
+.hero-profile-zone::before {
+    content: '';
+    position: absolute;
+    inset: -13px;
+    z-index: 0;
+    border: 1px solid rgba(255, 180, 0, .16);
+    border-radius: 20px;
+}
+
+/* Cinematic lighting over the real photo: warm key from the
+   upper right, the left side falls into shadow. */
+.hero-profile-zone::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: 16px;
+    background:
+        radial-gradient(120% 90% at 88% 4%, rgba(255, 176, 64, .20), transparent 55%),
+        linear-gradient(100deg, rgba(4, 5, 9, .68) 0%, rgba(4, 5, 9, .30) 27%, transparent 54%),
+        linear-gradient(to top, rgba(4, 5, 9, .34), transparent 32%);
     pointer-events: none;
 }
 
 .hero-photo-frame {
     position: absolute;
+    inset: 0;
     z-index: 0;
-    right: 3%;
-    bottom: 5%;
-    width: 78%;
-    height: 71%;
-    border: 1px solid rgba(255,255,255,.065);
-    border-radius: 50% 50% 8px 8px;
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 16px;
     background:
-        linear-gradient(180deg, rgba(255,255,255,.025), transparent 60%),
-        radial-gradient(circle at 50% 20%, rgba(255,180,0,.055), transparent 58%);
+        radial-gradient(circle at 72% 16%, rgba(255,180,0,.10), transparent 55%),
+        radial-gradient(95% 75% at 68% 20%, #1b2334 0%, #0d1119 58%, #090c12 100%);
 }
 
 .hero-photo-frame::before,
@@ -294,7 +316,7 @@
     width: 32px;
     height: 1px;
     left: -16px;
-    top: 42%;
+    top: 30px;
 }
 
 .hero-photo-frame::after {
@@ -306,16 +328,15 @@
 
 .hero-profile-img {
     position: absolute;
+    inset: 0;
     z-index: 2;
-    right: 0;
-    /* Portrait sengaja diturunkan: wajah berada dekat mid-screen dan tidak menabrak nav. */
-    bottom: -26%;
-    width: auto;
-    height: min(91vh, 940px);
+    width: 100%;
+    height: 100%;
     max-width: none;
-    object-fit: contain;
-    object-position: bottom right;
-    filter: drop-shadow(0 30px 48px rgba(0,0,0,.36));
+    object-fit: cover;
+    object-position: 50% 40%;
+    border-radius: 16px;
+    filter: saturate(1.05) contrast(1.03) drop-shadow(0 24px 40px rgba(0,0,0,.35));
     will-change: transform;
 }
 
@@ -323,11 +344,13 @@
 .hero-identity-tag {
     position: absolute;
     z-index: 9;
-    top: 21%;
-    left: 45%;
+    bottom: 24.5%;
+    left: 55.5%;
     width: min(300px, 23vw);
-    padding: 10px 0 10px 15px;
+    padding: 12px 16px 12px 14px;
     border-left: 2px solid var(--accent-color);
+    background: rgba(7, 9, 13, .68);
+    backdrop-filter: blur(8px);
     text-align: left;
     font-family: 'Inter', sans-serif;
     transform: rotate(-3deg);
@@ -405,11 +428,11 @@
 .hero-process {
     position: absolute;
     z-index: 3;
-    right: 0;
-    top: 35%;
-    display: grid;
-    gap: 34px;
-    width: 92px;
+    right: 4.5%;
+    top: 77%;
+    display: flex;
+    gap: 30px;
+    width: auto;
 }
 
 .hero-process div {
@@ -439,8 +462,8 @@
     color: rgba(255,255,255,.2);
 }
 
-.hero-coordinate-a { right: 33%; top: 16%; }
-.hero-coordinate-b { right: 25%; bottom: 11%; }
+.hero-coordinate-a { right: 37.5%; top: 11.3%; }
+.hero-coordinate-b { right: 2.8%; top: 72.5%; }
 
 .marquee-wrapper {
     position: absolute;
@@ -500,9 +523,9 @@
     .hero-system-shell { width: min(100% - 48px, 1100px); }
     .hero-title-wrap { width: 72%; top: 31%; }
     .hero-title-big { font-size: clamp(4.7rem, 10.2vw, 8.2rem); }
-    .hero-profile-zone { right: 2%; width: 52vw; }
-    .hero-profile-img { height: 84vh; right: -5%; bottom: -22%; }
-    .hero-identity-tag { left: 39%; width: min(260px, 27vw); }
+    .hero-profile-zone { right: 3%; top: 15%; width: min(37vw, 430px); }
+    .hero-profile-img { object-position: 50% 36%; }
+    .hero-identity-tag { left: 47%; bottom: 22%; width: min(260px, 27vw); }
     .hero-process { display: none; }
     .hero-copy { width: 42vw; }
     .hero-slide-cta { width: min(360px, 38vw); }
@@ -527,7 +550,7 @@
         padding-top: 94px;
         padding-bottom: 28px;
         display: grid;
-        grid-template-rows: auto auto auto minmax(300px, 45vh) auto;
+        grid-template-rows: auto auto auto minmax(300px, 45vh) auto auto;
         align-content: start;
     }
 
@@ -581,33 +604,28 @@
         position: relative;
         inset: auto;
         grid-row: 4;
-        width: 100%;
-        height: 100%;
-        margin-top: -4px;
+        width: min(86vw, 400px);
+        aspect-ratio: 10 / 10.4;
+        margin: 8px auto 0;
     }
 
     .hero-profile-img {
-        left: 50%;
-        right: auto;
-        bottom: -10%;
-        height: min(52vh, 520px);
-        transform: translateX(-50%);
-        object-position: bottom center;
+        object-position: 50% 34%;
     }
 
     .hero-photo-frame {
-        left: 50%;
-        right: auto;
-        width: min(84vw, 390px);
-        height: 72%;
-        transform: translateX(-50%);
+        border-radius: 14px;
     }
 
     .hero-identity-tag {
-        top: 37%;
-        left: 0;
-        width: min(215px, 58vw);
-        padding-left: 11px;
+        position: relative;
+        inset: auto;
+        grid-row: 5;
+        justify-self: start;
+        width: min(235px, 64vw);
+        margin-top: -26px;
+        margin-left: 10px;
+        padding: 10px 12px 10px 11px;
         transform: rotate(-2deg);
     }
 
@@ -623,7 +641,7 @@
     .hero-copy {
         position: relative;
         inset: auto;
-        grid-row: 5;
+        grid-row: 6;
         width: 100%;
         padding-top: 12px;
         z-index: 8;
@@ -671,12 +689,12 @@
     .hero-system-shell {
         width: calc(100% - 24px);
         padding-top: 88px;
-        grid-template-rows: auto auto auto minmax(285px, 42vh) auto;
+        grid-template-rows: auto auto auto minmax(285px, 42vh) auto auto;
     }
 
     .hero-title-solid { font-size: clamp(2.55rem, 13.4vw, 3.9rem); }
     .hero-title-outline { font-size: clamp(3.45rem, 18vw, 5rem); }
-    .hero-identity-tag { top: 40%; width: 61vw; }
+    .hero-identity-tag { width: 66vw; margin-top: -22px; }
     .status-badge.hero-status { top: 11%; }
     .hero-slide-knob { transform: translateX(calc(var(--slide-progress) * (100vw - 90px))); }
 }
@@ -1013,4 +1031,454 @@
 #hero-section.hero-building .hero-coordinate.is-built {
     opacity: 1;
     transition: opacity .3s ease;
+}
+
+/* =========================================================
+   CENTERED STAGE (hero-centered)
+   Portrait stands in the middle of the stage, bottom-anchored,
+   headline centered behind it. Activated by the hero-centered
+   class on #hero-section; removing the class restores the
+   right-side portrait card composition.
+   ========================================================= */
+#hero-section.hero-centered .hero-photo-frame,
+#hero-section.hero-centered .hero-profile-zone::before,
+#hero-section.hero-centered .hero-profile-zone::after { display: none; }
+
+#hero-section.hero-centered .hero-profile-img {
+    object-fit: contain;
+    object-position: 50% 100%;
+    border-radius: 0;
+    /* No drop-shadow: the portrait's only shadow language is its own
+       warm glow, which must stay invisible against the beat disc. */
+    filter: saturate(1.05) contrast(1.03);
+}
+
+#hero-section.hero-centered { overflow-x: clip; }
+
+@media (min-width: 768px) {
+    #hero-section.hero-centered .hero-title-wrap {
+        left: 0;
+        width: 100%;
+        top: 15%;
+    }
+
+    #hero-section.hero-centered .hero-title-big {
+        align-items: center;
+        text-align: center;
+    }
+
+    /* 115% of the stage height, anchored so the head centre of the
+       asset (44.38% / 23.79% of the zone box) lands on the stage
+       centre, nudged 38px up. The lower body intentionally spills
+       past the bottom edge of the hero. */
+    #hero-section.hero-centered .hero-profile-zone {
+        left: 50%;
+        right: auto;
+        top: calc(50% - 38px);
+        bottom: auto;
+        translate: -44.38% -23.79%;
+        height: 115%;
+        width: auto;
+        aspect-ratio: 3330 / 2370;
+    }
+
+    #hero-section.hero-centered .hero-identity-tag {
+        left: auto;
+        right: 0;
+        bottom: 13%;
+        transform: rotate(2deg);
+    }
+
+    #hero-section.hero-centered .hero-process,
+    #hero-section.hero-centered .hero-coordinate { display: none; }
+}
+
+@media (max-width: 767px) {
+    #hero-section.hero-centered .hero-title-big {
+        align-items: center;
+        text-align: center;
+    }
+
+    #hero-section.hero-centered .hero-profile-zone {
+        width: min(97vw, 540px);
+        aspect-ratio: 3330 / 2370;
+        margin-top: 2px;
+    }
+}
+
+/* =========================================================
+   POSTER STAGE (hero-poster)
+   The centrepiece (115% portrait + beat circle) is framed like
+   a stage poster: SYSTEM and THINKER become giant vertical
+   pillars on the left and right edges, the kicker moves up to
+   a centred masthead on the entry-meta line, and the copy /
+   identity tag step inward to clear the pillars. Removing the
+   hero-poster class restores the centred-stage composition.
+   ========================================================= */
+
+/* Beat circle — seated inside the profile zone, glued to the
+   head centre of the asset (44.38% / 23.79% of the zone box).
+   Sizes are fractions of the zone width so the whole assembly
+   scales with the portrait at any viewport. */
+.beat-circle {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .9s ease .15s;
+}
+
+.beat-circle.is-active { opacity: 1; }
+
+.beat-halo,
+.beat-fluid,
+.beat-disc {
+    position: absolute;
+    left: 44.38%;
+    top: 23.79%;
+    translate: -50% -50%;
+    animation: beat-napas 3.6s ease-in-out infinite;
+}
+
+.beat-halo {
+    width: 50.2%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 226, 170, .5) 0%, rgba(255, 205, 130, .22) 42%, rgba(255, 190, 110, 0) 68%);
+}
+
+.beat-fluid {
+    width: 48.1%;
+    aspect-ratio: 1;
+    overflow: visible;
+}
+
+.beat-disc {
+    width: 28.7%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 0%, #fff8ec 52%, #ffeec9 82%, #ffdf9f 100%);
+    box-shadow: 0 0 63px 7px rgba(255, 214, 150, .45);
+}
+
+/* One slow breath every 3.6s: swell +5%, then rest. */
+@keyframes beat-napas {
+    0% { scale: 1; }
+    14% { scale: 1.05; }
+    34% { scale: 1; }
+    100% { scale: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .beat-halo,
+    .beat-fluid,
+    .beat-disc { animation: none; }
+}
+
+@media (min-width: 768px) {
+    #hero-section.hero-poster .hero-title-wrap {
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    #hero-section.hero-poster .hero-title-big {
+        position: absolute;
+        inset: 0;
+        display: block;
+    }
+
+    #hero-section.hero-poster .hero-title-solid,
+    #hero-section.hero-poster .hero-title-outline {
+        position: absolute;
+        top: 50%;
+        margin: 0;
+        writing-mode: vertical-rl;
+        line-height: .78;
+    }
+
+    /* SYSTEM runs horizontally above the copy paragraph,
+       warped in perspective (dose B, applied at runtime in
+       Hero.jsx). Black weight.
+       RAKA'S KNOBS: --sys-left slides the whole word (the copy
+       column starts at 132px, this sits a touch left of it);
+       --sys-size scales it. */
+    #hero-section.hero-poster .hero-title-solid {
+        --sys-left: -24px;
+        --sys-size: clamp(5.5rem, 8.6vw, 8rem);
+        left: var(--sys-left);
+        top: auto;
+        bottom: 223px;
+        translate: none;
+        rotate: none;
+        writing-mode: horizontal-tb;
+        font-size: var(--sys-size);
+        font-weight: 900;
+        /* Fill stays the chapters' semi-transparent editorial
+           colour from the base rule — a solid fill was tried
+           and reverted at Raka's call (12 Nov). */
+    }
+
+    /* THINKER mirrors SYSTEM: horizontal, warped in
+       perspective (Hero.jsx), but its taper runs the other
+       way — T small at the left, R big at the right. Same
+       seat height as SYSTEM (bottom 223px): the two words
+       share one band, and the band still clears the identity
+       card below it. RAKA'S KNOBS: --think-right slides it,
+       --think-size scales it. Fill stays the outline style. */
+    #hero-section.hero-poster .hero-title-outline {
+        --think-right: -24px;
+        --think-size: clamp(5.5rem, 8.6vw, 8rem);
+        right: var(--think-right);
+        top: auto;
+        bottom: 223px;
+        translate: none;
+        rotate: none;
+        writing-mode: horizontal-tb;
+        font-size: var(--think-size);
+        font-weight: 900;
+    }
+
+    /* Kicker becomes the centred masthead, a breath above the
+       entry-meta line. */
+    #hero-section.hero-poster .hero-kicker {
+        left: 50%;
+        top: calc(15.5% - 10px);
+        translate: -50% 0;
+    }
+
+    /* Copy and identity tag step inward, clear of the pillars.
+       The copy hugs the bottom edge, its CV link near the
+       marquee line. */
+    #hero-section.hero-poster .hero-copy { left: 132px; bottom: 4%; }
+    #hero-section.hero-poster .hero-identity-tag { right: 132px; }
+}
+
+/* The headline words once opted out of the TextRoll hover
+   roll (pillar era: the roll shifts letters along the
+   physical Y axis, which desynced the layers while the words
+   ran vertically). The words are horizontal now, so the roll
+   is back — base rules in about-scroll.css own the motion,
+   and the outline word's alt layer turns solid amber (see
+   HERO TITLE ROLL above). Note: nothing may force the
+   letters' transforms while the warp measures them — a
+   forced reset restarts the roll transition and makes the
+   alt layer flicker for as long as the measuring poll runs
+   (the v20/v21 kedip bug). The warp instead measures only
+   while no hover is active (Hero.jsx apply). */
+
+/* Masthead pill: a dark glass chip keeps the kicker legible
+   where the beat circle's light washes behind it. */
+#hero-section.hero-poster .hero-kicker {
+    padding: 9px 18px;
+    border: 1px solid rgba(255, 255, 255, .09);
+    border-radius: 999px;
+    background: rgba(7, 9, 13, .55);
+    backdrop-filter: blur(8px);
+}
+
+/* Particle spectrum: the constellation slowly orbits the disc
+   while each particle pumps with the beat (positions are drawn
+   per frame in BeatCircle.jsx; only the orbit lives here). */
+.beat-particles {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: beat-orbit 80s linear infinite;
+}
+
+@keyframes beat-orbit {
+    to { rotate: 360deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .beat-particles { animation: none; }
+}
+
+/* Speaker toggle — bottom-right of the hero, above the marquee.
+   Doubles as the audio unlock (browsers gate web audio behind a
+   genuine gesture) and as the mute for every hero sound. */
+.hero-sound-toggle {
+    position: absolute;
+    right: 22px;
+    bottom: 70px;
+    z-index: 60;
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, .14);
+    background: rgba(7, 9, 13, .55);
+    backdrop-filter: blur(8px);
+    color: rgba(255, 255, 255, .6);
+    font-size: 1.05rem;
+    cursor: pointer;
+    transition: color .25s ease, border-color .25s ease;
+}
+
+.hero-sound-toggle:hover {
+    color: #fff;
+    border-color: rgba(255, 180, 0, .5);
+}
+
+.hero-sound-toggle.is-on {
+    color: var(--accent-color);
+    border-color: rgba(255, 180, 0, .45);
+}
+
+/* =========================================================
+   ADOPTED GARNISH (poster, desktop) — from an editorial
+   landing reference: a thin orbit ellipse threads the stage
+   behind the figure, its side cards riding the line; a
+   rotating text ring and a corner micro-note finish the
+   composition. Hidden below the poster breakpoint.
+   ========================================================= */
+.hero-orbit,
+.hero-ring-badge,
+.hero-micro-note {
+    display: none;
+}
+
+@media (min-width: 768px) {
+    #hero-section.hero-poster .hero-orbit {
+        display: block;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        pointer-events: none;
+        opacity: 1;
+        transition: opacity 1.4s ease;
+    }
+
+    #hero-section.hero-poster .hero-orbit ellipse {
+        fill: none;
+        stroke: rgba(255, 255, 255, .10);
+        stroke-width: 1;
+    }
+
+    /* The identity tag rides the orbit line as a glass card.
+       The copy stays uncarded, as it was. */
+    #hero-section.hero-poster .hero-identity-tag {
+        border: 1px solid rgba(255, 255, 255, .09);
+        border-left: 2px solid var(--accent-color);
+        border-radius: 16px;
+        backdrop-filter: blur(10px);
+    }
+
+    /* Position and opacity are driven per frame by the
+       travel loop in Hero.jsx: the badge rides the orbit
+       line above SYSTEM, behind the beat circle (z 2 sits
+       under both the headline and the profile zone), and
+       loops with a fade at each end. It starts invisible;
+       the loop raises it only once the build has settled. */
+    #hero-section.hero-poster .hero-ring-badge {
+        display: block;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 106px;
+        height: 106px;
+        z-index: 2;
+        pointer-events: none;
+        opacity: 0;
+        will-change: transform, opacity;
+    }
+
+    #hero-section.hero-poster .hero-ring-badge svg {
+        width: 100%;
+        height: 100%;
+        animation: hero-ring-spin 26s linear infinite;
+    }
+
+    #hero-section.hero-poster .hero-ring-badge text {
+        font-size: 8.4px;
+        letter-spacing: 2.4px;
+        fill: rgba(255, 255, 255, .5);
+    }
+
+    #hero-section.hero-poster .hero-ring-badge-star {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        color: var(--accent-color);
+        font-size: 17px;
+    }
+
+    #hero-section.hero-poster .hero-micro-note {
+        display: block;
+        position: absolute;
+        right: 65px;
+        bottom: 18px;
+        z-index: 7;
+        margin: 0;
+        color: rgba(255, 255, 255, .55);
+        font-size: 12.5px;
+        line-height: 1.5;
+        pointer-events: none;
+    }
+
+    #hero-section.hero-poster .hero-micro-plus {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--accent-color);
+        font-size: 14px;
+    }
+}
+
+@keyframes hero-ring-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #hero-section.hero-poster .hero-ring-badge svg { animation: none; }
+}
+
+/* While the swarm builds, the orbit waits its turn like every
+   other hero element; Radia's review pass fades it in. */
+#hero-section.hero-building .hero-orbit {
+    opacity: 0;
+}
+
+#hero-section.hero-building .hero-orbit.is-built {
+    opacity: 1;
+}
+
+/* The beat circle is the swarm's last cursor job (the build's
+   finale): it waits invisible like the orbit, then Linus draws
+   it and the is-built flag fades it in on its base transition.
+   After the build, .is-active takes over as before. */
+#hero-section.hero-building .beat-circle {
+    opacity: 0;
+}
+
+#hero-section.hero-building .beat-circle.is-built {
+    opacity: 1;
+}
+
+/* Finale glitch ghosts: short-lived clones of the headline
+   words (created and removed by HeroBuild for the entrance's
+   stutter and landing hit). Only the slice and the tint live
+   here; geometry and motion are set inline per frame. */
+.hero-glitch-ghost--a {
+    clip-path: inset(4% 0 62% 0);
+}
+
+.hero-glitch-ghost--b {
+    clip-path: inset(58% 0 4% 0);
+}
+
+.hero-glitch-ghost--a .text-roll-letter {
+    color: var(--accent-color) !important;
+    -webkit-text-stroke-color: var(--accent-color) !important;
+}
+
+.hero-glitch-ghost--b .text-roll-letter {
+    color: rgba(255, 255, 255, .9) !important;
+    -webkit-text-stroke-color: rgba(255, 255, 255, .9) !important;
 }

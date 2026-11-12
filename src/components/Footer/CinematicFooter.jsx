@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { socials } from '../../data/socials';
+import { smoothScrollTo } from '../../hooks/useSmoothScroll';
 import '../../styles/cinematic-footer.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -256,10 +257,7 @@ export default function CinematicFooter() {
   }, []);
 
   const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth'
-    });
+    smoothScrollTo(0, { duration: 1.2 });
   };
 
   return (

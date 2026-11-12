@@ -31,6 +31,45 @@ export function shouldPlayHeroBuild() {
 }
 
 /*
+ * Press-start gate: the page opens behind a splash screen that
+ * waits for a genuine "start" gesture (click / Enter) before
+ * anything plays. The gesture doubles as the audio unlock —
+ * browsers refuse WebAudio before one — so the swarm's sounds
+ * can be live from the first tick. Opt out with `?start=off`.
+ */
+let startResolve = null;
+let startPromise = null;
+let startPressed = false;
+
+export function shouldShowStartGate() {
+  if (typeof window === 'undefined') return false;
+
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('start') === 'off') return false;
+  } catch {
+    /* malformed URL — ignore and show the gate */
+  }
+
+  return true;
+}
+
+export function signalStartPressed() {
+  startPressed = true;
+  if (startResolve) startResolve();
+}
+
+export function whenStartPressed() {
+  if (!shouldShowStartGate() || startPressed) return Promise.resolve();
+  if (!startPromise) {
+    startPromise = new Promise(resolve => {
+      startResolve = resolve;
+    });
+  }
+  return startPromise;
+}
+
+/*
  * The page opens behind a full-screen loader (`body.is-loading`,
  * #loader). A build that starts on mount would play underneath it,
  * so the choreography waits until the loader has actually gone:
@@ -62,4 +101,10 @@ export function whenLoaderDone(timeoutMs = 4500) {
     const timer = window.setInterval(check, 100);
     check();
   });
+}
+
+/* The build may begin only when BOTH gates are open: the loader
+   has finished and the visitor has pressed start. */
+export function whenReadyToBuild(timeoutMs = 4500) {
+  return Promise.all([whenLoaderDone(timeoutMs), whenStartPressed()]);
 }

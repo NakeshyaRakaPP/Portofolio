@@ -16,5 +16,6 @@ import './styles/utilities.css';
 import './styles/responsive.css';
 import './styles/scene-system.css';
 import './styles/workbench-intro.css';
+import './styles/press-start.css';
 
 createRoot(document.getElementById('root')).render(<App />);

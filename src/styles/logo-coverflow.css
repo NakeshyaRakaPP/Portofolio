@@ -81,14 +81,13 @@
 
     margin: 0;
 
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-meta);
     font-size: 0.62rem;
-    font-weight: 500;
 
-    letter-spacing: 0.16em;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
 
-    color: rgba(255, 255, 255, 0.42);
+    color: var(--text-faint);
 
     white-space: nowrap;
 

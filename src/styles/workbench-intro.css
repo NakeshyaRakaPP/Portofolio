@@ -265,8 +265,8 @@
     gap: 7px;
     transform: translateX(-50%);
     font-family: var(--font-meta);
-    font-size: .58rem;
-    letter-spacing: .17em;
+    font-size: .62rem;
+    letter-spacing: .18em;
     text-transform: uppercase;
     color: var(--text-faint);
     pointer-events: none;
