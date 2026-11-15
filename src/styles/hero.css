@@ -138,8 +138,8 @@
 .hero-copy {
     position: absolute;
     z-index: 8;
-    left: 0;
-    bottom: 13%;
+    left: -90px;
+    bottom: calc(13% + 28px);
     width: min(470px, 36vw);
     text-align: left;
 }
@@ -149,7 +149,7 @@
     max-width: 430px;
     font-family: 'Inter', sans-serif;
     font-size: clamp(.86rem, .96vw, 1.02rem);
-    line-height: 1.6;
+    line-height: 1.45;
     color: rgba(235,240,248,.64);
 }
 
@@ -1252,8 +1252,8 @@
     /* Copy and identity tag step inward, clear of the pillars.
        The copy hugs the bottom edge, its CV link near the
        marquee line. */
-    #hero-section.hero-poster .hero-copy { left: 132px; bottom: 4%; }
-    #hero-section.hero-poster .hero-identity-tag { right: 132px; }
+    #hero-section.hero-poster .hero-copy { left: 42px; bottom: calc(4% + 28px); }
+    #hero-section.hero-poster .hero-identity-tag { right: 2px; bottom: calc(13% + 25px); }
 }
 
 /* The headline words once opted out of the TextRoll hover
@@ -1296,14 +1296,22 @@
     .beat-particles { animation: none; }
 }
 
-/* Speaker toggle — bottom-right of the hero, above the marquee.
-   Doubles as the audio unlock (browsers gate web audio behind a
-   genuine gesture) and as the mute for every hero sound. */
+/* Speaker toggle — a fixed overlay at the bottom-right of the
+   viewport, in the same corner it always occupied in the hero
+   (above the marquee there). Since v56 it is mounted once at
+   the page root (common/SoundToggle) instead of inside the
+   hero, so the mute for the music and effects stays reachable
+   from every section. Its dark glass chip keeps the glyph
+   legible on light and dark sections alike. z-index 900 sits
+   above section content and below the navbar's plane is not
+   required (no overlap at the bottom), and crucially below
+   the loader (9999), the PressStart gate (10001) and the
+   logo detail modal (12000), which must still cover it. */
 .hero-sound-toggle {
-    position: absolute;
+    position: fixed;
     right: 22px;
     bottom: 70px;
-    z-index: 60;
+    z-index: 900;
     width: 42px;
     height: 42px;
     display: grid;
@@ -1481,4 +1489,171 @@
 .hero-glitch-ghost--b .text-roll-letter {
     color: rgba(255, 255, 255, .9) !important;
     -webkit-text-stroke-color: rgba(255, 255, 255, .9) !important;
+}
+
+/* =========================================================
+   GACHA FINALE LAYER — the build's finale read as one
+   S-Rank pull: a CRT static burst in the portrait's sag, a
+   materialize texture at its landing, and the beat
+   circle's gold mode.
+   All elements are created and removed by HeroBuild; only
+   their static styling lives here.
+   ========================================================= */
+
+/* CRT burst: noise canvas + scanline inside the portrait
+   zone, behind the portrait itself (zone stacking: beat
+   circle z 1, this layer z 1 on top of it by DOM order,
+   the portrait z 2). Kept at whisper opacity — a broadcast
+   texture, not a screen effect. */
+.hero-crt {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.hero-crt-noise {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: .06;
+    image-rendering: pixelated;
+}
+
+.hero-crt-scan {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 22%;
+    background: linear-gradient(
+        to bottom,
+        transparent,
+        rgba(255, 255, 255, .07) 45%,
+        rgba(255, 214, 150, .1) 55%,
+        transparent
+    );
+}
+
+/* Materialize copies: runtime clones of the portrait that
+   carry the landing's chromatic split and glitch slices.
+   Motion and lifetime are WAAPI-driven from HeroBuild; the
+   chroma copy starts invisible so it can never flash a
+   frame before its animation takes over. */
+.hero-materialize-copy {
+    pointer-events: none;
+}
+
+.hero-materialize-copy--chroma {
+    mix-blend-mode: screen;
+    filter: saturate(1.5) hue-rotate(-16deg);
+    opacity: 0;
+}
+
+/* Beat circle, gold mode: the DOM layers (halo, disc) take
+   the deeper amber treatment; the SVG fluid cross-fades
+   its palette in BeatCircle's draw loop. */
+.beat-circle.is-gold .beat-disc {
+    background: radial-gradient(circle, #fff6dd 0%, #ffe9b0 45%, #ffcf6e 80%, #ffa02e 100%);
+    box-shadow: 0 0 74px 10px rgba(255, 176, 46, .55);
+}
+
+.beat-circle.is-gold .beat-halo {
+    background: radial-gradient(circle, rgba(255, 214, 130, .55) 0%, rgba(255, 180, 80, .25) 42%, rgba(255, 160, 60, 0) 68%);
+}
+
+
+/* =========================================================
+   SLIDE CTA — DOT-MATRIX VARIANT (SEE MY WORK -> LET'S GO)
+   ========================================================= */
+.hero-slide-cta--dots {
+    padding: 0;
+    background: #101620;
+    border: 1px solid rgba(255, 255, 255, .09);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 18px 44px rgba(0, 0, 0, .42);
+}
+.hero-slide-cta--dots::before { content: none; }
+.hero-slide-cta--dots:hover,
+.hero-slide-cta--dots:focus-visible {
+    transform: none;
+    border-color: rgba(255, 184, 0, .45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 18px 44px rgba(0, 0, 0, .42);
+}
+.hero-slide-cta--dots.is-done {
+    background: linear-gradient(90deg, #ffc700, #ffb800 60%, #ff8a00);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25), 0 24px 60px rgba(255, 158, 0, .30);
+}
+.hsd-fill {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: linear-gradient(90deg, #ffc700, #ffb800 60%, #ff8a00);
+    clip-path: inset(2px 100% 2px 0 round 28px);
+    opacity: 0;
+    pointer-events: none;
+}
+.hero-slide-cta--dots.is-done .hsd-fill { transition: clip-path .35s ease; }
+.hsd-dots {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+.hsd-knob {
+    position: absolute;
+    z-index: 3;
+    left: 6px;
+    top: 6px;
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(120% 120% at 30% 25%, #ffffff, #eef1f6 55%, #ccd4e0);
+    box-shadow:
+        0 10px 26px rgba(0, 0, 0, .45),
+        inset 0 1px 2px rgba(255, 255, 255, .9),
+        inset 0 -3px 6px rgba(15, 23, 42, .18);
+    pointer-events: none;
+    will-change: transform;
+}
+.hsd-knob img {
+    height: 29px;
+    width: auto;
+    display: block;
+    pointer-events: none;
+    will-change: transform;
+}
+.hsd-ring {
+    position: absolute;
+    inset: -12.5%;
+    width: 125%;
+    height: 125%;
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(.94);
+    transition: opacity .22s ease, transform .22s ease;
+}
+.hsd-ring circle {
+    fill: none;
+    stroke: #ffb800;
+    stroke-width: 8;
+}
+.hero-slide-cta--dots.is-pressed .hsd-ring {
+    opacity: 1;
+    transform: scale(1);
+}
+@media (max-width: 767px) {
+    .hsd-knob { width: 42px; height: 42px; }
+    .hsd-knob img { height: 25px; }
+}
+.hero-slide-cta--dots.is-done .hsd-knob {
+    box-shadow:
+        0 10px 26px rgba(120, 62, 0, .45),
+        inset 0 0 0 2px rgba(20, 16, 10, .22),
+        inset 0 2px 3px rgba(255, 255, 255, .9);
 }

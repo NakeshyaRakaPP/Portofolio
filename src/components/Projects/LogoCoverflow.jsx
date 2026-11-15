@@ -6,6 +6,11 @@ import {
   useState
 } from 'react';
 import LogoDetailModal from './LogoDetailModal';
+import {
+  soundLockIn,
+  soundSettle,
+  soundSwipe
+} from '../Hero/heroSounds';
 import '../../styles/logo-coverflow.css';
 
 const clamp = (value, min, max) =>
@@ -24,6 +29,7 @@ export default function LogoCoverflow({
   const initialIndex = Math.floor(count / 2);
 
   const frameRef = useRef(null);
+  const rootRef = useRef(null);
   const cardRefs = useRef([]);
   const widthRef = useRef(0);
   const rafRef = useRef(null);
@@ -144,6 +150,14 @@ export default function LogoCoverflow({
       targetRef.current =
         clampPosition(target);
 
+      /* The settle completion is where the roster
+         cursor lands: remember where this settle
+         started, and if the row genuinely travelled,
+         the landing gets its soft clack (v57). An
+         interrupted settle never reaches this branch,
+         so it never pretends it landed. */
+      const fromPos = posRef.current;
+
       const step = () => {
         const remaining =
           targetRef.current -
@@ -159,6 +173,14 @@ export default function LogoCoverflow({
           paint();
 
           rafRef.current = null;
+
+          if (
+            Math.abs(
+              targetRef.current - fromPos
+            ) >= 0.02
+          ) {
+            soundSettle();
+          }
 
           return;
         }
@@ -186,6 +208,14 @@ export default function LogoCoverflow({
     index => {
       if (!count) return;
 
+      /* A committed shift toward a DIFFERENT card
+         sweeps (v57) — buttons, keys, pagination and
+         the entry demo all pass through here. A goTo
+         onto the card already targeted stays silent. */
+      if (index !== indexAt(targetRef.current)) {
+        soundSwipe();
+      }
+
       const target =
         index +
         Math.round(
@@ -198,7 +228,7 @@ export default function LogoCoverflow({
 
       settle(target);
     },
-    [count, settle]
+    [count, indexAt, settle]
   );
 
   const nudge = useCallback(
@@ -363,6 +393,17 @@ export default function LogoCoverflow({
         carried
       );
 
+    /* A drag that commits to a different card is a
+       roster move too (v57); a drag that falls back
+       to the card it started on stays whoosh-less —
+       the settle's landing tick covers it. */
+    if (
+      indexAt(finalPosition) !==
+      indexAt(targetRef.current)
+    ) {
+      soundSwipe();
+    }
+
     setSelected(
       indexAt(finalPosition)
     );
@@ -382,6 +423,12 @@ export default function LogoCoverflow({
     ) {
       return;
     }
+
+    /* Picking the active identity locks in (v57).
+       Drags never reach this line — their click is
+       suppressed by finishDrag — so a move can never
+       masquerade as a pick. */
+    soundLockIn();
 
     setOpenLogo(logos[index]);
   };
@@ -430,6 +477,292 @@ export default function LogoCoverflow({
     []
   );
 
+  /* Entry demo — an affordance nudge. Every time the
+     coverflow comes into view it waits a clear beat, then
+     shifts one card over, pauses, and shifts BACK onto
+     the card it started on (v57 — there and back, so the
+     demo never steals the visitor's place), purely to
+     show a visitor the row can be swapped; after that
+     it never touches the cards again until the coverflow
+     has substantially left the viewport and come back.
+     The shifts go through the carousel's own goTo/settle
+     machinery (never a foreign transform), so a demo shift
+     eases exactly like a visitor's own navigation.
+
+     Any interaction with the coverflow — pointer down,
+     wheel over it, a key press — cancels the pending or
+     running demo for that entry. A shift caught mid-flight
+     is settled onto the nearest card (on pointerup, once
+     the frame's own pointer handlers have had their say,
+     or immediately for wheel/keys/leaving), so the row
+     never rests between cards. Reduced motion: no demo. */
+  useEffect(() => {
+    const root = rootRef.current;
+
+    if (!root || !count) {
+      return undefined;
+    }
+
+    if (
+      window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+      ).matches
+    ) {
+      return undefined;
+    }
+
+    const ENTRY_DELAY_MS = 800;
+    const SHIFT_MS = 850;
+    const PAUSE_MS = 525;
+
+    const demo = {
+      phase: 'idle',
+      inView: false,
+      needsLand: false,
+      timers: []
+    };
+
+    const clearTimers = () => {
+      demo.timers.forEach(id =>
+        window.clearTimeout(id)
+      );
+
+      demo.timers = [];
+    };
+
+    const later = (fn, ms) => {
+      demo.timers.push(
+        window.setTimeout(fn, ms)
+      );
+    };
+
+    const landCleanly = () => {
+      settle(
+        Math.round(posRef.current)
+      );
+    };
+
+    const shiftOnce = () => {
+      const nextIndex = indexAt(
+        targetRef.current + 1
+      );
+
+      setSelected(nextIndex);
+      goTo(nextIndex);
+    };
+
+    const shiftBack = () => {
+      const prevIndex = indexAt(
+        targetRef.current - 1
+      );
+
+      setSelected(prevIndex);
+      goTo(prevIndex);
+    };
+
+    const startDemo = () => {
+      demo.phase = 'waiting';
+      demo.needsLand = false;
+
+      later(() => {
+        demo.phase = 'shifting';
+        shiftOnce();
+
+        /* There and back (v57): the second shift
+           RETURNS to the card the entry started
+           on — the demo borrows a neighbour to
+           prove the row moves, then puts it back.
+           The return waits for the first glide to
+           actually LAND (the settle is rAF-driven,
+           so slow frames stretch it past the fixed
+           allowance; on a fast machine the allowance
+           alone governs and the pacing is exactly
+           the approved one), then the pause, then
+           the shift back — so the landing and its
+           settle clack always complete before the
+           row turns around. */
+        const awaitLand = waited => {
+          if (demo.phase !== 'shifting') return;
+
+          if (
+            rafRef.current === null ||
+            waited >= 2600
+          ) {
+            later(() => {
+              if (demo.phase !== 'shifting') return;
+
+              shiftBack();
+
+              later(() => {
+                demo.phase = 'done';
+                demo.timers = [];
+              }, SHIFT_MS);
+            }, PAUSE_MS);
+          } else {
+            later(
+              () => awaitLand(waited + 50),
+              50
+            );
+          }
+        };
+
+        later(
+          () => awaitLand(0),
+          SHIFT_MS
+        );
+      }, ENTRY_DELAY_MS);
+    };
+
+    const cancelDemo = landViaUp => {
+      if (demo.phase === 'waiting') {
+        clearTimers();
+        demo.phase = 'done';
+      } else if (
+        demo.phase === 'shifting'
+      ) {
+        clearTimers();
+        demo.phase = 'done';
+
+        if (landViaUp) {
+          /* The frame's pointer handler is
+             about to freeze the in-flight
+             settle; land on the nearest card
+             once the press resolves instead. */
+          demo.needsLand = true;
+
+          later(() => {
+            if (
+              demo.needsLand &&
+              !dragRef.current
+            ) {
+              demo.needsLand = false;
+              landCleanly();
+            }
+          }, 600);
+        } else {
+          landCleanly();
+        }
+      } else if (
+        demo.phase === 'idle' &&
+        demo.inView
+      ) {
+        demo.phase = 'done';
+      }
+    };
+
+    const onPointerDown = () =>
+      cancelDemo(true);
+
+    const onPointerUp = () => {
+      if (demo.needsLand) {
+        demo.needsLand = false;
+        landCleanly();
+      }
+    };
+
+    const onWheel = () =>
+      cancelDemo(false);
+
+    const onKeyDown = () =>
+      cancelDemo(false);
+
+    const leaveView = () => {
+      demo.inView = false;
+
+      if (
+        demo.phase === 'waiting' ||
+        demo.phase === 'shifting'
+      ) {
+        clearTimers();
+
+        if (
+          demo.phase === 'shifting'
+        ) {
+          landCleanly();
+        }
+      }
+
+      demo.phase = 'idle';
+      demo.needsLand = false;
+    };
+
+    const observer =
+      new IntersectionObserver(
+        entries => {
+          entries.forEach(entry => {
+            if (
+              entry.intersectionRatio >=
+              0.4
+            ) {
+              demo.inView = true;
+
+              if (
+                demo.phase === 'idle'
+              ) {
+                startDemo();
+              }
+            } else if (
+              entry.intersectionRatio <
+              0.12
+            ) {
+              leaveView();
+            }
+          });
+        },
+        {
+          threshold: [0, 0.12, 0.4]
+        }
+      );
+
+    observer.observe(root);
+
+    root.addEventListener(
+      'pointerdown',
+      onPointerDown
+    );
+
+    root.addEventListener(
+      'pointerup',
+      onPointerUp
+    );
+
+    root.addEventListener(
+      'wheel',
+      onWheel,
+      { passive: true }
+    );
+
+    root.addEventListener(
+      'keydown',
+      onKeyDown
+    );
+
+    return () => {
+      observer.disconnect();
+      clearTimers();
+
+      root.removeEventListener(
+        'pointerdown',
+        onPointerDown
+      );
+
+      root.removeEventListener(
+        'pointerup',
+        onPointerUp
+      );
+
+      root.removeEventListener(
+        'wheel',
+        onWheel
+      );
+
+      root.removeEventListener(
+        'keydown',
+        onKeyDown
+      );
+    };
+  }, [count, goTo, indexAt, settle]);
+
   if (!count) return null;
 
   const activeLogo =
@@ -438,6 +771,7 @@ export default function LogoCoverflow({
   return (
     <>
       <div
+        ref={rootRef}
         className="logo-coverflow"
         style={{
           '--logo-perspective':

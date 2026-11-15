@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { whenReadyToBuild } from './heroBuildShared';
-import { unlockHeroSounds, soundTick, soundType, soundPop, soundChime, soundThump } from './heroSounds';
+import { whenReadyToBuild, signalHeadlineLanded } from './heroBuildShared';
+import { unlockHeroSounds, soundTick, soundType, soundPop, soundChime, soundThump, soundZap, soundStaticBurst, soundGoldConfirm, soundTextGlitch, soundTextGlitchStop, soundTextSnap, soundTextTremor } from './heroSounds';
+import { getBeatClock, isHeroMusicPlaying } from './heroMusic';
 
 /*
  * HeroBuild — a swarm of multiplayer-style cursors that rebuilds
@@ -33,6 +34,15 @@ import { unlockHeroSounds, soundTick, soundType, soundPop, soundChime, soundThum
  * - The headline words glide out of the centre to their seats,
  *   SYSTEM to the left and THINKER to the right, together — no
  *   cursor either. Their text is never stashed or typed.
+ *
+ * Over that montage sits the gacha layer (the finale read as
+ * one S-Rank pull): channel-zap tuning on the meta print
+ * while the portrait climbs, a CRT static burst in its sag,
+ * the beat circle's gold mode at the resume, a materialize
+ * texture at the landing, and a sequential lock-in as it
+ * settles. When the hero
+ * music is playing, the landing and the headline hit are
+ * quantized onto the song's measured beat grid.
  */
 
 const AGENTS = [
@@ -114,11 +124,46 @@ export default function HeroBuild({ rootRef, onDone }) {
     let layersDone = 0;
     const finaleAnims = [];
     const finaleGhosts = [];
+    /* Idempotent tidy-up hooks for finale layers that own
+       timers, intervals or DOM state (channel-zap, the CRT
+       burst). revealAll runs them all,
+       so any exit — skip, timeout, unmount — lands every
+       layer in its clean final state. */
+    const finaleCleanups = [];
     const timers = new Set();
     let startWidth = window.innerWidth;
     let guardsArmed = false;
     let finaleStarted = false;
     let resizeSettleId = 0;
+
+    /* The vocal entrance cue for the music engine: the
+       duet loop takes over from the instrumental bed at
+       the exact moment Linus starts drawing the white
+       circle — the finale's reveal beat. Signalled once,
+       from whichever comes first: the circle task itself,
+       or finish() (a skip/timeout before the finale must
+       still land the vocal — the hero is never left
+       music-less). */
+    let circleBuildSignalled = false;
+    const signalCircleBuildStart = () => {
+      if (circleBuildSignalled) return;
+      circleBuildSignalled = true;
+      window.dispatchEvent(new CustomEvent('hero-circle-build-start'));
+    };
+
+    /* The headline-landed beat for the brand reveal
+       coordination (v64): the navbar brand materialises one
+       second after SYSTEM/THINKER seat. Signalled once, from
+       whichever comes first: the finale's throw (the breath
+       soundTextSnap fires in), or finish() — a skip/Esc/
+       timeout force-seats the words, and that seating is
+       their landing. Same shape as the circle cue above. */
+    let headlineLandedSignalled = false;
+    const signalHeadlineLandedOnce = () => {
+      if (headlineLandedSignalled) return;
+      headlineLandedSignalled = true;
+      signalHeadlineLanded();
+    };
 
     const later = (fn, ms) => {
       const id = window.setTimeout(() => {
@@ -263,6 +308,14 @@ export default function HeroBuild({ rootRef, onDone }) {
 
     const revealAll = () => {
       restoreText();
+      finaleCleanups.forEach(fn => {
+        try {
+          fn();
+        } catch {
+          /* a layer already cleaned itself up */
+        }
+      });
+      finaleCleanups.length = 0;
       /* Clear every finale inline state, so a skip or timeout
          mid-finale still lands on the exact finished hero. */
       finaleAnims.forEach(anim => {
@@ -306,6 +359,16 @@ export default function HeroBuild({ rootRef, onDone }) {
       if (finished) return;
       finished = true;
       stopped = true;
+
+      /* If the build is ending before Linus ever reached
+         the circle (skip, resize, failsafe), this is the
+         vocal's start moment instead. */
+      signalCircleBuildStart();
+
+      /* finish() seats the headline (revealAll below), so
+         this is its landed moment for the brand reveal —
+         a no-op if the natural throw already signalled. */
+      signalHeadlineLandedOnce();
 
       timers.forEach(id => window.clearTimeout(id));
       timers.clear();
@@ -976,6 +1039,201 @@ export default function HeroBuild({ rootRef, onDone }) {
         );
       };
 
+      /* ------------------------------------------ gacha layer
+         The finale read as one S-Rank pull. While the
+         portrait rises, the hero's small print tunes like a
+         bank of TV screens (channel-zap); the sag in the
+         rise is filled with a whisper of CRT static and one
+         scanline sweep — the broadcast not yet locked; at
+         the resume the beat circle confirms the rarity in
+         gold; the landing wears a materialize texture; and
+         the settle locks every meta element in, one by one,
+         like a results grid filling. Nothing here shakes
+         the portrait and nothing flashes the screen — those
+         stay retired. The whole layer stands down for
+         reduced-motion visitors (their build never runs,
+         so this guard is a second lock on the same door). */
+      const gachaFx =
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* The song's measured beat grid, when the hero music
+         is genuinely playing; null otherwise. The interval
+         sanity band keeps a mis-measured grid (a pad-only
+         stretch, a doubled gap) from ever bending the
+         choreography. */
+      const beatGrid = () => {
+        if (!isHeroMusicPlaying()) return null;
+        const clock = getBeatClock();
+        if (!clock) return null;
+        if (clock.intervalMs < 200 || clock.intervalMs > 1200) return null;
+        return clock;
+      };
+      const gridOnsetAfter = (absTime, clock) => {
+        const k = Math.ceil((absTime - clock.lastBeatAt) / clock.intervalMs);
+        return clock.lastBeatAt + k * clock.intervalMs;
+      };
+
+      /* Channel-zap: while the portrait climbs its first
+         act, the meta elements blink in turns — dim snaps
+         and amber-lit holds, the blink interval breathing
+         300ms → 60ms → 300ms like a roulette wheel spinning
+         up and settling — and the small print occasionally
+         scrambles into signal glyphs. Scrambles write to
+         the elements' own first text nodes and are always
+         restored; the build's stash/restore writes those
+         same nodes, so the two systems never fight. */
+      const startChannelZap = () => {
+        const targets = [
+          metaEl,
+          kickerEl,
+          identityEl,
+          statusEl,
+          microNoteEl,
+          ...coordEls
+        ].filter(el => isRendered(el));
+        if (!targets.length) return () => {};
+        const GLYPHS = 'ABCDEFGHJKMNPRSTUVXYZ0123456789/#';
+        const textHosts = [metaEl, statusEl, identityEl].filter(el =>
+          isRendered(el)
+        );
+        const saved = [];
+        const scrambleOne = () => {
+          const host = textHosts[Math.floor(Math.random() * textHosts.length)];
+          if (!host) return;
+          const walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT, {
+            acceptNode: node =>
+              node.nodeValue && node.nodeValue.trim()
+                ? NodeFilter.FILTER_ACCEPT
+                : NodeFilter.FILTER_REJECT
+          });
+          const node = walker.nextNode();
+          if (!node) return;
+          if (!saved.some(s => s.node === node)) {
+            saved.push({ node, text: node.nodeValue });
+          }
+          node.nodeValue = node.nodeValue.replace(/[A-Z0-9]/gi, ch =>
+            Math.random() < 0.55
+              ? GLYPHS[Math.floor(Math.random() * GLYPHS.length)]
+              : ch
+          );
+        };
+        let zapStopped = false;
+        let zapTimer = 0;
+        const zapStartedAt = performance.now();
+        const tick = () => {
+          if (zapStopped || stopped) return;
+          const picks = [...targets]
+            .sort(() => Math.random() - 0.5)
+            .slice(0, 1 + Math.floor(Math.random() * 3));
+          picks.forEach(el => {
+            finaleAnims.push(
+              el.animate(
+                [
+                  { opacity: '1', filter: 'brightness(1)' },
+                  { opacity: '0.15', filter: 'brightness(1.7)', offset: 0.4 },
+                  { opacity: '1', filter: 'brightness(1)' }
+                ],
+                { duration: 140, fill: 'none' }
+              )
+            );
+          });
+          if (Math.random() < 0.75 && textHosts.length) scrambleOne();
+          /* The tuning is audible too — a zap crackle rides
+             the ticks; soundZap throttles itself, so only a
+             few of the blinks actually speak. */
+          soundZap();
+          const t = Math.min(1, (performance.now() - zapStartedAt) / 1100);
+          const interval = 300 - Math.sin(Math.PI * t) * 240;
+          zapTimer = window.setTimeout(tick, interval);
+          timers.add(zapTimer);
+        };
+        tick();
+        const stopZap = () => {
+          if (zapStopped) return;
+          zapStopped = true;
+          window.clearTimeout(zapTimer);
+          saved.forEach(({ node, text }) => {
+            node.nodeValue = text;
+          });
+          saved.length = 0;
+        };
+        finaleCleanups.push(stopZap);
+        return stopZap;
+      };
+
+      /* CRT burst: a canvas of analogue noise at whisper
+         opacity over the portrait zone, with a single
+         scanline sweeping through it — the ~500ms the
+         portrait sags mid-rise, the broadcast still
+         hunting for its lock. */
+      const fireStaticBurst = () => {
+        const zone = $('.hero-profile-zone');
+        if (!zone || !profileImg) return;
+        /* The visible static gets its audible twin: a soft
+           noise bed under the same half-second. */
+        soundStaticBurst();
+        const wrap = document.createElement('div');
+        wrap.className = 'hero-crt';
+        wrap.setAttribute('aria-hidden', 'true');
+        const canvas = document.createElement('canvas');
+        canvas.className = 'hero-crt-noise';
+        canvas.width = 144;
+        canvas.height = 160;
+        const scan = document.createElement('div');
+        scan.className = 'hero-crt-scan';
+        wrap.appendChild(canvas);
+        wrap.appendChild(scan);
+        zone.appendChild(wrap);
+
+        const nctx = canvas.getContext('2d');
+        let burstStopped = false;
+        const drawNoise = () => {
+          if (!nctx) return;
+          const img = nctx.createImageData(canvas.width, canvas.height);
+          const data = img.data;
+          for (let p = 0; p < data.length; p += 4) {
+            const v = Math.floor(Math.random() * 255);
+            data[p] = v;
+            data[p + 1] = v;
+            data[p + 2] = v;
+            data[p + 3] = 255;
+          }
+          nctx.putImageData(img, 0, 0);
+        };
+        const noiseLoop = () => {
+          if (burstStopped || stopped) return;
+          drawNoise();
+          requestAnimationFrame(noiseLoop);
+        };
+        drawNoise();
+        requestAnimationFrame(noiseLoop);
+
+        finaleAnims.push(
+          wrap.animate(
+            [
+              { opacity: '0' },
+              { opacity: '1', offset: 0.12 },
+              { opacity: '1', offset: 0.82 },
+              { opacity: '0', offset: 1 }
+            ],
+            { duration: 520, fill: 'none' }
+          ),
+          scan.animate(
+            [
+              { transform: 'translateY(-110%)' },
+              { transform: 'translateY(480%)' }
+            ],
+            { duration: 500, easing: 'ease-in-out', fill: 'none' }
+          )
+        );
+        const stopBurst = () => {
+          burstStopped = true;
+          wrap.remove();
+        };
+        finaleCleanups.push(stopBurst);
+        later(stopBurst, 560);
+      };
+
       /* Montage rhythm: the circle draw starts the moment
          the stage opens (its selection box tracks the zone
          while it settles) and the portrait starts rising
@@ -988,7 +1246,12 @@ export default function HeroBuild({ rootRef, onDone }) {
       revealExtra($('.hero-profile-zone'), 1);
       if (beatEl) beatEl.style.scale = '0.9';
 
-      /* 1 — the beat circle, drawn by Linus like any shape. */
+      /* 1 — the beat circle, drawn by Linus like any shape.
+         His first stroke is also the music's escalation:
+         the vocal loop enters here (the music engine hears
+         the signal and switches bar-quantized, so the rap
+         layers in on the grid the bed has been keeping). */
+      signalCircleBuildStart();
       const circleJob = drawTask(1, '.beat-circle', 'Shape · Beat Circle', { drawMs: 560, frameSel: '.beat-disc' });
       await wait(1000);
       if (stopped) return;
@@ -1006,7 +1269,23 @@ export default function HeroBuild({ rootRef, onDone }) {
         revealExtra(titleEl, 0);
       }
       let photoStartedAt = performance.now();
+      let stopZap = null;
       if (profileImg) {
+        /* Quantization, part one: with the song playing,
+           hold the rise for the fraction of a beat that
+           makes its LANDING (start + 1900ms) fall on the
+           next predicted onset — never more than one
+           interval, and nothing at all without a live grid,
+           so a songless finale keeps today's exact timing. */
+        const clock0 = gachaFx ? beatGrid() : null;
+        if (clock0) {
+          const plannedLanding = performance.now() + 1900;
+          const shift = gridOnsetAfter(plannedLanding, clock0) - plannedLanding;
+          if (shift > 0) {
+            await wait(shift);
+            if (stopped) return;
+          }
+        }
         /* The rise is a three-act move, not a slide: up to
            the middle, a half-second hold that sags a touch
            back down, then the climb home. Keyframed with the
@@ -1014,6 +1293,24 @@ export default function HeroBuild({ rootRef, onDone }) {
            holds the final seat underneath, so the animation
            can simply be dropped when it ends. */
         photoStartedAt = performance.now();
+        /* The disc rides under the portrait for the whole
+           rise, so it must be fully lit before the first
+           frame of it: Linus's reveal starts the root's
+           .9s CSS fade, which would still be mid-fade here.
+           Complete the fade instantly at the rise's start —
+           the build's construction show is untouched, only
+           the finale never sees the disc below opacity 1.
+           The inline props are swept by the finale cleanup
+           so the handover returns the root to pure CSS
+           control (where .is-active holds it at 1 anyway). */
+        if (beatEl) {
+          beatEl.style.transition = 'none';
+          beatEl.style.opacity = '1';
+          finaleCleanups.push(() => {
+            beatEl.style.removeProperty('opacity');
+            beatEl.style.removeProperty('transition');
+          });
+        }
         profileImg.style.transition = 'opacity 640ms ease';
         profileImg.style.opacity = '1';
         profileImg.style.translate = '0px 0px';
@@ -1030,6 +1327,17 @@ export default function HeroBuild({ rootRef, onDone }) {
         );
         soundPop(1);
         countLayer();
+        /* The broadcast starts tuning as the portrait
+           climbs, and the static burst is timed into the
+           sag (the rise's 0.34 → 0.60 stretch, ≈ start +
+           646ms). */
+        if (gachaFx) {
+          stopZap = startChannelZap();
+          const toSag = 646 - (performance.now() - photoStartedAt);
+          later(() => {
+            if (!stopped) fireStaticBurst();
+          }, Math.max(0, toSag));
+        }
       }
       if (beatEl) {
         beatEl.style.transition = 'scale 620ms cubic-bezier(.22,1.3,.36,1)';
@@ -1049,6 +1357,16 @@ export default function HeroBuild({ rootRef, onDone }) {
       if (toResume > 0) await wait(toResume);
       if (stopped) return;
       window.dispatchEvent(new CustomEvent('hero-beat-surge'));
+      /* The resume is the rarity confirmation: the tuning
+         stops (the screens have locked) and the beat circle
+         takes its gold treatment from here on. */
+      if (stopZap) stopZap();
+      if (gachaFx) {
+        window.dispatchEvent(new CustomEvent('hero-beat-gold'));
+        /* The confirmation is a sound as much as a colour:
+           the gold arpeggio lands on this exact tick. */
+        soundGoldConfirm();
+      }
       if (beatEl) {
         finaleAnims.push(
           beatEl.animate(
@@ -1070,10 +1388,83 @@ export default function HeroBuild({ rootRef, onDone }) {
          read as delayed) — only the thump stays. The light
          tremor now belongs to the headline's hit alone. */
       soundThump();
+      /* The landing itself wears the reveal's texture: for
+         a few frames the portrait materializes — a chroma
+         copy splits ±6px and rejoins, two horizontal slices
+         shear and settle. Displacement of the IMAGE, not a
+         jolt of the element: the portrait's own transform
+         and translate are never touched, and there is no
+         flash. The copies ride finaleGhosts, so a skip
+         sweeps them away with the headline's ghosts. */
+      if (gachaFx && profileImg) {
+        const zone = $('.hero-profile-zone');
+        if (zone) {
+          const mkCopy = (cls, clip) => {
+            const c = profileImg.cloneNode();
+            c.removeAttribute('id');
+            c.removeAttribute('data-parallax');
+            c.removeAttribute('data-parallax-scroll');
+            c.removeAttribute('data-build');
+            c.classList.add('hero-materialize-copy', cls);
+            if (clip) c.style.clipPath = clip;
+            c.alt = '';
+            c.setAttribute('aria-hidden', 'true');
+            zone.appendChild(c);
+            finaleGhosts.push(c);
+            return c;
+          };
+          const chroma = mkCopy('hero-materialize-copy--chroma', null);
+          const sliceA = mkCopy('hero-materialize-copy--slice', 'inset(16% 0 66% 0)');
+          const sliceB = mkCopy('hero-materialize-copy--slice', 'inset(57% 0 21% 0)');
+          finaleAnims.push(
+            chroma.animate(
+              [
+                { translate: '6px 0px', opacity: '0.55' },
+                { translate: '0px 0px', opacity: '0' }
+              ],
+              { duration: 240, easing: 'ease-out', fill: 'none' }
+            ),
+            sliceA.animate(
+              [
+                { translate: '-8px 0px', opacity: '0.85' },
+                { translate: '0px 0px', opacity: '0' }
+              ],
+              { duration: 200, easing: 'ease-out', fill: 'none' }
+            ),
+            sliceB.animate(
+              [
+                { translate: '9px 0px', opacity: '0.85' },
+                { translate: '0px 0px', opacity: '0' }
+              ],
+              { duration: 215, easing: 'ease-out', fill: 'none' }
+            )
+          );
+          later(() => {
+            chroma.remove();
+            sliceA.remove();
+            sliceB.remove();
+          }, 340);
+        }
+      }
       /* Patience: the words do NOT race the portrait. They
          wait until it has fully landed, plus a half-second
-         of stillness, and only then start. */
-      const toWords = 1900 + 500 - (performance.now() - photoStartedAt);
+         of stillness, and only then start. Quantization,
+         part two: the headline hit is the anchor beat of
+         the whole finale, so its schedule wins — the wait
+         is centred on the predicted onset grid (the hit
+         itself lands 430 + 480ms of choreography after the
+         words start), still within one interval either way.
+         The portrait's landing was aligned by its start;
+         if the two ever disagree, this one takes it. */
+      let toWords = 1900 + 500 - (performance.now() - photoStartedAt);
+      const clock1 = gachaFx ? beatGrid() : null;
+      if (clock1) {
+        const hitAbs = photoStartedAt + 2400 + 910;
+        const k = Math.round((hitAbs - clock1.lastBeatAt) / clock1.intervalMs);
+        const onset = clock1.lastBeatAt + k * clock1.intervalMs;
+        const delta = onset - hitAbs;
+        if (Math.abs(delta) <= clock1.intervalMs) toWords += delta;
+      }
       if (toWords > 0) await wait(toWords);
       if (stopped) return;
       /* No surge at the start any more: the beat now lands
@@ -1216,13 +1607,18 @@ export default function HeroBuild({ rootRef, onDone }) {
         ghostOf.forEach(({ g, wi, kind }) => {
           const { x, y } = stackOf[wi];
           const dir = kind === 'a' ? 1 : -1;
+          /* The ghosts are a channel that has not locked:
+             their slices do not drift, they ZAP — jump-cut
+             steps (steps(1) easing between keyframes) at
+             jittered offsets, until the throw locks them. */
+          const j = () => dir * rand(7, 16);
           stutterAnims.push(
             g.animate(
               [
-                { translate: `${x + dir * 10}px ${y}px`, opacity: '0' },
-                { translate: `${x + dir * 13}px ${y}px`, opacity: '0.55', offset: 0.2 },
-                { translate: `${x - dir * 8}px ${y}px`, opacity: '0.1', offset: 0.42 },
-                { translate: `${x + dir * 11}px ${y}px`, opacity: '0.45', offset: 0.64 },
+                { translate: `${x + j()}px ${y}px`, opacity: '0', easing: 'steps(1, jump-end)' },
+                { translate: `${x + j()}px ${y}px`, opacity: '0.55', offset: 0.22, easing: 'steps(1, jump-end)' },
+                { translate: `${x - j()}px ${y}px`, opacity: '0.12', offset: 0.45, easing: 'steps(1, jump-end)' },
+                { translate: `${x + j()}px ${y}px`, opacity: '0.5', offset: 0.68, easing: 'steps(1, jump-end)' },
                 { translate: `${x}px ${y}px`, opacity: '0', offset: 1 }
               ],
               { duration: 400, fill: 'none' }
@@ -1231,6 +1627,14 @@ export default function HeroBuild({ rootRef, onDone }) {
         });
         finaleAnims.push(...stutterAnims);
         soundTick(1);
+        /* The stutter speaks in its own voice: micro VHS
+           tracking tears torn inside the sound at the
+           ghosts' jump-cut offsets. Its stop hook joins
+           the finale cleanups, so a skip mid-stutter cuts
+           the tears' scheduled tails instead of letting
+           them play out over the revealed hero. */
+        soundTextGlitch();
+        finaleCleanups.push(soundTextGlitchStop);
         await wait(430);
         if (stopped) return;
         stutterAnims.forEach(anim => {
@@ -1260,13 +1664,23 @@ export default function HeroBuild({ rootRef, onDone }) {
             )
           );
         });
-        soundPop(0);
+        /* The throw has a voice too: a decisive surf zap
+           with a scratch in it, resolving into a hard
+           clack as the words reach their seats. */
+        soundTextSnap();
+        /* The words are seating — the brand reveal's
+           one-second clock starts in this same breath. */
+        signalHeadlineLandedOnce();
         await wait(480);
         if (stopped) return;
 
         /* (3) the hit — everything lands on the beat */
         window.dispatchEvent(new CustomEvent('hero-beat-surge'));
         soundThump();
+        /* The tremor's skin: a low judder of sub thocks
+           across the shake's 150 ms, layered on the thump
+           (the anchor itself is untouched). */
+        soundTextTremor();
         countLayer();
         if (beatEl) {
           finaleAnims.push(
@@ -1319,6 +1733,37 @@ export default function HeroBuild({ rootRef, onDone }) {
           el.style.opacity = '';
           el.style.transition = '';
         });
+
+        /* Settle — the results grid filling in: every meta
+           element blinks its lock-in, one after another at
+           an 80ms stagger, and the hero is handed over in
+           its finished state. */
+        if (gachaFx) {
+          const lockTargets = [
+            metaEl,
+            kickerEl,
+            identityEl,
+            statusEl,
+            microNoteEl,
+            ...coordEls
+          ].filter(el => isRendered(el));
+          lockTargets.forEach((el, idx) => {
+            finaleAnims.push(
+              el.animate(
+                [
+                  { opacity: '1' },
+                  { opacity: '0.2', offset: 0.45 },
+                  { opacity: '1' }
+                ],
+                { duration: 170, delay: idx * 80, fill: 'none' }
+              )
+            );
+          });
+          if (lockTargets.length) {
+            await wait(lockTargets.length * 80 + 190);
+            if (stopped) return;
+          }
+        }
       }
       root.classList.remove('hero-finale');
 

@@ -111,6 +111,23 @@
     object-fit: cover;
 }
 
+/* Real screenshot variant (v95): the photo fills the
+   frame edge to edge instead of sitting in the padded
+   placeholder panel. */
+.case-visual-photo {
+    padding: 0;
+    display: block;
+    aspect-ratio: 16 / 10;
+}
+
+.case-visual-photo img {
+    display: block;
+}
+
+.case-visual-tall.case-visual-photo {
+    aspect-ratio: 16 / 11;
+}
+
 .case-visual-tall {
     min-height: 320px;
 }
@@ -141,6 +158,14 @@
 .case-nav-footer {
     padding: 60px 0 100px;
     text-align: center;
+}
+
+.case-study-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 22px;
 }
 
 /* ======================================= */

@@ -258,20 +258,66 @@ export const logoProjects = [
 
 export const softwareProjects = [
   {
+    id: 'kamela',
+    href: 'case-study-kamela.html',
+    title: 'KAMELA — POS Multi-Lokasi',
+    description: 'POS CodeIgniter 4 + MySQL yang di-upgrade jadi multi-lokasi: 2 gudang + 1 gerai, dengan transfer stok maker-checker, PO per lokasi, dan rekomendasi restock otomatis.',
+    tags: ['CodeIgniter 4', '2026', 'Multi-location Inventory'],
+    image: assets.kamelaThumb,
+    imageAlt: 'Thumbnail Proyek KAMELA'
+  },
+  {
+    id: 'conspack',
+    href: 'case-study-conspack.html',
+    title: 'Conspack — Asset Reporting System',
+    description: 'Sistem pelaporan aset Laravel untuk Telkom Infrastruktur Indonesia: membaca data dari data warehouse dan mengekspor ke template Excel resmi Conspack (48 sheet), laporan F-9.1 & F-11.',
+    tags: ['Laravel', '2026', 'Data Warehouse'],
+    image: assets.conspackThumb,
+    imageAlt: 'Thumbnail Proyek Conspack'
+  },
+  {
     id: 'relaska',
     href: 'case-study-relaska.html',
     title: 'RELASKA — PC Builder & Smart Store',
-    description: 'Simulator rakit PC interaktif yang mengecek kompatibilitas hardware otomatis, terintegrasi dengan Price Trend Radar berbasis Regresi Linear.',
-    tags: ['PC Builder Simulator', '2026', 'Linear Regression'],
+    description: 'Toko komputer Laravel dengan Price Trend Radar berbasis Regresi Linear: arah harga tiap komponen diprediksi dari riwayat 6 bulan, lengkap dengan katalog dan alur checkout. PC Builder interaktif sedang dalam pengembangan.',
+    tags: ['Laravel', '2026', 'Linear Regression'],
     image: assets.relaskaThumb,
     imageAlt: 'Thumbnail Proyek RELASKA'
   },
   {
-    id: 'ecommerce',
-    href: 'case-study-ecommerce.html',
-    title: 'Redesign Website E-Commerce',
-    description: 'Checkout flow dipangkas dari 5 langkah menjadi 2 langkah dengan progress indicator yang persisten.',
-    tags: ['UI/UX Engineer', '2025', 'System Analysis'],
-    pending: true
+    id: 'companion',
+    href: 'case-study-companion.html',
+    title: 'Herta Companion — Desktop App',
+    description: 'Aplikasi pendamping desktop Windows (WinForms + WebView2): fan-out launcher, rak file & riwayat clipboard, pemutar musik dengan lirik, dan notifikasi — antarmuka HTML/CSS yang dibangun pixel-faithful dari desain Figma.',
+    tags: ['C# WinForms', '2026', 'WebView2'],
+    image: assets.companionThumb,
+    imageAlt: 'Thumbnail Herta Companion'
+  },
+  {
+    id: 'registrasi',
+    href: 'case-study-registrasi.html',
+    title: 'Aplikasi Registrasi Pasien RS',
+    description: 'Pendaftaran pasien rumah sakit yang patient-first: lihat jadwal dokter, booking online, check-in dengan QR atau kode booking, dan kartu antrean aktif yang selalu tampil di Beranda. Project UTS Sistem Informasi Manajemen.',
+    tags: ['CodeIgniter 4', '2026', 'Queue System'],
+    image: assets.registrasiThumb,
+    imageAlt: 'Thumbnail Aplikasi Registrasi Pasien RS'
   }
 ];
+
+export const featuredProject = {
+  id: 'bem-lp3i',
+  href: 'case-study-bem.html',
+  title: 'Website BEM LP3I Kampus Pusat',
+  description:
+    'The official website of the Student Executive Board (BEM) of Politeknik LP3I Jakarta, Kampus Pusat — designed and built end to end, from the public information pages to the internal systems the board actually runs on.',
+  points: [
+    'PSDM Care Hub — two-level branching forms that route aspirations and reports to the right desk, with a confidential channel for sensitive cases.',
+    'Layered admin security — a hidden login route, rate limiting, and activity logging, built on the assumption that a published site will be probed.',
+    'Public pages for work programs, announcements, and campus events, managed through a role-based admin panel.'
+  ],
+  tags: ['Laravel', 'MySQL', 'Role-Based Admin', '2026'],
+  role: 'Built as IT Minister of BEM — design, development, and deployment.',
+  frameLabel: 'bem portal — system demo',
+  video: 'videos/bem-demo.mp4',
+  videoAlt: 'Screen recording demo of the BEM LP3I Kampus Pusat website'
+};

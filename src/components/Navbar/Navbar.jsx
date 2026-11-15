@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTheme } from '../../hooks/useTheme';
+import { assets } from '../../data/assets';
+import {
+  shouldShowStartGate,
+  whenBrandRevealDue
+} from '../Hero/heroBuildShared';
+import { soundBrandGlitch } from '../Hero/heroSounds';
 
 export default function Navbar({ subpage = false }) {
   const { theme, toggleTheme } = useTheme();
@@ -8,6 +14,92 @@ export default function Navbar({ subpage = false }) {
   const [active, setActive] = useState('about');
   const navRef = useRef(null);
   const indicatorRef = useRef(null);
+
+  /* v64: the brand's glitch-in, retimed. While the gate
+     is up the brand is held invisible (navbar.css keys a
+     first hold on body.is-gated); v63 then materialised
+     it as the gate lifted — where it lost the attention
+     battle to the swarm build. Now the Navbar ARMS a
+     second, longer hold (.brand-held) and the brand only
+     materialises when heroBuildShared's coordination
+     says it is due: one second after the SYSTEM/THINKER
+     headline lands (whenBrandRevealDue — the landed
+     signal, plus a 20 s failsafe off the start press, so
+     a stalled build can never strand it).
+     The hold is armed ONLY in a session where the gate
+     actually runs and the visitor is not reduced-motion:
+     subpages never arm it (a case study's brand is never
+     held) and ?start=off never arms it. Reduced motion
+     keeps v63's behaviour exactly — no extended hold,
+     the brand appears plainly as the gate lifts, no
+     glitch, no sound. With ?build=off the build never
+     plays, so Hero counts the headline as landed from
+     the first frame and the due moment collapses to the
+     gate's exit — the brand stays held through the exit
+     and glitches in on the same coordination.
+     When due, the glitch gets its own voice first
+     (soundBrandGlitch) and the visual follows ~80 ms
+     later, so the ear leads the eye to the bar. Once
+     only: the dataset flag is the never-again guard.
+     Unmount cleanup strips the hold, so nothing can
+     inherit it. */
+  const brandRef = useRef(null);
+  useEffect(() => {
+    const brand = brandRef.current;
+    if (!brand || subpage) return undefined;
+    if (!shouldShowStartGate()) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return undefined;
+    }
+    if (brand.dataset.glitchedIn) return undefined;
+    brand.classList.add('brand-held');
+    brand.classList.add('brand-text-held');
+    let cancelled = false;
+    let leadTimer = 0;
+    let animTimer = 0;
+    let textTimer = 0;
+    let textAnimTimer = 0;
+    whenBrandRevealDue().then(() => {
+      if (cancelled || brand.dataset.glitchedIn) return;
+      brand.dataset.glitchedIn = '1';
+      soundBrandGlitch();
+      leadTimer = window.setTimeout(() => {
+        if (cancelled) return;
+        brand.classList.remove('brand-held');
+        brand.classList.add('brand-glitching');
+        animTimer = window.setTimeout(
+          () => brand.classList.remove('brand-glitching'),
+          560
+        );
+      }, 80);
+      /* v66: the RAKA. wordmark beside the mark gets the
+         same glitch-in, half a second after the mark's
+         own animation completes (80 ms sound lead + 500 ms
+         mark animation + 500 ms pause). It stays held
+         until its own moment, then materialises the same
+         way — slices and chroma ghosts, no second sound. */
+      textTimer = window.setTimeout(() => {
+        if (cancelled) return;
+        brand.classList.remove('brand-text-held');
+        brand.classList.add('brand-text-glitching');
+        textAnimTimer = window.setTimeout(
+          () => brand.classList.remove('brand-text-glitching'),
+          560
+        );
+      }, 80 + 500 + 500);
+    });
+    return () => {
+      cancelled = true;
+      window.clearTimeout(leadTimer);
+      window.clearTimeout(animTimer);
+      window.clearTimeout(textTimer);
+      window.clearTimeout(textAnimTimer);
+      brand.classList.remove('brand-held');
+      brand.classList.remove('brand-glitching');
+      brand.classList.remove('brand-text-held');
+      brand.classList.remove('brand-text-glitching');
+    };
+  }, [subpage]);
 
   useEffect(() => {
     if (subpage) return;
@@ -47,7 +139,16 @@ export default function Navbar({ subpage = false }) {
     return (
       <nav className="navbar navbar-expand-lg fixed-top scrolled">
         <div className="container-fluid">
-          <a className="navbar-brand fw-bold" href={homeHref}>RAKA<span>.</span></a>
+          <a className="navbar-brand fw-bold" href={homeHref} ref={brandRef} aria-label="RAKA.">
+            <span className="brand-mark">
+              <img className="navbar-brand-logo brand-logo-dark" src={assets.brandMark} alt="" />
+              <img className="navbar-brand-logo brand-logo-light" src={assets.brandMarkLight} alt="" />
+              <span className="brand-ghost brand-ghost--amber" aria-hidden="true" />
+              <span className="brand-ghost brand-ghost--teal" aria-hidden="true" />
+              <span className="brand-static" aria-hidden="true" />
+            </span>
+            <span className="brand-text" aria-hidden="true">RAKA<span className="brand-text-dot">.</span></span>
+          </a>
           <div className="ms-auto">
             <button
               id="theme-toggle"
@@ -77,7 +178,16 @@ export default function Navbar({ subpage = false }) {
       className={`navbar navbar-expand-lg fixed-top ${scrolled ? 'scrolled' : ''}`}
     >
       <div className="container-fluid">
-        <a className="navbar-brand fw-bold" href="#hero-section" onClick={() => setOpen(false)}>RAKA<span>.</span></a>
+        <a className="navbar-brand fw-bold" href="#hero-section" onClick={() => setOpen(false)} ref={brandRef} aria-label="RAKA.">
+          <span className="brand-mark">
+            <img className="navbar-brand-logo brand-logo-dark" src={assets.brandMark} alt="" />
+            <img className="navbar-brand-logo brand-logo-light" src={assets.brandMarkLight} alt="" />
+            <span className="brand-ghost brand-ghost--amber" aria-hidden="true" />
+            <span className="brand-ghost brand-ghost--teal" aria-hidden="true" />
+            <span className="brand-static" aria-hidden="true" />
+          </span>
+          <span className="brand-text" aria-hidden="true">RAKA<span className="brand-text-dot">.</span></span>
+        </a>
 
         <button
           className="navbar-toggler"

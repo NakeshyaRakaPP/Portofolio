@@ -7,6 +7,7 @@ import './styles/variables.css';
 import './styles/navbar.css';
 import './styles/hero.css';
 import './styles/projects.css';
+import './styles/project-highlight.css';
 import './styles/stats.css';
 import './styles/tools.css';
 import './styles/footer.css';

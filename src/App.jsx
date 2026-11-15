@@ -6,8 +6,8 @@ import NotFoundPage from './components/CaseStudy/NotFoundPage';
 export default function App() {
   const page = document.body.dataset.page || 'home';
 
-  if (page === 'relaska') return <CaseStudyPage studyId="relaska" />;
-  if (page === 'ecommerce') return <CaseStudyPage studyId="ecommerce" />;
+  const caseStudyIds = ['relaska', 'bem', 'kamela', 'conspack', 'companion', 'registrasi'];
+  if (caseStudyIds.includes(page)) return <CaseStudyPage studyId={page} />;
 
   if (page.startsWith('logo-')) {
     return (

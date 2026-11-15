@@ -32,6 +32,11 @@ body.is-gated {
     background-size: 100% 100%, 44px 44px, 44px 44px;
     color: var(--text-main);
     animation: ps-in .5s ease both;
+    /* THE letter colour of Raka's mark — one value.
+       Swap it here (and regenerate src/img/logo-raka.png
+       + public/favicon.svg from the same value) to
+       re-tone the letters everywhere at once. */
+    --ps-mark-letter: #F5F7FB;
 }
 
 @keyframes ps-in {
@@ -543,7 +548,7 @@ body.is-gated {
 
 /* The flight home: the seed becomes the period. */
 .press-start.is-reveal .ps-seed {
-    animation: ps-seed-fly .42s cubic-bezier(.55, 0, .2, 1) .3s both;
+    animation: ps-seed-fly .42s cubic-bezier(.55, 0, .2, 1) .66s both;
 }
 
 .press-start.is-reveal .ps-seed-cross {
@@ -567,109 +572,235 @@ body.is-gated {
     filter: brightness(.78);
 }
 
-/* ------------------------------------------------ the lockup
-   The reveal constructs the logo: ring first (drawn
-   around the seed), letters staggered in, the period
-   landing last as the seed arrives. */
+/* ------------------------------------------------ the mark
+   The reveal constructs Raka's own logo, traced from
+   his PNG into layered SVG paths: the four letter
+   blocks stamp in staggered, the orange slash wipes
+   in along its own diagonal, the gold parallelogram
+   rises into place, and the seed flies home to become
+   the mark's dot — the period of "RAKA.". */
 
-.ps-lockup {
+.ps-markwrap {
     position: relative;
-    width: 250px;
-    height: 250px;
-    display: grid;
-    place-items: center;
     overflow: hidden;
-    border-radius: 50%;
+    /* v61: the mark's svg carries 190 units of breathing
+       room on every side (its viewBox is padded — the
+       dot's halo reaches 49 units past the old tight
+       right edge, its pop ~18 more, and the paragraph's
+       rise starts 140 below the old bottom). These
+       negative margins hand the room back to the layout:
+       the wrap's margin box is exactly the old tight
+       height, so the core, the tagline and the stage sit
+       precisely where they sat before the padding. */
+    --ps-mark-h: min(40vh, 56vmin, 330px);
+    margin: calc(var(--ps-mark-h) * -0.1237) 0;
 }
 
-.ps-lock-svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+.ps-mark {
+    display: block;
+    /* The painted box is the padded viewBox
+       (1962x1916 around the tight 1582x1536), so the
+       element grows by 1916/1536 while the MARK inside
+       renders at exactly the old size. */
+    height: calc(var(--ps-mark-h) * 1.2474);
+    width: auto;
 }
 
-.ps-lock-ring {
-    fill: none;
-    stroke: rgba(250, 252, 255, .85);
-    stroke-width: 1.6;
-    stroke-dasharray: 703;
-    stroke-dashoffset: 703;
+/* The letter blocks: one stamp per piece, 90ms apart,
+   same overshoot settle the text letters had. Their
+   colour is the gate's single --ps-mark-letter value. */
+.ps-mk-ltr {
+    fill: var(--ps-mark-letter);
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
 }
 
-.ps-lock-ring--ghost {
-    stroke: rgba(235, 240, 250, .28);
-    stroke-width: 1;
-    stroke-dasharray: 760;
-    stroke-dashoffset: 760;
+.press-start.is-reveal .ps-mk-ltr {
+    animation: ps-mk-in .3s cubic-bezier(.22, 1.25, .36, 1) calc(.08s + var(--i) * .09s) both;
 }
 
-.press-start.is-reveal .ps-lock-ring {
-    animation: ps-lock-draw .55s cubic-bezier(.5, 0, .2, 1) .05s both,
-        ps-lock-fade 1.1s ease .85s both;
+@keyframes ps-mk-in {
+    0% { opacity: 0; transform: translateY(60px) scale(1.05); }
+    60% { opacity: 1; }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-.press-start.is-reveal .ps-lock-ring--ghost {
-    animation-name: ps-lock-draw-ghost, ps-lock-fade;
-    animation-delay: .22s, 1s;
+/* The slash wipes along its own -45.87deg diagonal:
+   a rect inside the clip travels the band's axis,
+   tail (bottom-left) to tip (top-right). The clip is
+   a plain polygon whose points attribute is walked
+   from PressStart — transforms on clipPath children
+   (CSS, SMIL, or attribute) are not painted. */
+.ps-mk-slash {
+    fill: #ff8a00;
+    clip-path: url(#ps-slash-clip);
 }
 
-@keyframes ps-lock-draw {
-    from { stroke-dashoffset: 703; }
-    to { stroke-dashoffset: 0; }
-}
-
-@keyframes ps-lock-draw-ghost {
-    from { stroke-dashoffset: 760; }
-    to { stroke-dashoffset: 0; }
-}
-
-@keyframes ps-lock-fade {
-    from { opacity: 1; }
-    to { opacity: .5; }
-}
-
-.ps-ch {
-    display: inline-block;
+/* The parallelogram rises into its seat. */
+.ps-mk-para {
+    fill: var(--accent-color);
     opacity: 0;
 }
 
-.press-start.is-reveal .ps-ch {
-    animation: ps-ch-in .32s cubic-bezier(.22, 1.25, .36, 1) calc(.1s + var(--i) * .09s) both;
+.press-start.is-reveal .ps-mk-para {
+    animation: ps-mk-para-in .38s cubic-bezier(.22, 1, .36, 1) .72s both;
 }
 
-@keyframes ps-ch-in {
-    0% { opacity: 0; transform: translateY(13px); }
-    60% { opacity: 1; }
-    100% { opacity: 1; transform: translateY(0); }
+@keyframes ps-mk-para-in {
+    from { opacity: 0; transform: translateY(140px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
-/* The logotype: letters are individual spans (see
-   .ps-ch) so the reveal can stagger them in. */
-.ps-logo {
-    position: relative;
-    font-family: 'Poppins', sans-serif;
-    font-weight: 700;
-    font-size: clamp(2.3rem, 6.5vmin, 3.3rem);
-    letter-spacing: 2px;
-    line-height: 1;
+/* The dot: lands as the seed arrives (the seed fades
+   into it), with a small pop and its halo flaring. */
+.ps-mk-dot {
+    fill: var(--accent-color);
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
 }
 
-/* On exit the logotype bursts apart in slices. */
-.is-leaving .ps-logo {
-    animation: ps-burst .38s steps(2, end) both;
+.press-start.is-reveal .ps-mk-dot {
+    animation: ps-mk-dot-in .45s cubic-bezier(.22, 1, .36, 1) .98s both;
 }
 
-@keyframes ps-burst {
-    0% { transform: translateX(0); clip-path: inset(0 0 0 0); opacity: 1; }
-    30% { transform: translateX(-7px); clip-path: inset(8% 0 52% 0); opacity: 1; }
-    55% { transform: translateX(6px); clip-path: inset(58% 0 4% 0); opacity: .9; }
-    80% { transform: translateX(-3px); clip-path: inset(30% 0 30% 0); opacity: .7; }
-    100% { transform: translateX(0); clip-path: inset(0 0 0 0); opacity: .55; }
+@keyframes ps-mk-dot-in {
+    0% { opacity: 0; transform: scale(.4); }
+    55% { opacity: 1; transform: scale(1.18); }
+    100% { opacity: 1; transform: scale(1); }
 }
 
-/* The tagline tracks in after the letters land —
-   mark, then wordmark, then tagline, never at once. */
+.ps-mk-dotglow {
+    opacity: 0;
+}
+
+.press-start.is-reveal .ps-mk-dotglow {
+    animation: ps-mk-glow-in .5s ease .98s both;
+}
+
+@keyframes ps-mk-glow-in {
+    0% { opacity: 0; }
+    45% { opacity: .9; }
+    100% { opacity: .5; }
+}
+
+/* The hold's single calm motion: the halo breathes. */
+.press-start.is-ready .ps-mk-dotglow {
+    animation: ps-mk-glow-breathe 3.2s ease-in-out .2s infinite both;
+}
+
+@keyframes ps-mk-glow-breathe {
+    0%, 100% { opacity: .35; }
+    50% { opacity: .75; }
+}
+
+/* Chroma ghosts of the mark: solid silhouette copies
+   of the artwork itself — each ghost <use>s the art
+   paths and re-fills them — in the E1 pairing from
+   the logo glitch auditions: amber #FF8A00 one way,
+   teal #00B5CE the other. Painted beneath the real
+   art, invisible until the exit splits them off it. */
+.ps-mk-ghost {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.ps-mk-ghost--amber { fill: #ff8a00; }
+.ps-mk-ghost--teal { fill: #00b5ce; }
+
+/* On exit the mark really glitches out (≈400ms, all
+   steps — a machine dying, not a fade): the wrap is
+   torn into horizontal slice windows, the mark jumps
+   between them, the chroma ghosts split off sideways
+   and thin out, a static flicker runs over the whole
+   thing, and at the end there is nothing left. The
+   gate's own fade (ps-out, from +400ms) continues
+   beneath. Ghost offsets are in mark units — the
+   whole canvas is 1962 wide, so ~60 units ≈ 13
+   screen px at full size. */
+.press-start.is-leaving .ps-mark {
+    animation: ps-mk-glitch-out .4s steps(1, end) both;
+}
+
+@keyframes ps-mk-glitch-out {
+    0%   { transform: translate(0, 0); opacity: 1; }
+    14%  { transform: translate(-7px, 1px); opacity: 1; }
+    28%  { transform: translate(6px, -1px); opacity: .96; }
+    43%  { transform: translate(-5px, 0); opacity: .9; }
+    57%  { transform: translate(7px, 1px); opacity: .68; }
+    71%  { transform: translate(-4px, 0); opacity: .42; }
+    86%  { transform: translate(3px, 0); opacity: .16; }
+    100% { transform: translate(0, 0); opacity: 0; visibility: hidden; }
+}
+
+.press-start.is-leaving .ps-markwrap {
+    animation: ps-mk-tear .4s steps(1, end) both;
+}
+
+@keyframes ps-mk-tear {
+    0%   { clip-path: inset(0 0 0 0); }
+    16%  { clip-path: inset(14% 0 62% 0); }
+    33%  { clip-path: inset(57% 0 9% 0); }
+    50%  { clip-path: inset(29% 0 43% 0); }
+    66%  { clip-path: inset(71% 0 3% 0); }
+    83%  { clip-path: inset(5% 0 84% 0); }
+    100% { clip-path: inset(0 0 0 0); }
+}
+
+.press-start.is-leaving .ps-mk-ghost--amber {
+    animation: ps-mk-ghost-a-out .4s steps(1, end) both;
+}
+
+@keyframes ps-mk-ghost-a-out {
+    0%   { opacity: 0; transform: translate(0, 0); }
+    12%  { opacity: .9; transform: translate(-38px, 0); }
+    30%  { opacity: .75; transform: translate(-72px, 6px); }
+    48%  { opacity: .6; transform: translate(-30px, -5px); }
+    66%  { opacity: .45; transform: translate(-88px, 0); }
+    84%  { opacity: .22; transform: translate(-52px, 4px); }
+    100% { opacity: 0; transform: translate(-110px, 0); }
+}
+
+.press-start.is-leaving .ps-mk-ghost--teal {
+    animation: ps-mk-ghost-t-out .4s steps(1, end) both;
+}
+
+@keyframes ps-mk-ghost-t-out {
+    0%   { opacity: 0; transform: translate(0, 0); }
+    12%  { opacity: .9; transform: translate(38px, 0); }
+    30%  { opacity: .75; transform: translate(70px, -6px); }
+    48%  { opacity: .6; transform: translate(31px, 5px); }
+    66%  { opacity: .45; transform: translate(86px, 0); }
+    84%  { opacity: .22; transform: translate(50px, -4px); }
+    100% { opacity: 0; transform: translate(108px, 0); }
+}
+
+/* A torn-static sheet over the dying mark. */
+.ps-mk-static {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .16) 0 2px, transparent 2px 5px);
+    mix-blend-mode: screen;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.press-start.is-leaving .ps-mk-static {
+    animation: ps-mk-static-flicker .4s steps(2, end) both;
+}
+
+@keyframes ps-mk-static-flicker {
+    0%   { opacity: 0; }
+    18%  { opacity: .5; }
+    38%  { opacity: .12; }
+    58%  { opacity: .55; }
+    78%  { opacity: .18; }
+    100% { opacity: 0; }
+}
+
+/* The tagline tracks in after the mark lands —
+   mark, then tagline, never at once. */
 .ps-sub {
     margin-top: 10px;
     font-size: 10px;
@@ -681,7 +812,7 @@ body.is-gated {
 }
 
 .press-start.is-reveal .ps-sub {
-    animation: ps-sub-in .55s ease .82s both;
+    animation: ps-sub-in .5s ease .92s both;
 }
 
 @keyframes ps-sub-in {
@@ -700,23 +831,7 @@ body.is-gated {
     to { opacity: 1; transform: translate(0, 0); }
 }
 
-.ps-logo-dot {
-    color: var(--accent-color);
-    opacity: 0;
-}
-
-.press-start.is-reveal .ps-logo-dot {
-    animation: ps-fade-in .18s ease .68s both,
-        ps-dot-glow 3.2s ease-in-out 1.4s infinite;
-}
-
-/* The hold's single calm motion: the period breathes. */
-@keyframes ps-dot-glow {
-    0%, 100% { text-shadow: 0 0 6px rgba(255, 184, 0, .35); }
-    50% { text-shadow: 0 0 16px rgba(255, 184, 0, .75); }
-}
-
-/* One shine pass across the lockup, right after the
+/* One shine pass across the mark, right after the
    settle — a signature, not a loop. */
 .ps-shine {
     position: absolute;
@@ -1296,7 +1411,7 @@ body.is-gated {
 
 @media (prefers-reduced-motion: reduce) {
     .ps-ring--ticks, .ps-ring--dots, .ps-ring--arcs,
-    .ps-logo, .ps-button, .ps-hint, .ps-sub,
+    .ps-mark, .ps-button, .ps-hint, .ps-sub,
     .ps-smoke--a, .ps-smoke--b, .ps-smoke--c, .ps-pulse,
     .ps-flash, .ps-orn, .ps-corner, .ps-scene,
     .ps-sweep,
@@ -1304,24 +1419,41 @@ body.is-gated {
     .ps-dia-rock, .ps-dia-glow, .ps-dia-dots, .ps-dia-rail,
     .ps-plate, .ps-diag, .ps-fbracket, .ps-fhazard, .ps-fdots,
     .ps-seed, .ps-seed-dot, .ps-seed-cross,
-    .ps-lock-ring, .ps-ch, .ps-logo-dot, .ps-shine,
-    .ps-burst-ring, .ps-spark,
+    .ps-mk-ltr, .ps-mk-para, .ps-mk-dot, .ps-mk-dotglow,
+    .ps-burst-ring, .ps-spark, .ps-shine,
     .is-leaving .ps-stage, .is-switching .ps-stage,
-    .is-leaving .ps-ring, .is-leaving .ps-orn {
+    .is-leaving .ps-ring, .is-leaving .ps-orn,
+    .press-start.is-leaving .ps-mark,
+    .press-start.is-leaving .ps-markwrap,
+    .press-start.is-leaving .ps-mk-static,
+    .press-start.is-leaving .ps-mk-ghost--amber,
+    .press-start.is-leaving .ps-mk-ghost--teal {
         animation: none;
     }
-    /* Reduced motion lands on the finished lockup:
-       seed gone, letters and period simply present,
-       construction rings drawn, tagline readable. */
+    /* Reduced motion lands on the finished mark:
+       seed gone, every piece of the logo simply
+       present, tagline readable. These selectors are
+       state-qualified on purpose: they must out-rank
+       the .is-reveal animation rules above, which a
+       bare class selector cannot do. */
     .press-start.is-reveal .ps-seed {
+        animation: none;
         opacity: 0;
     }
-    .ps-ch, .ps-logo-dot, .ps-sub {
+    .press-start.is-reveal .ps-mk-ltr,
+    .press-start.is-reveal .ps-mk-para,
+    .press-start.is-reveal .ps-mk-dot,
+    .press-start.is-reveal .ps-sub {
+        animation: none;
         opacity: 1;
     }
-    .ps-lock-ring {
-        stroke-dashoffset: 0;
+    .press-start.is-reveal .ps-mk-dotglow,
+    .press-start.is-ready .ps-mk-dotglow {
+        animation: none;
         opacity: .5;
+    }
+    .ps-mk-slash {
+        clip-path: none;
     }
     .ps-core {
         animation-duration: .01s;

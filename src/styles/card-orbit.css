@@ -1,0 +1,264 @@
+/* Two-layer sandwich (v85): the constellation renders
+   twice. This back layer sits at z-index 1 — below the
+   portrait image (z 2), above the glow disc it ties with
+   and follows in DOM order — and the front layer keeps the
+   default z-index 3. The entrance flight (driven by the
+   sway loop in CardOrbit.jsx) shows each card in exactly
+   one layer by its live world angle, so a card on the back
+   arc is truly hidden behind the portrait. The orbit
+   tracks exist only in the front layer. */
+.card-orbit--back {
+    z-index: 1;
+}
+
+/* CardOrbit — paper-thin bent cards swaying around the portrait's
+   head. Seated inside .hero-profile-zone (stacking context z-index 4),
+   so the whole constellation stays below .hero-copy (z-index 8) and
+   .hero-identity-tag (z-index 9) by construction. All inner geometry
+   lives in a 960px reference space; CardOrbit.jsx scales it to the
+   zone's rendered width. Desktop only, like the ring badge. */
+
+.card-orbit {
+    position: absolute;
+    left: 44.4%;
+    top: 25.2%;
+    width: 0;
+    height: 0;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1s ease 0.35s;
+}
+
+.card-orbit.is-active { opacity: 1; }
+
+@media (max-width: 767px) {
+    .card-orbit { display: none; }
+}
+
+.co-scale {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    transform-origin: 0 0;
+    perspective: 1600px;
+}
+
+.co-world {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    transform-style: preserve-3d;
+}
+
+.co-tilt {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+/* orbit tracks — real rings lying in the cards' plane */
+.co-track {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 602px;
+    height: 602px;
+    border: 1px solid rgba(245, 247, 251, 0.13);
+    border-radius: 50%;
+    transform: translate(-50%, -50%) translateY(200px) rotateX(90deg);
+}
+
+.co-track.co-t2 {
+    width: 656px;
+    height: 656px;
+    border-color: rgba(245, 247, 251, 0.06);
+}
+
+.co-ring {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+/* paper card: seven strips on a local cylinder — a real bend,
+   real front and back faces, zero thickness */
+.co-card {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 144px;
+    height: 54px;
+    transform-style: preserve-3d;
+}
+
+.co-bend {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+}
+
+.co-strip {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 20.9px;
+    height: 54px;
+    margin-left: -10.45px;
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+.co-face {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+.co-back-face { transform: rotateY(180deg); }
+
+.co-slice {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 144px;
+    height: 54px;
+}
+
+.co-shade {
+    position: absolute;
+    inset: 0;
+    background: #04060a;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* front designs (full-card canvases, sliced across the strips) */
+.co-front {
+    position: relative;
+    width: 144px;
+    height: 54px;
+    padding: 8px 9px;
+    border-radius: 10px;
+    background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.045) 42%, rgba(8, 11, 17, 0.2)),
+        rgba(17, 23, 33, 0.66);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.co-front::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.13) 46%, rgba(255, 255, 255, 0.03) 54%, transparent 68%);
+}
+
+.co-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 100%;
+}
+
+.co-chip {
+    flex: none;
+    width: 19px;
+    height: 19px;
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    font-size: 9px;
+    color: #14100a;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.co-chip .bi { line-height: 1; }
+
+.co-chip.amber { background: linear-gradient(145deg, #ffd489, #ffb800 55%, #ff8a00); }
+.co-chip.orange { background: linear-gradient(145deg, #ffb37a, #ff7a1a 55%, #f24822); }
+
+.co-front h3 {
+    font-size: 9px;
+    font-weight: 650;
+    letter-spacing: 0.01em;
+    line-height: 1.05;
+    margin: 0;
+    color: #f5f7fb;
+}
+
+.co-front p {
+    font-size: 6px;
+    line-height: 1.15;
+    color: rgba(220, 228, 240, 0.75);
+    margin-top: 1px;
+    white-space: nowrap;
+}
+
+.co-art {
+    width: 144px;
+    height: 54px;
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.co-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.co-jakarta img { object-position: 50% 60%; }
+.co-workspace img { object-position: 50% 40%; }
+
+.co-photo-tint {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(7, 10, 15, 0.02), rgba(7, 10, 15, 0.3));
+}
+
+.co-photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, rgba(255, 255, 255, 0.12), transparent 45%);
+}
+
+/* the printed back of the sheet — a symmetric motif, identical
+   on every strip, correct from any viewing angle */
+.co-back-strip {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background:
+        repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 9px),
+        linear-gradient(150deg, #3d4c63 0%, #232f42 58%, #18202f 100%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.co-back-diamond {
+    width: 7px;
+    height: 7px;
+    transform: rotate(45deg);
+    border: 1px solid rgba(255, 184, 0, 0.65);
+    background: rgba(245, 247, 251, 0.1);
+    box-shadow: 0 0 8px rgba(255, 184, 0, 0.25);
+}

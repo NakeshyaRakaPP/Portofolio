@@ -374,6 +374,9 @@ export default function CinematicFooter() {
         >
           <div className="cinematic-footer-copyright">
             © 2026 Nakeshya Raka Putra Priyatna
+            <span className="cinematic-footer-music-credit">
+              Hero music — “Golden Sign” by Sān-Z STUDIO / HOYO-MiX (Zenless Zone Zero)
+            </span>
           </div>
 
           <div className="cinematic-footer-signature">

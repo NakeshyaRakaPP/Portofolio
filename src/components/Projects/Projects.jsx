@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import LogoCoverflow from './LogoCoverflow';
-import { logoProjects, softwareProjects } from '../../data/projects';
+import ProjectHighlight from './ProjectHighlight';
+import { logoProjects, softwareProjects, featuredProject } from '../../data/projects';
 import SceneChrome from '../common/SceneChrome';
 import Magnetic from '../common/Magnetic';
 
@@ -87,7 +88,16 @@ export default function Projects() {
 
         <div className="project-category-block">
           <div className="project-category-header reveal in-left" data-delay="0">
-            <span className="cat-num">02 / DIGITAL SYSTEMS</span>
+            <span className="cat-num">02 / FEATURED SYSTEM</span>
+            <h3>Project Highlight</h3>
+          </div>
+
+          <ProjectHighlight project={featuredProject} />
+        </div>
+
+        <div className="project-category-block">
+          <div className="project-category-header reveal in-left" data-delay="0">
+            <span className="cat-num">03 / DIGITAL SYSTEMS</span>
             <h3>Software Architecture &amp; Development</h3>
           </div>
 

@@ -13,7 +13,11 @@ export default defineConfig({
       input: {
         home: fromRoot('./index.html'),
         relaska: fromRoot('./case-study-relaska.html'),
-        ecommerce: fromRoot('./case-study-ecommerce.html'),
+        bem: fromRoot('./case-study-bem.html'),
+        kamela: fromRoot('./case-study-kamela.html'),
+        conspack: fromRoot('./case-study-conspack.html'),
+        companion: fromRoot('./case-study-companion.html'),
+        registrasi: fromRoot('./case-study-registrasi.html'),
         logoJokirif: fromRoot('./logo-jokirif.html'),
         logoRajaIblis: fromRoot('./logo-raja-1blis.html'),
         logoMinara: fromRoot('./logo-minara.html'),

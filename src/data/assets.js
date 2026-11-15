@@ -2,9 +2,15 @@ export const assets = {
   heroProfile: new URL('../img/foto-raka-transparan.webp', import.meta.url).href,
   heroPortrait: new URL('../img/foto-raka-blazer.webp', import.meta.url).href,
   heroGlow: new URL('../img/foto-raka-glow.webp', import.meta.url).href,
+  brandMark: new URL('../img/logo-raka.png', import.meta.url).href,
+  brandMarkLight: new URL('../img/logo-raka-putih.png', import.meta.url).href,
 
   backgroundTexture: new URL('../img/background-texture.webp', import.meta.url).href,
   relaskaThumb: new URL('../img/thumbnail-relaska.webp', import.meta.url).href,
+  kamelaThumb: new URL('../img/thumbnail-kamela.webp', import.meta.url).href,
+  conspackThumb: new URL('../img/thumbnail-conspack.webp', import.meta.url).href,
+  companionThumb: new URL('../img/thumbnail-companion.webp', import.meta.url).href,
+  registrasiThumb: new URL('../img/thumbnail-registrasi.webp', import.meta.url).href,
   logos: {
     jokirif: new URL('../img/LOGO JOKIRIF.webp', import.meta.url).href,
     rajaIblis: new URL('../img/LOGO RAJA 1BLIS.webp', import.meta.url).href,

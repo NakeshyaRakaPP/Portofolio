@@ -1,10 +1,29 @@
+import { useEffect } from 'react';
 import Navbar from '../Navbar/Navbar';
 import Footer from '../Footer/Footer';
 import Loader from '../common/Loader';
 import CustomCursor from '../common/CustomCursor';
+import SoundToggle from '../common/SoundToggle';
+import { initStandaloneMusic } from '../Hero/heroMusic';
 import { caseStudies } from '../../data/caseStudies';
 import { useReveal } from '../../hooks/useReveal';
 import { useCursor } from '../../hooks/useCursor';
+
+/* A section's visual frame: a real screenshot when the
+   study carries one (v95), the labelled placeholder
+   panel otherwise. */
+function SectionVisual({ section, tall = false, revealClass = 'in-scale' }) {
+  const classes = `case-visual${tall ? ' case-visual-tall' : ''}${section.image ? ' case-visual-photo' : ''}${revealClass ? ` reveal ${revealClass}` : ''}`;
+  return (
+    <div className={classes} data-delay={revealClass ? '100' : undefined}>
+      {section.image ? (
+        <img src={section.image} alt={section.imageAlt || section.title} loading="lazy" />
+      ) : (
+        section.visual
+      )}
+    </div>
+  );
+}
 
 function Paragraph({ children }) {
   if (typeof children === 'string' && children.startsWith('Insight:')) {
@@ -23,7 +42,7 @@ function StandardSection({ section }) {
             <h2>{section.title}</h2>
             {section.paragraphs.map((paragraph, index) => <Paragraph key={index}>{paragraph}</Paragraph>)}
           </div>
-          <div className="case-visual case-visual-tall reveal in-scale" data-delay="100">{section.visual}</div>
+          <SectionVisual section={section} tall />
         </div>
       </section>
     );
@@ -39,7 +58,7 @@ function StandardSection({ section }) {
             {section.paragraphs.map((paragraph, index) => <Paragraph key={index}>{paragraph}</Paragraph>)}
           </div>
           <div className={`col-lg-6 reveal ${section.reverse ? 'order-lg-1 in-left' : 'in-right'}`} data-delay="150">
-            <div className="case-visual">{section.visual}</div>
+            <SectionVisual section={section} revealClass="" />
           </div>
         </div>
       </div>
@@ -52,11 +71,20 @@ export default function CaseStudyPage({ studyId }) {
   useReveal();
   useCursor();
 
+  /* The hero's song continues on this page (v95): the
+     music engine picks up the position handed over in
+     the session and the speaker toggle below controls
+     it, exactly as on the landing page. */
+  useEffect(() => {
+    initStandaloneMusic();
+  }, []);
+
   return (
     <>
       <Loader />
       <CustomCursor />
       <Navbar subpage />
+      <SoundToggle />
 
       <main>
         <section className="case-hero">
@@ -95,6 +123,21 @@ export default function CaseStudyPage({ studyId }) {
         </section>
 
         <div className="case-nav-footer reveal in-up" data-delay="0">
+          {study.links && (
+            <div className="case-study-links">
+              {study.links.map(link => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn-outline-primary"
+                >
+                  {link.label} <i className="bi bi-box-arrow-up-right" aria-hidden="true" />
+                </a>
+              ))}
+            </div>
+          )}
           <a href={study.next.href} className="btn btn-outline-primary">
             {study.next.label} <i className="bi bi-arrow-right" aria-hidden="true" />
           </a>

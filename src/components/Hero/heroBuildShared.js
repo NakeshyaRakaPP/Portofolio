@@ -108,3 +108,77 @@ export function whenLoaderDone(timeoutMs = 4500) {
 export function whenReadyToBuild(timeoutMs = 4500) {
   return Promise.all([whenLoaderDone(timeoutMs), whenStartPressed()]);
 }
+
+/*
+ * Headline landed: the moment SYSTEM/THINKER are seated — the
+ * natural finale's throw (where soundTextSnap fires), or the
+ * moment finish() force-seats them on a skip / Esc / timeout,
+ * or, when the build never plays (?build=off, reduced motion),
+ * the moment Hero mounts with the words already in place.
+ * Signalled from HeroBuild/Hero; consumed by the brand reveal
+ * coordination below. Same promise-pair shape as the start
+ * gate above.
+ */
+let headlineResolve = null;
+let headlinePromise = null;
+let headlineLanded = false;
+
+export function signalHeadlineLanded() {
+  headlineLanded = true;
+  if (headlineResolve) headlineResolve();
+}
+
+export function whenHeadlineLanded() {
+  if (headlineLanded) return Promise.resolve();
+  if (!headlinePromise) {
+    headlinePromise = new Promise(resolve => {
+      headlineResolve = resolve;
+    });
+  }
+  return headlinePromise;
+}
+
+/*
+ * Brand reveal coordination (v64). The navbar brand's
+ * glitch-in used to ride the gate's exit (PressStart, +550 ms);
+ * Raka retimed it: at the exit the brand loses the attention
+ * battle to the swarm build, so it now materialises one
+ * second AFTER the headline lands — the eye is released, and
+ * the bar sits right above the words it just watched land.
+ *
+ * Due = the start press has happened (the gate is on its way
+ * out) AND the headline landed + BRAND_GLITCH_DELAY_MS.
+ * Failsafe: BRAND_FAILSAFE_MS after the start press the brand
+ * is due regardless — signalStartPressed fires as the gate's
+ * exit begins (gone ≈ +670 ms later), so the failsafe lands
+ * ≈19 s after the gate has fully lifted, inside the "never
+ * later than ~20 s after gate exit" bound, and a stalled or
+ * silenced build can never strand an invisible brand. (The
+ * build's own force-finish is 22 s; the brand does not wait
+ * for it.)
+ */
+export const BRAND_GLITCH_DELAY_MS = 1000;
+export const BRAND_FAILSAFE_MS = 20000;
+
+let brandDuePromise = null;
+
+export function whenBrandRevealDue() {
+  if (typeof window === 'undefined') return Promise.resolve();
+  if (!brandDuePromise) {
+    brandDuePromise = new Promise(resolve => {
+      let done = false;
+      const fire = () => {
+        if (done) return;
+        done = true;
+        resolve();
+      };
+      Promise.all([whenStartPressed(), whenHeadlineLanded()]).then(() => {
+        window.setTimeout(fire, BRAND_GLITCH_DELAY_MS);
+      });
+      whenStartPressed().then(() => {
+        window.setTimeout(fire, BRAND_FAILSAFE_MS);
+      });
+    });
+  }
+  return brandDuePromise;
+}

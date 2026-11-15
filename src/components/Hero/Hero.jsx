@@ -5,14 +5,13 @@ import Magnetic from '../common/Magnetic';
 import HeroBuild from './HeroBuild';
 import { smoothScrollTo } from '../../hooks/useSmoothScroll';
 import BeatCircle from './BeatCircle';
+import CardOrbit from './CardOrbit';
 import {
-  unlockHeroSounds,
-  setHeroSoundsMuted,
-  isHeroSoundsMuted,
-  isHeroSoundsReady,
-  soundTick
-} from './heroSounds';
-import { shouldPlayHeroBuild } from './heroBuildShared';
+  initHeroMusic,
+  destroyHeroMusic
+} from './heroMusic';
+import { shouldPlayHeroBuild, signalHeadlineLanded } from './heroBuildShared';
+import { soundStart, soundChime } from './heroSounds';
 
 const ROLES = [
   'SYSTEM ANALYST',
@@ -24,136 +23,323 @@ const ROLES = [
 
 function SlideToWork() {
   const trackRef = useRef(null);
-  const [progress, setProgress] = useState(0);
-  const draggingRef = useRef(false);
+  const canvasRef = useRef(null);
+  const knobRef = useRef(null);
+  const fillRef = useRef(null);
+  const imgRef = useRef(null);
+  const completeRef = useRef(null);
 
-  const clamp = value => Math.min(Math.max(value, 0), 1);
-
-  const updateFromPointer = clientX => {
+  useEffect(() => {
     const track = trackRef.current;
-    if (!track) return;
+    const canvas = canvasRef.current;
+    const knob = knobRef.current;
+    const fill = fillRef.current;
+    const img = imgRef.current;
+    if (!track || !canvas || !knob || !fill || !img) return undefined;
+    const ctx = canvas.getContext('2d');
 
-    const rect = track.getBoundingClientRect();
-    const knob = track.querySelector('.hero-slide-knob');
-    const knobWidth = knob?.offsetWidth ?? 52;
-    const travel = Math.max(rect.width - knobWidth - 12, 1);
-    const x = clamp((clientX - rect.left - knobWidth / 2 - 6) / travel);
-    setProgress(x);
-  };
+    const WORD_A = 'SEE MY WORK';
+    const WORD_B = "LET'S GO";
+    const PAD = 6;
 
-  const complete = () => {
-    setProgress(1);
-    window.setTimeout(() => {
-      smoothScrollTo(document.getElementById('works'), {
-        duration: 1.0
+    let progress = 0;
+    let done = false;
+    let dragging = false;
+    let interacted = false;
+    let anim = null;
+    let visible = true;
+    let dotsA = [];
+    let dotsB = [];
+    const timers = new Set();
+    const later = (fn, ms) => {
+      const id = setTimeout(() => { timers.delete(id); fn(); }, ms);
+      timers.add(id);
+      return id;
+    };
+    const clearTimers = () => { timers.forEach(id => clearTimeout(id)); timers.clear(); };
+
+    const dims = () => {
+      const W = track.clientWidth;
+      const H = track.clientHeight;
+      const KNOB = H - 12;
+      return { W, H, KNOB, R: KNOB / 2, S: H / 96, travel: Math.max(W - KNOB - PAD * 2, 1) };
+    };
+
+    /* ----- dot-matrix text (coverage sampling, Poppins 800) ----- */
+    const buildSet = (word, anchorX, centerY) => {
+      const { W, H, KNOB, S } = dims();
+      const off = document.createElement('canvas');
+      off.width = W; off.height = H;
+      const o = off.getContext('2d');
+      let size = 64;
+      o.textAlign = 'center';
+      o.textBaseline = 'middle';
+      const setFont = v => { o.font = '800 ' + v + 'px Poppins, "Arial Black", sans-serif'; };
+      setFont(size);
+      const maxW = W - KNOB - 90 * S;
+      while (o.measureText(word).width > maxW && size > 12) { size -= 2; setFont(size); }
+      try { o.letterSpacing = (6 * S).toFixed(1) + 'px'; } catch (e) { /* older engines */ }
+      o.fillStyle = '#fff';
+      const yBase = H / 2 + 2 * S;
+      o.fillText(word, anchorX, yBase);
+      /* measured ink-box centring on both axes, half-px precision */
+      let imgData = o.getImageData(0, 0, W, H);
+      let minR = H, maxR = -1, minC = W, maxC = -1;
+      const px = imgData.data;
+      for (let y = 0; y < H; y += 1) {
+        for (let x = 0; x < W; x += 1) {
+          if (px[((y * W) + x) * 4 + 3] > 110) {
+            if (y < minR) minR = y;
+            if (y > maxR) maxR = y;
+            if (x < minC) minC = x;
+            if (x > maxC) maxC = x;
+          }
+        }
+      }
+      if (maxR >= 0) {
+        const dx = Math.round((anchorX - (minC + maxC) / 2) * 2) / 2;
+        const dy = Math.round((centerY - (minR + maxR) / 2) * 2) / 2;
+        if (dx !== 0 || dy !== 0) {
+          o.clearRect(0, 0, W, H);
+          o.fillText(word, anchorX + dx, yBase + dy);
+          imgData = o.getImageData(0, 0, W, H);
+        }
+      }
+      const data = imgData.data;
+      const pitch = 7 * S;
+      const MIN_COV = 0.30;
+      const out = [];
+      for (let cy = 0; cy < H; cy += pitch) {
+        for (let cx = 0; cx < W; cx += pitch) {
+          let sum = 0;
+          let cnt = 0;
+          const yEnd = Math.min(cy + pitch, H);
+          const xEnd = Math.min(cx + pitch, W);
+          for (let y = Math.floor(cy); y < yEnd; y += 1) {
+            for (let x = Math.floor(cx); x < xEnd; x += 1) {
+              sum += data[((y * W) + x) * 4 + 3];
+              cnt += 1;
+            }
+          }
+          if (cnt && (sum / cnt) / 255 > MIN_COV) out.push({ x: cx + pitch / 2, y: cy + pitch / 2 });
+        }
+      }
+      return out;
+    };
+
+    const buildDots = () => {
+      const { W, H, KNOB, S } = dims();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      dotsA = buildSet(WORD_A, (W + KNOB) / 2 - 6 * S, H / 2);
+      dotsB = buildSet(WORD_B, (W - KNOB - PAD) / 2 + 5 * S, H / 2 - 4 * S);
+    };
+
+    /* ----- idle light sweep ----- */
+    const SWEEP_MS = 2500;
+    const SWEEP_GAP = 1400;
+    const sweepX = now => {
+      const cycle = SWEEP_MS + SWEEP_GAP;
+      const t = now % cycle;
+      if (t > SWEEP_MS) return null;
+      const { W } = dims();
+      return -80 + (W + 160) * (t / SWEEP_MS);
+    };
+
+    const render = now => {
+      const { W, H, R, S, travel } = dims();
+      const knobCX = PAD + R + progress * travel;
+      const sx = (!done && !dragging) ? sweepX(now || 0) : null;
+      ctx.clearRect(0, 0, W, H);
+      const drawDot = (d, r, style) => {
+        ctx.beginPath();
+        ctx.fillStyle = style;
+        ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      for (const d of dotsB) {
+        if (done || d.x <= knobCX) drawDot(d, 2.3 * S, 'rgba(20,16,10,0.88)');
+      }
+      if (!done) {
+        for (const d of dotsA) {
+          if (d.x <= knobCX) continue;
+          let r = 1.6 * S;
+          let style;
+          if (sx !== null) {
+            const dist = Math.abs(d.x - sx);
+            const glow = Math.max(0, 1 - dist / (90 * S));
+            const alpha = 0.13 + 0.75 * glow * glow;
+            r = (1.6 + 0.8 * glow) * S;
+            style = 'rgba(255,' + Math.round(184 + 40 * glow) + ',' + Math.round(30 * glow) + ',' + alpha.toFixed(3) + ')';
+          } else {
+            style = 'rgba(245,247,251,0.13)';
+          }
+          drawDot(d, r, style);
+        }
+      }
+      knob.style.transform = 'translateX(' + (progress * travel).toFixed(1) + 'px)';
+      const rollDeg = (progress * travel / R) * (180 / Math.PI);
+      img.style.transform = 'rotate(' + rollDeg.toFixed(1) + 'deg)';
+      if (done) {
+        fill.style.clipPath = 'inset(0px 0px 0px 0px round ' + (45 * S) + 'px)';
+        fill.style.opacity = '1';
+      } else {
+        const right = Math.max(0, W - (knobCX + 45 * S));
+        fill.style.clipPath = 'inset(' + (3 * S) + 'px ' + right.toFixed(1) + 'px ' + (3 * S) + 'px 0px round ' + (45 * S) + 'px)';
+        fill.style.opacity = Math.min(1, (progress * travel) / (8 * S)).toFixed(3);
+      }
+      track.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
+    };
+
+    let raf = 0;
+    const loop = now => {
+      if (visible && !document.hidden) render(now);
+      raf = requestAnimationFrame(loop);
+    };
+
+    const setProgress = p => { progress = Math.min(1, Math.max(0, p)); };
+    const easeOut = k => 1 - Math.pow(1 - k, 3);
+    const easeSpring = k => { const c = 1.9; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+    const animateTo = (target, ms, ease, then) => {
+      if (anim) cancelAnimationFrame(anim);
+      const from = progress;
+      const t0 = performance.now();
+      const step = now2 => {
+        const k = Math.min(1, (now2 - t0) / ms);
+        setProgress(from + (target - from) * ease(k));
+        if (k < 1) anim = requestAnimationFrame(step);
+        else { anim = null; if (then) then(); }
+      };
+      anim = requestAnimationFrame(step);
+    };
+
+    const reset = () => {
+      clearTimers();
+      done = false;
+      track.classList.remove('is-done');
+      animateTo(0, 420, easeSpring);
+    };
+
+    const complete = () => {
+      if (done) return;
+      track.classList.add('is-pressed');
+      later(() => { if (!dragging) track.classList.remove('is-pressed'); }, 480);
+      animateTo(1, 200, easeOut, () => {
+        done = true;
+        soundChime();
+        track.classList.add('is-done');
+        later(() => {
+          smoothScrollTo(document.getElementById('works'), { duration: 1.0 });
+          later(reset, 1600);
+        }, 750);
       });
-      window.setTimeout(() => setProgress(0), 650);
-    }, 140);
-  };
+    };
+    completeRef.current = complete;
 
-  const handlePointerDown = event => {
-    if (event.button !== 0) return;
-    draggingRef.current = true;
-    event.currentTarget.setPointerCapture?.(event.pointerId);
-    updateFromPointer(event.clientX);
-  };
+    /* ----- drag ----- */
+    let startX = 0;
+    let startP = 0;
+    const onDown = e => {
+      if (e.button !== undefined && e.button !== 0) return;
+      interacted = true;
+      track.classList.add('is-pressed');
+      if (done) { reset(); return; }
+      soundStart();
+      dragging = true;
+      startX = e.clientX;
+      startP = progress;
+      if (anim) { cancelAnimationFrame(anim); anim = null; }
+      track.setPointerCapture?.(e.pointerId);
+    };
+    const onMove = e => {
+      if (!dragging) return;
+      setProgress(startP + (e.clientX - startX) / dims().travel);
+    };
+    const endDrag = () => {
+      track.classList.remove('is-pressed');
+      if (!dragging) return;
+      dragging = false;
+      if (progress >= 0.88) complete();
+      else animateTo(0, 460, easeSpring);
+    };
+    const onUp = () => { endDrag(); track.classList.remove('is-pressed'); };
+    track.addEventListener('pointerdown', onDown);
+    track.addEventListener('pointermove', onMove);
+    track.addEventListener('pointerup', onUp);
+    track.addEventListener('pointercancel', endDrag);
 
-  const handlePointerMove = event => {
-    if (!draggingRef.current) return;
-    updateFromPointer(event.clientX);
-  };
+    /* ----- idle hint: the knob nudges right and springs back ----- */
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const hintCycle = () => {
+      if (interacted || done || dragging || reducedMotion) return;
+      if (document.hidden) { later(hintCycle, 2000); return; }
+      track.classList.add('is-pressed');
+      animateTo(0.11, 420, easeOut, () => {
+        if (interacted) return;
+        later(() => {
+          if (interacted) return;
+          track.classList.remove('is-pressed');
+          animateTo(0, 560, easeSpring, () => { if (!interacted) later(hintCycle, 3400); });
+        }, 130);
+      });
+    };
+    later(hintCycle, 1500);
 
-  const handlePointerUp = event => {
-    if (!draggingRef.current) return;
-    draggingRef.current = false;
-    event.currentTarget.releasePointerCapture?.(event.pointerId);
+    const io = new IntersectionObserver(entries => {
+      visible = entries[0]?.isIntersecting ?? true;
+    }, { threshold: 0.05 });
+    io.observe(track);
 
-    if (progress >= 0.82) complete();
-    else setProgress(0);
-  };
+    const ro = new ResizeObserver(() => buildDots());
+    ro.observe(track);
+    if (document.fonts?.ready) document.fonts.ready.then(() => buildDots());
+
+    buildDots();
+    raf = requestAnimationFrame(loop);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      if (anim) cancelAnimationFrame(anim);
+      clearTimers();
+      io.disconnect();
+      ro.disconnect();
+      track.removeEventListener('pointerdown', onDown);
+      track.removeEventListener('pointermove', onMove);
+      track.removeEventListener('pointerup', onUp);
+      track.removeEventListener('pointercancel', endDrag);
+    };
+  }, []);
 
   const handleKeyDown = event => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      complete();
+      completeRef.current?.();
     }
   };
 
   return (
     <div
       ref={trackRef}
-      className="hero-slide-cta"
-      style={{ '--slide-progress': progress }}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={() => {
-        draggingRef.current = false;
-        setProgress(0);
-      }}
+      className="hero-slide-cta hero-slide-cta--dots"
       onKeyDown={handleKeyDown}
-      role="button"
+      role="slider"
       tabIndex={0}
       aria-label="Slide to see my work"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={0}
     >
-      <span className="hero-slide-label">SLIDE TO SEE MY WORK</span>
-      <span className="hero-slide-line" aria-hidden="true" />
-      <span className="hero-slide-knob" aria-hidden="true">
-        <i className="bi bi-arrow-right" />
-      </span>
+      <div className="hsd-fill" ref={fillRef} aria-hidden="true" />
+      <canvas className="hsd-dots" ref={canvasRef} aria-hidden="true" />
+      <div className="hsd-knob" ref={knobRef} aria-hidden="true">
+        <svg className="hsd-ring" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="42" />
+        </svg>
+        <img ref={imgRef} src={assets.brandMark} alt="" draggable="false" />
+      </div>
     </div>
-  );
-}
-
-/* Speaker toggle for the hero's sound effects (swarm cursor
-   sounds today, more later). Browsers keep web audio locked until
-   a genuine gesture, so this button is also the deterministic
-   unlock: one click arms the engine and answers with a soft tick.
-   Once running, it simply flips the mute. */
-function SoundToggle() {
-  const [on, setOn] = useState(false);
-
-  useEffect(() => {
-    const sync = () => setOn(isHeroSoundsReady() && !isHeroSoundsMuted());
-    sync();
-    window.addEventListener('hero-sounds-ready', sync);
-    return () => window.removeEventListener('hero-sounds-ready', sync);
-  }, []);
-
-  const handleClick = () => {
-    if (isHeroSoundsMuted()) {
-      setHeroSoundsMuted(false);
-      unlockHeroSounds().then(running => {
-        setOn(running);
-        if (running) soundTick(4);
-      });
-      return;
-    }
-    if (isHeroSoundsReady()) {
-      setHeroSoundsMuted(true);
-      setOn(false);
-      return;
-    }
-    unlockHeroSounds().then(running => {
-      setOn(running);
-      if (running) soundTick(4);
-    });
-  };
-
-  return (
-    <button
-      type="button"
-      className={`hero-sound-toggle${on ? ' is-on' : ''}`}
-      onClick={handleClick}
-      aria-label={on ? 'Mute hero sounds' : 'Turn on hero sounds'}
-      aria-pressed={on}
-      title={on ? 'Sound on' : 'Sound off'}
-    >
-      <i
-        className={on ? 'bi bi-volume-up-fill' : 'bi bi-volume-mute-fill'}
-        aria-hidden="true"
-      />
-    </button>
   );
 }
 
@@ -197,6 +383,25 @@ export default function Hero() {
   const badgeRef = useRef(null);
   const [building, setBuilding] = useState(() => shouldPlayHeroBuild());
   const wasBuildingRef = useRef(building);
+
+  /* Hero music: arms the engine (it starts on the
+     'hero-sounds-ready' unlock signal) and tears it down
+     when the home page unmounts. */
+  useEffect(() => {
+    initHeroMusic();
+    return () => destroyHeroMusic();
+  }, []);
+
+  /* When the build never plays (?build=off, reduced
+     motion), HeroBuild never mounts and the headline is
+     simply standing in its seats from the first frame —
+     that IS its landed moment for the brand reveal
+     coordination (v64). When the build does play,
+     HeroBuild signals the real landing itself. */
+  const buildPlaysRef = useRef(building);
+  useEffect(() => {
+    if (!buildPlaysRef.current) signalHeadlineLanded();
+  }, []);
 
   /* Warp both headline words in perspective, anchored to
      the MEASURED GLYPH BOX (the letters' own ink box, read
@@ -620,6 +825,7 @@ export default function Hero() {
             data-parallax="0.055"
             data-parallax-scroll="0.24"
           />
+          <CardOrbit active={!building} />
         </div>
 
         <div className="hero-identity-tag reveal in-left" data-delay="560" data-build>
@@ -658,7 +864,6 @@ export default function Hero() {
         </div>
       </div>
 
-      <SoundToggle />
 
       {building && (
         <HeroBuild

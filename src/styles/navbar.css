@@ -53,6 +53,257 @@
     color: var(--accent-color);
 }
 
+/* The brand is Raka's own mark now (logo-raka.png): the
+   letters are tonal by design, the slash and the dot
+   carry the colour. Fixed height — same 30px line the
+   old text brand occupied, so the bar never shifts. */
+.navbar-brand-logo {
+    display: block;
+    height: 30px;
+    width: auto;
+}
+
+/* v60: two letter twins of the same mark. The white-letter
+   master (logo-raka-putih.png) is the brand on the dark bar;
+   under the light theme the dark-letter twin takes over so
+   the letters never vanish on the pale bar. The hidden twin
+   is display:none, so the bar's layout never moves. */
+.navbar-brand .brand-logo-dark {
+    display: none;
+}
+
+[data-theme="light"] .navbar-brand .brand-logo-dark {
+    display: block;
+}
+
+[data-theme="light"] .navbar-brand .brand-logo-light {
+    display: none;
+}
+
+/* v63/v64: while the press-start gate is up, the brand
+   is HELD — the only logo on screen is the gate's own.
+   The first hold is keyed on body.is-gated, a class
+   that exists only while the gate lives, so a page (or
+   a visit) without the gate can never strand an
+   invisible brand.
+   v64 adds the second, longer hold: .brand-held, armed
+   by the Navbar itself (JS) only in a session where
+   the gate runs and the visitor is not reduced-motion
+   (with ?build=off the same hold covers the exit, and
+   the due moment collapses to it). It carries
+   the brand past the gate's exit and through the whole
+   swarm build, until the headline landing + 1 s (the
+   coordination lives in heroBuildShared) releases it
+   into the materialisation below — the same glitch the
+   splash mark dies by, arriving instead of leaving:
+   slices converge, the chroma ghosts collapse into
+   registration, static flickers, clean brand. One
+   shot (~500ms); Navbar's dataset flag makes sure it
+   can never replay, and the glitching class (plus the
+   JS removing .brand-held as it starts) releases both
+   holds. */
+body.is-gated .navbar-brand .navbar-brand-logo {
+    visibility: hidden;
+}
+
+.navbar-brand.brand-held .navbar-brand-logo {
+    visibility: hidden;
+}
+
+body.is-gated .navbar-brand.brand-glitching .navbar-brand-logo {
+    visibility: visible;
+}
+
+.navbar-brand.brand-glitching .navbar-brand-logo {
+    visibility: visible;
+}
+
+.brand-mark {
+    position: relative;
+    display: inline-flex;
+}
+
+.navbar-brand.brand-glitching .brand-mark .navbar-brand-logo {
+    animation: brand-in .5s steps(1, end) both;
+}
+
+@keyframes brand-in {
+    0%   { clip-path: inset(0 0 64% 0); transform: translateX(-6px); opacity: 0; }
+    16%  { clip-path: inset(42% 0 18% 0); transform: translateX(5px); opacity: 1; }
+    33%  { clip-path: inset(68% 0 2% 0); transform: translateX(-4px); opacity: 1; }
+    50%  { clip-path: inset(12% 0 55% 0); transform: translateX(3px); opacity: 1; }
+    66%  { clip-path: inset(30% 0 30% 0); transform: translateX(-2px); opacity: 1; }
+    83%  { clip-path: inset(0 0 0 0); transform: translateX(1px); opacity: 1; }
+    100% { clip-path: inset(0 0 0 0); transform: translateX(0); opacity: 1; }
+}
+
+/* Chroma ghosts of the brand: solid silhouettes of
+   the mark — the brand PNG itself as a mask over a
+   flat colour (both letter twins share one geometry,
+   so one mask serves both themes). E1 pairing, the
+   same amber/teal as the splash mark's ghosts. */
+.brand-ghost {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    -webkit-mask-image: url(../img/logo-raka-putih.png);
+    mask-image: url(../img/logo-raka-putih.png);
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+}
+
+.brand-ghost--amber { background-color: #ff8a00; }
+.brand-ghost--teal { background-color: #00b5ce; }
+
+.navbar-brand.brand-glitching .brand-ghost--amber {
+    animation: brand-ghost-a-in .5s steps(1, end) both;
+}
+
+@keyframes brand-ghost-a-in {
+    0%   { opacity: 0; transform: translateX(-9px); }
+    14%  { opacity: .85; transform: translateX(-7px); }
+    32%  { opacity: .7; transform: translateX(-5px); }
+    50%  { opacity: .55; transform: translateX(-3px); }
+    68%  { opacity: .38; transform: translateX(-2px); }
+    84%  { opacity: .18; transform: translateX(-1px); }
+    100% { opacity: 0; transform: translateX(0); }
+}
+
+.navbar-brand.brand-glitching .brand-ghost--teal {
+    animation: brand-ghost-t-in .5s steps(1, end) both;
+}
+
+@keyframes brand-ghost-t-in {
+    0%   { opacity: 0; transform: translateX(9px); }
+    14%  { opacity: .85; transform: translateX(7px); }
+    32%  { opacity: .7; transform: translateX(5px); }
+    50%  { opacity: .55; transform: translateX(3px); }
+    68%  { opacity: .38; transform: translateX(2px); }
+    84%  { opacity: .18; transform: translateX(1px); }
+    100% { opacity: 0; transform: translateX(0); }
+}
+
+/* The same torn-static sheet as the splash mark's. */
+.brand-static {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .18) 0 1px, transparent 1px 3px);
+    mix-blend-mode: screen;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.navbar-brand.brand-glitching .brand-static {
+    animation: brand-static-flicker .5s steps(2, end) both;
+}
+
+@keyframes brand-static-flicker {
+    0%   { opacity: 0; }
+    18%  { opacity: .5; }
+    38%  { opacity: .12; }
+    58%  { opacity: .55; }
+    78%  { opacity: .18; }
+    100% { opacity: 0; }
+}
+
+/* v66: the RAKA. wordmark beside the mark. It rides the
+   same holds as the mark (gate hold on body.is-gated,
+   plus its own longer .brand-text-held armed by
+   Navbar.jsx) and materialises with the same glitch —
+   slices converging, chroma ghosts collapsing — half a
+   second after the mark's own glitch-in completes (the
+   staggering lives in Navbar.jsx's timers). The ghosts
+   are ::before/::after copies of the word itself and
+   reuse the mark's ghost keyframes, so the pair moves
+   as one family. The dot takes the accent colour via
+   the generic .navbar-brand span rule; the word itself
+   is pinned back to the main text colour. */
+.brand-text {
+    position: relative;
+    display: inline-block;
+    margin-left: 7px;
+    white-space: nowrap;
+}
+
+.navbar-brand .brand-text {
+    color: var(--text-main);
+}
+
+body.is-gated .navbar-brand .brand-text,
+.navbar-brand.brand-text-held .brand-text {
+    visibility: hidden;
+}
+
+.navbar-brand.brand-text-glitching .brand-text {
+    visibility: visible;
+}
+
+.brand-text::before,
+.brand-text::after {
+    content: "RAKA.";
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.brand-text::before { color: #ff8a00; }
+.brand-text::after { color: #00b5ce; }
+
+.navbar-brand.brand-text-glitching .brand-text {
+    animation: brand-text-in .5s steps(1, end) both;
+}
+
+.navbar-brand.brand-text-glitching .brand-text::before {
+    animation: brand-ghost-a-in .5s steps(1, end) both;
+}
+
+.navbar-brand.brand-text-glitching .brand-text::after {
+    animation: brand-ghost-t-in .5s steps(1, end) both;
+}
+
+@keyframes brand-text-in {
+    0%   { clip-path: inset(0 0 64% 0); transform: translateX(-4px); opacity: 0; }
+    16%  { clip-path: inset(42% 0 18% 0); transform: translateX(3px); opacity: 1; }
+    33%  { clip-path: inset(68% 0 2% 0); transform: translateX(-3px); opacity: 1; }
+    50%  { clip-path: inset(12% 0 55% 0); transform: translateX(2px); opacity: 1; }
+    66%  { clip-path: inset(30% 0 30% 0); transform: translateX(-1px); opacity: 1; }
+    83%  { clip-path: inset(0 0 0 0); transform: translateX(1px); opacity: 1; }
+    100% { clip-path: inset(0 0 0 0); transform: translateX(0); opacity: 1; }
+}
+
+/* Reduced motion: no glitch-in at all (Navbar.jsx
+   also never adds the class) — the brand is simply
+   there when the gate lifts. */
+@media (prefers-reduced-motion: reduce) {
+    .navbar-brand.brand-glitching .brand-mark .navbar-brand-logo,
+    .navbar-brand.brand-glitching .brand-ghost--amber,
+    .navbar-brand.brand-glitching .brand-ghost--teal,
+    .navbar-brand.brand-glitching .brand-static,
+    .navbar-brand.brand-text-glitching .brand-text,
+    .navbar-brand.brand-text-glitching .brand-text::before,
+    .navbar-brand.brand-text-glitching .brand-text::after {
+        animation: none;
+    }
+}
+
+/* Local copy of the utility, so the brand's accessible
+   name never depends on the CDN stylesheet arriving. */
+.navbar-brand .visually-hidden {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
 .navbar-nav {
     position: relative;
     align-items: center;
