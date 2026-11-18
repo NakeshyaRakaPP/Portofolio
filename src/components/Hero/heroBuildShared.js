@@ -62,9 +62,7 @@ export function signalStartPressed() {
 export function whenStartPressed() {
   if (!shouldShowStartGate() || startPressed) return Promise.resolve();
   if (!startPromise) {
-    startPromise = new Promise(resolve => {
-      startResolve = resolve;
-    });
+    ({ promise: startPromise, resolve: startResolve } = Promise.withResolvers());
   }
   return startPromise;
 }
@@ -131,9 +129,7 @@ export function signalHeadlineLanded() {
 export function whenHeadlineLanded() {
   if (headlineLanded) return Promise.resolve();
   if (!headlinePromise) {
-    headlinePromise = new Promise(resolve => {
-      headlineResolve = resolve;
-    });
+    ({ promise: headlinePromise, resolve: headlineResolve } = Promise.withResolvers());
   }
   return headlinePromise;
 }

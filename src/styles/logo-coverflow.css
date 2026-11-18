@@ -1640,14 +1640,19 @@
 
     .logo-viewer-stage {
         order: 1;
-        height: min(54dvh, 470px);
-        min-height: 350px;
+        height: auto;
+        min-height: 0;
         padding: 12px;
         padding-top: 58px;
     }
 
+    /* Mobile: frame foto tetap 3:2 seperti desktop (bukan 2:3
+       yang memotong foto), hanya framenya yang mengecil mengikuti
+       lebar layar (permintaan Raka 2026-11-15). */
     .logo-viewer-figure {
         border-radius: 14px;
+        aspect-ratio: 3 / 2;
+        height: auto;
     }
 
     .logo-detail-modal--viewer .logo-viewer-copy h3 {

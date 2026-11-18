@@ -443,6 +443,39 @@
     color: var(--text-main);
 }
 
+/* =========================================================
+   SCENE SYSTEM — MOBILE (<=767px)
+   Chrome section diperketat ke tepi layar, intro jadi satu
+   kolom (min 260px kolom deskripsi desktop memaksa overflow
+   di 360px), dan header kategori ditumpuk vertikal supaya
+   nomor kategori tidak terdesak keluar layar.
+   Desktop tidak berubah.
+   ========================================================= */
+@media (max-width: 767px) {
+    .scene-chrome {
+        top: 14px;
+        left: 16px;
+        right: 16px;
+        font-size: .55rem;
+    }
+
+    .scene-intro {
+        grid-template-columns: minmax(0, 1fr);
+        align-items: start;
+        gap: 14px;
+    }
+
+    .project-category-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+
+    .project-category-header .cat-num {
+        white-space: nowrap;
+    }
+}
+
 .project-card {
     border-radius: var(--radius-xl);
     border-color: var(--line-color);
@@ -620,5 +653,25 @@
     .about-scroll-sticky,
     .contact-intro {
         scroll-margin-top: 80px;
+    }
+}
+
+/* =========================================================
+   WORKS TITLE — DESKTOP LINE LOCK (permintaan Raka 2026-11-16)
+   Kolom judul intro Works cuma ~752px, sementara "SYSTEMS I'VE"
+   pada 9vw (138-144px) lebar ~855px -> wrap alami memecah judul
+   jadi tiga baris (SYSTEMS / I'VE / SHIPPED.). Kunci strukturnya:
+   "SHIPPED." selalu baris kedua (display:block) dan ukuran judul
+   Works ditahan di 7.25rem supaya "SYSTEMS I'VE" muat satu baris
+   di kolomnya. Judul section lain tidak berubah; <=991px diatur
+   v103 di responsive.css.
+   ========================================================= */
+@media (min-width: 992px) {
+    #works .scene-title {
+        font-size: clamp(3rem, 9vw, 7.25rem);
+    }
+
+    #works .scene-title .outline {
+        display: block;
     }
 }

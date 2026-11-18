@@ -774,10 +774,7 @@ export default function HeroBuild({ rootRef, onDone }) {
     /* Resolved by Alan the moment the copy card is revealed,
        so Ada and Jean can start typing their elements in
        parallel with his paragraph instead of after it. */
-    let resolveCopyRevealed;
-    const copyRevealed = new Promise(resolve => {
-      resolveCopyRevealed = resolve;
-    });
+    const { promise: copyRevealed, resolve: resolveCopyRevealed } = Promise.withResolvers();
 
     const plans = [
       /* Ada — the CV link: the copy card's third hand. She
@@ -1122,8 +1119,8 @@ export default function HeroBuild({ rootRef, onDone }) {
         const zapStartedAt = performance.now();
         const tick = () => {
           if (zapStopped || stopped) return;
-          const picks = [...targets]
-            .sort(() => Math.random() - 0.5)
+          const picks = targets
+            .toSorted(() => Math.random() - 0.5)
             .slice(0, 1 + Math.floor(Math.random() * 3));
           picks.forEach(el => {
             finaleAnims.push(

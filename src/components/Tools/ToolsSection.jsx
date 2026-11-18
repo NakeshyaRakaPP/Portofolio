@@ -377,6 +377,9 @@ export default function ToolsSection() {
         const spread = Number(
           anchor?.dataset.actorSpread || 0
         );
+        const impact = Number(
+          anchor?.dataset.actorImpact ?? 1
+        );
 
         const sourceBaseWidth =
           anchor?.offsetWidth || targetRect.width;
@@ -447,7 +450,7 @@ export default function ToolsSection() {
           translate3d(-50%, -50%, 0)
           rotate(${rotation}deg)
         `;
-        actor.style.opacity = selected ? '0' : '1';
+        actor.style.opacity = selected ? '0' : String(impact);
         actor.style.pointerEvents =
           bridge >= 0.995 && !selected
             ? 'auto'

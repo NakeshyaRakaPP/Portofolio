@@ -948,3 +948,56 @@
     outline: 2px solid rgba(255, 180, 0, .65);
     outline-offset: 3px;
 }
+
+/* =========================================================
+   WORKBENCH — MOBILE (<=767px)
+   Chip tool hanya ikon (nama disembunyikan) supaya kesebelas
+   chip muat bersampingan secara horizontal; baris bawah diatur
+   ulang: chip samping tetap di baris pertama, dropzone pindah
+   full-width ke paling bawah (permintaan Raka 2026-11-15).
+   Posisi aktor dihitung JS dari rect slot, jadi aman.
+   Desktop tidak berubah.
+   ========================================================= */
+@media (max-width: 767px) {
+    .tool-name {
+        display: none;
+    }
+
+    .tool-card {
+        justify-content: center;
+        gap: 0;
+    }
+
+    .tool-logo {
+        flex-basis: 28px;
+        width: 28px;
+        height: 28px;
+    }
+
+    /* Baris atas: 7 chip ikon sebaris penuh. */
+    .tools-top-row {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 6px;
+    }
+
+    /* Baris bawah: 4 chip samping (dari .tools-side yang
+       display:contents) sebaris di baris pertama, dropzone
+       full-width di baris kedua — paling bawah. Blok ini sengaja
+       menimpa aturan <=767px dan <=420px di atasnya dalam file
+       ini (urutan terakhir menang). */
+    .tools-bottom-layout {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+    }
+
+    .tools-bottom-layout > .tool-dropzone {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        margin-top: 6px;
+        min-height: 150px;
+    }
+
+    .tool-card-slot {
+        min-height: 56px;
+    }
+}

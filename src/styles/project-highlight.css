@@ -190,7 +190,21 @@
 
 @media (max-width: 991.98px) {
     .highlight-panel {
-        grid-template-columns: 1fr;
+        /* minmax(0, 1fr) + min-width 0: tanpa ini kolom grid tidak bisa
+           menyusut di bawah min-content frame video, panel melebar keluar
+           kontainer dan teksnya kepotong di tepi kanan layar mobile. */
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .highlight-panel > * {
+        min-width: 0;
+    }
+
+    /* Mobile: video demo paling atas, judul & teks menyusul di
+       bawahnya (permintaan Raka 2026-11-15). Desktop tetap
+       teks-kiri / video-kanan. */
+    .highlight-media {
+        order: -1;
     }
 }
 

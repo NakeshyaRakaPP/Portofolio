@@ -12,20 +12,6 @@ const smoothstep = (start, end, value) => {
 const mix = (from, to, progress) =>
   from + (to - from) * progress;
 
-const CLUSTER = [
-  [-18, -12, -16],
-  [8, -18, 12],
-  [-7, 2, -7],
-  [18, 6, 15],
-  [-12, 14, -11],
-  [5, 17, 7],
-  [15, -4, -5],
-  [-21, 5, 10],
-  [3, -7, -3],
-  [22, 13, -12],
-  [-3, 20, 5]
-];
-
 const SCATTER_DESKTOP = [
   [-0.37, -0.29, -7],
   [-0.13, -0.34, 4],
@@ -85,14 +71,18 @@ export default function ToolWorkbenchIntro({
 
       const rect = wrap.getBoundingClientRect();
       const viewportHeight = window.innerHeight;
-      const scrollable = Math.max(
-        wrap.offsetHeight - viewportHeight,
-        1
-      );
 
-      const progress = reduceMotion.matches
+      // One timeline with the fall above: flight starts at the exact
+      // moment the About burst fires — this section's top edge (the
+      // impact line) crossing the bottom of the viewport — and
+      // completes as the line reaches the top of the viewport. The
+      // cards scatter as part of the impact itself, not after the
+      // workbench has arrived.
+      const flight = reduceMotion.matches
         ? 1
-        : clamp01(-rect.top / scrollable);
+        : clamp01(
+            (viewportHeight - rect.top) / (viewportHeight * 0.92)
+          );
 
       const compact =
         window.innerWidth <= 767 ||
@@ -106,29 +96,37 @@ export default function ToolWorkbenchIntro({
         ? SCATTER_COMPACT
         : SCATTER_DESKTOP;
 
-      // The unpacking is deliberately slow. After reaching the scattered
-      // state, these anchors simply travel with the intro scene. The visible
-      // ToolCards are controlled by ToolsSection and use these anchors as
-      // their real source positions.
-      const spread = smoothstep(0.08, 0.78, progress);
+      // The stack starts piled on the impact point — the scene's top
+      // edge, the exact line where the About fall ends in its
+      // geometric burst — and every card flies straight from the pile
+      // to its own scattered position, staggered like the burst's
+      // shards and eased out hard so the launch reads as an explosion,
+      // not a glide. The visible ToolCards are controlled by
+      // ToolsSection and use these anchors as their real source
+      // positions; scrolling back up reverses the whole route.
+      const impactX = 0;
+      const impactY = -height / 2 + 108;
 
       cardRefs.current.forEach((anchor, index) => {
         if (!anchor) return;
 
-        const cluster = CLUSTER[index] || [0, 0, 0];
         const scatter = scatterPoints[index] || [0, 0, 0];
 
         const scatterX = scatter[0] * contentWidth;
         const scatterY = scatter[1] * height;
 
-        const x = mix(cluster[0], scatterX, spread);
-        const y = mix(cluster[1], scatterY, spread);
-        const rotation = mix(cluster[2], scatter[2], spread);
-        const scale = mix(
-          compact ? 0.72 : 0.78,
-          compact ? 0.82 : 1,
-          spread
-        );
+        // Deterministic per-card jitter so the pile has a little body
+        // instead of stacking into a single point.
+        const pileX = impactX + ((index % 3) - 1) * 12;
+        const pileY = impactY + (Math.floor(index / 3) % 3) * 9;
+
+        const localFlight = clamp01((flight - index * 0.028) / 0.6);
+        const flightEase = 1 - Math.pow(1 - localFlight, 3);
+
+        const x = mix(pileX, scatterX, flightEase);
+        const y = mix(pileY, scatterY, flightEase);
+        const rotation = mix(0, scatter[2], flightEase);
+        const scale = mix(0.45, compact ? 0.82 : 1, flightEase);
 
         anchor.style.transform = `
           translate3d(
@@ -147,10 +145,13 @@ export default function ToolWorkbenchIntro({
         anchor.dataset.actorY = String(y);
         anchor.dataset.actorRotation = String(rotation);
         anchor.dataset.actorScale = String(scale);
-        anchor.dataset.actorSpread = String(spread);
+        anchor.dataset.actorSpread = String(flightEase);
+        anchor.dataset.actorImpact = String(
+          clamp01(localFlight / 0.3)
+        );
       });
 
-      const copyIn = smoothstep(0.12, 0.36, progress);
+      const copyIn = smoothstep(0.3, 0.75, flight);
 
       if (titleRef.current) {
         titleRef.current.style.opacity = String(copyIn);
@@ -166,20 +167,20 @@ export default function ToolWorkbenchIntro({
 
       if (hintRef.current) {
         hintRef.current.style.opacity = String(
-          1 - smoothstep(0.04, 0.2, progress)
+          1 - smoothstep(0.5, 0.8, flight)
         );
       }
 
-      const scattered = progress >= 0.79;
+      const scattered = flight >= 0.9;
       wrap.classList.toggle('is-scattered', scattered);
 
       if (railRef.current) {
-        railRef.current.style.transform = `scaleX(${progress})`;
+        railRef.current.style.transform = `scaleX(${flight})`;
       }
 
       if (progressRef.current) {
         progressRef.current.textContent = `${String(
-          Math.round(progress * 100)
+          Math.round(flight * 100)
         ).padStart(2, '0')}%`;
       }
     };

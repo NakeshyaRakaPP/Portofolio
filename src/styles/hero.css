@@ -547,7 +547,7 @@
         width: min(100% - 30px, 620px);
         height: auto;
         min-height: calc(100svh - 46px);
-        padding-top: 94px;
+        padding-top: 82px;
         padding-bottom: 28px;
         display: grid;
         grid-template-rows: auto auto auto minmax(300px, 45vh) auto auto;

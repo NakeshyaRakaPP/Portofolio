@@ -1,567 +1,512 @@
-/* =========================================================
-   ABOUT — PINNED SCROLL STORY
-   ========================================================= */
+/* ============================================================
+   About — "The Fall"
+   Scroll-driven fall through a faceted canyon. All class names
+   are fall-prefixed and scoped under .about-fall; the fixed
+   world layers (walls / shaft / washes / streaks) are opacity-
+   gated by the section's own engine so they never leak into
+   neighbouring sections.
+   ============================================================ */
 
-.about-scroll-story {
-    --about-progress: 0;
-    position: relative;
-    height: 520vh;
-    background: var(--bg-dark);
+.about-fall {
+  --fall-bg: #070A0F;
+  --fall-text: #F5F7FB;
+  --fall-muted: #98A2B3;
+  --fall-amber: #FFB800;
+  --fall-line: rgba(245, 247, 251, .09);
+  position: relative;
+  z-index: 3;
+  background: var(--fall-bg);
+  box-shadow: 0 -24px 48px rgba(0, 0, 0, .45);
+  color: var(--fall-text);
 }
 
-.about-scroll-sticky {
-    position: sticky;
-    top: 0;
-    width: 100%;
-    height: 100vh;
-    height: 100svh;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    z-index: 2;
+.about-fall h2,
+.about-fall h3,
+.about-fall p {
+  margin-top: 0;
 }
 
-.about-scroll-container {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    display: grid;
-    grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
-    align-items: center;
-    gap: clamp(48px, 7vw, 120px);
-    padding-top: clamp(88px, 10vh, 120px);
-    padding-bottom: clamp(56px, 8vh, 90px);
+/* ---------- fixed world layers ---------- */
+.fall-wash {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.fall-wash-slate {
+  background: radial-gradient(900px 520px at 18% -6%, rgba(84, 110, 150, .12), transparent 62%);
+}
+.fall-wash-amber {
+  background:
+    radial-gradient(1000px 620px at 82% 108%, rgba(255, 184, 0, .14), transparent 62%),
+    radial-gradient(700px 420px at 50% 118%, rgba(255, 140, 0, .07), transparent 60%);
 }
 
-/* INTRO — STAYS PINNED */
-
-.about-scroll-intro {
-    position: relative;
-    z-index: 3;
-    max-width: 560px;
+.fall-shaft {
+  position: fixed;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 30vw;
+  transform: translateX(-50%);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 32%, #000 68%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 32%, #000 68%, transparent);
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(180deg, rgba(192, 204, 222, .085), rgba(192, 204, 222, .02) 55%, rgba(192, 204, 222, .06));
 }
 
-.about-scroll-title {
-    margin: 0;
-    font-family: 'Poppins', sans-serif;
-    font-size: clamp(2.3rem, 4.8vw, 5.4rem);
-    font-weight: 700;
-    line-height: .98;
-    letter-spacing: -.045em;
-    color: var(--text-main);
+.fall-wall {
+  position: fixed;
+  top: -35vh;
+  height: 175vh;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.fall-wall polygon { stroke: none; }
+.fall-wall-l { left: -3vw; }
+.fall-wall-r { right: -3vw; }
+.fall-far { width: 27vw; }
+.fall-near { width: 16vw; }
+
+.fall-streak {
+  position: fixed;
+  width: 2px;
+  height: 9vh;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: 2px;
+  background: linear-gradient(180deg, transparent, rgba(245, 247, 251, .55), transparent);
 }
 
-/* (second headline line tone lives on .text-roll--muted now) */
-
-.about-scroll-copy {
-    max-width: 500px;
-    margin: 30px 0 0;
-    font-family: 'Poppins', sans-serif;
-    font-size: clamp(.86rem, 1vw, 1rem);
-    line-height: 1.85;
-    color: var(--text-muted);
+/* ---------- document ---------- */
+.fall-doc {
+  position: relative;
+  max-width: 1440px;
+  margin: 0 auto;
+  z-index: 1;
 }
 
-.about-scroll-hint {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 42px;
-    font-family: var(--font-meta);
-    font-size: .62rem;
-    letter-spacing: .18em;
-    text-transform: uppercase;
-    color: var(--text-faint);
-    opacity: calc(1 - var(--about-progress));
+.fall-ticks {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 22px;
+  width: 14px;
+  z-index: 0;
+  opacity: .35;
+  background: repeating-linear-gradient(180deg, rgba(245, 247, 251, .16) 0 1px, transparent 1px 72px);
+  background-size: 14px 72px;
+  background-position: center top;
+  background-repeat: repeat-y;
+  pointer-events: none;
 }
 
-.about-scroll-hint-line {
-    position: relative;
-    width: 48px;
-    height: 1px;
-    overflow: hidden;
-    background: rgba(255, 255, 255, .12);
+/* ---------- the figure ---------- */
+.fall-figure {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 2px;
+  height: 340px;
+  margin-left: -1px;
+  z-index: 1;
+  pointer-events: none;
+  transform-origin: 50% 88%;
+  will-change: transform;
+}
+.fall-halo {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 350px;
+  height: 350px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(198, 210, 226, .22), transparent 62%);
+}
+.fall-pose {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0;
+  pointer-events: none;
+  filter: brightness(1.1) saturate(.9);
+}
+.fall-p-stand,
+.fall-p-tip { bottom: 0; }
+.fall-p-fall,
+.fall-p-fall2 { top: 50%; transform: translate(-50%, -50%); }
+
+/* ---------- entry ---------- */
+/* Staging segment: the entry sticks while the engine plays the
+   entrance in beats — the opening copy fades in alone and rides
+   along, then the figure and its platform appear, the pose swaps
+   during a held beat, and the platform rises before the fall
+   takes over. */
+.fall-entry-seg {
+  position: relative;
+  height: 520vh;
 }
 
-.about-scroll-hint-line::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: var(--accent-color);
-    transform-origin: left center;
-    animation: aboutHintLine 1.8s ease-in-out infinite;
+.fall-entry {
+  position: sticky;
+  top: 0;
+  min-height: 150vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  /* Optical centre: the copy block (346px tall on desktop) is
+     placed so its centre sits at 49% of the viewport height. */
+  padding: calc(49vh - 173px) 24px 0;
+  overflow: hidden;
+  text-align: center;
+}
+.fall-entry-inner {
+  max-width: 860px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+  /* Starts hidden: the engine fades the opening copy in as the
+     first entry beat (the .fall-static fallback restores it). */
+  opacity: 0;
+}
+.fall-kicker {
+  font-size: .62rem;
+  letter-spacing: .4em;
+  font-weight: 600;
+  color: var(--fall-amber);
+  text-transform: uppercase;
+}
+.fall-h1 {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: clamp(2.4rem, 6.4vw, 5.4rem);
+  line-height: .95;
+  letter-spacing: -.03em;
+  margin: 20px 0 0;
+}
+.fall-h1 .fall-mut {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(245, 247, 251, .55);
+}
+.fall-entry-spec {
+  margin: 22px 0 18px;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: .56rem;
+  letter-spacing: .3em;
+  color: var(--fall-muted);
+  text-transform: uppercase;
+}
+.fall-entry-inner p {
+  margin: 22px auto 0;
+  max-width: 520px;
+  color: var(--fall-muted);
+  line-height: 1.75;
+  font-size: .98rem;
+  font-weight: 300;
 }
 
-/* SCROLL STAGE */
+/* ---------- stations ---------- */
+.fall-station-sec {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  padding: 10vh 24px;
+  min-height: 96vh;
+}
+.fall-ghost {
+  position: absolute;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  font-size: clamp(6rem, 17vw, 15rem);
+  letter-spacing: -.04em;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(245, 247, 251, .08);
+  white-space: nowrap;
+  user-select: none;
+  z-index: 0;
+  will-change: transform;
+  pointer-events: none;
+}
+.fall-station {
+  width: min(500px, 86vw);
+  position: relative;
+  z-index: 2;
+  background: rgba(9, 13, 19, .78);
+  border: 1px solid rgba(245, 247, 251, .10);
+  padding: 24px 26px 26px;
+  backdrop-filter: blur(3px);
+  isolation: isolate;
+}
+.fall-station::before,
+.fall-station::after {
+  content: "";
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  z-index: 3;
+}
+.fall-station::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid var(--fall-amber);
+  border-left: 2px solid var(--fall-amber);
+}
+.fall-station::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 2px solid var(--fall-amber);
+  border-right: 2px solid var(--fall-amber);
+}
+.fall-bignum {
+  position: absolute;
+  top: -58px;
+  right: -6px;
+  z-index: -1;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 900;
+  font-size: 7.5rem;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(245, 247, 251, .10);
+  user-select: none;
+}
+.fall-s2 .fall-bignum { right: auto; left: -6px; }
+.fall-spec-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--fall-line);
+  padding-bottom: 12px;
+  margin-bottom: 18px;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: .56rem;
+  letter-spacing: .24em;
+  color: var(--fall-muted);
+  text-transform: uppercase;
+}
+.fall-spec-row b { color: var(--fall-amber); font-weight: 600; }
+.fall-stag {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: .6rem;
+  letter-spacing: .36em;
+  font-weight: 600;
+  color: var(--fall-amber);
+  text-transform: uppercase;
+}
+.fall-stag::after {
+  content: "";
+  height: 1px;
+  width: 52px;
+  background: rgba(255, 184, 0, .4);
+}
+.fall-station h3 {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.7rem, 3.4vw, 2.7rem);
+  line-height: 1.04;
+  letter-spacing: -.02em;
+  margin: 16px 0 14px;
+  text-transform: uppercase;
+}
+.fall-station p {
+  color: rgba(168, 178, 196, .48);
+  line-height: 1.85;
+  font-size: 1rem;
+  font-weight: 300;
+  margin-bottom: 0;
+}
+.fall-station p .fall-w { transition: color .18s linear; }
+.fall-station p .fall-w.lit { color: #DCE3EE; }
+.fall-station p .fall-w strong { color: inherit; font-weight: 600; }
 
-.about-scroll-stage {
-    position: relative;
-    min-width: 0;
-    height: min(68vh, 680px);
-    display: flex;
-    align-items: center;
-    isolation: isolate;
+.fall-s1 .fall-station { margin-left: calc(50% + 150px); }
+.fall-s2 { min-height: 118vh; align-items: flex-start; }
+.fall-s2 .fall-station {
+  padding-top: 7vh;
+  margin-right: calc(50% + 150px);
+  margin-left: auto;
+  text-align: right;
+}
+.fall-s2 .fall-stag { flex-direction: row-reverse; }
+.fall-s3 .fall-station { margin-left: calc(50% + 150px); }
+
+.fall-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+.fall-s2 .fall-chips { justify-content: flex-end; }
+.fall-chip {
+  font-size: .6rem;
+  letter-spacing: .22em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--fall-text);
+  border: 1px solid var(--fall-line);
+  border-radius: 999px;
+  padding: 8px 13px;
+  background: rgba(16, 22, 32, .66);
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity .45s ease, transform .45s ease;
+}
+.fall-chip.is-on { opacity: 1; transform: none; }
+.fall-chip.fall-hot {
+  border-color: rgba(255, 184, 0, .55);
+  color: var(--fall-amber);
 }
 
-.about-scroll-stage-line {
-    position: absolute;
-    top: 8%;
-    bottom: 8%;
-    left: 0;
-    width: 1px;
-    background: linear-gradient(
-        to bottom,
-        transparent,
-        rgba(255, 255, 255, .10) 18%,
-        rgba(255, 255, 255, .10) 82%,
-        transparent
-    );
+.fall-ftag {
+  position: absolute;
+  z-index: 3;
+  padding: 8px 14px 8px 26px;
+  border: 1px solid var(--fall-line);
+  background: rgba(9, 13, 19, .8);
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: .58rem;
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  color: var(--fall-muted);
+  opacity: .3;
+  transform: translateY(10px);
+  transition: opacity .5s ease, transform .5s ease, color .5s ease, border-color .5s ease;
+}
+.fall-ftag::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  transform: translateY(-50%) rotate(45deg);
+  background: var(--fall-muted);
+  transition: background .5s ease;
+}
+.fall-ftag.is-on {
+  opacity: 1;
+  transform: none;
+  color: var(--fall-amber);
+  border-color: rgba(255, 184, 0, .45);
+}
+.fall-ftag.is-on::before { background: var(--fall-amber); }
+
+.fall-cta {
+  margin-top: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  letter-spacing: .14em;
+  font-size: .82rem;
+  color: #0B0F15;
+  background: var(--fall-amber);
+  padding: 15px 24px;
+  border-radius: 999px;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity .5s ease, transform .5s ease;
+  box-shadow: 0 8px 34px rgba(255, 184, 0, .28);
+}
+.fall-cta.is-on { opacity: 1; transform: none; }
+
+.fall-endmark {
+  padding: 6vh 24px 12vh;
+  text-align: center;
+  position: relative;
+  z-index: 2;
+  font-size: .58rem;
+  letter-spacing: .4em;
+  color: var(--fall-muted);
+  text-transform: uppercase;
 }
 
-/* PROCESS STEP */
-
-.about-scroll-step {
-    --step-y: 64vh;
-    --step-opacity: 0;
-    --step-scale: .96;
-    position: absolute;
-    inset: 0 0 0 clamp(28px, 4vw, 64px);
-    display: flex;
-    align-items: center;
-    opacity: var(--step-opacity);
-    transform: translate3d(0, var(--step-y), 0) scale(var(--step-scale));
-    transform-origin: left center;
-    will-change: transform, opacity;
-    pointer-events: none;
+/* ---------- impact burst ---------- */
+.fall-burst {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 0;
+  height: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.fall-shard {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.fall-shock {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 150px;
+  height: 150px;
+  margin: -75px 0 0 -75px;
+  border: 1.5px solid rgba(226, 234, 246, .5);
+  opacity: 0;
+  will-change: transform, opacity;
 }
 
-.about-scroll-step.is-current {
-    pointer-events: auto;
+/* ---------- reduced motion: static, fully readable ---------- */
+.fall-static .fall-figure,
+.fall-static .fall-wall,
+.fall-static .fall-shaft,
+.fall-static .fall-wash,
+.fall-static .fall-burst { display: none; }
+.fall-static .fall-station p { color: #DCE3EE; }
+.fall-static .fall-chip,
+.fall-static .fall-cta { opacity: 1; transform: none; }
+.fall-static .fall-ftag {
+  opacity: 1;
+  transform: none;
+  color: var(--fall-amber);
+  border-color: rgba(255, 184, 0, .45);
 }
 
-.about-scroll-step-number {
-    position: absolute;
-    right: clamp(-10px, 1vw, 16px);
-    top: 50%;
-    transform: translateY(-54%);
-    font-family: 'Poppins', sans-serif;
-    font-size: clamp(10rem, 19vw, 19rem);
-    font-weight: 800;
-    line-height: .8;
-    letter-spacing: -.08em;
-    color: transparent;
-    -webkit-text-stroke: 1px rgba(255, 255, 255, .055);
-    user-select: none;
-    z-index: -1;
-}
-
-.about-scroll-step-content {
-    position: relative;
-    width: min(100%, 600px);
-    padding-left: clamp(24px, 3vw, 46px);
-}
-
-.about-scroll-step-content::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 6px;
-    width: 2px;
-    height: 72px;
-    border-radius: 999px;
-    background: var(--accent-color);
-    box-shadow: 0 0 24px rgba(255, 180, 0, .14);
-}
-
-.about-scroll-step-kicker {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 18px;
-    font-family: 'Poppins', sans-serif;
-    font-size: .64rem;
-    font-weight: 600;
-    letter-spacing: .14em;
-    color: var(--text-muted);
-}
-
-.about-scroll-step-kicker > span:first-child {
-    color: var(--accent-color);
-}
-
-.about-scroll-step-dash {
-    width: 24px;
-    height: 1px;
-    background: rgba(255, 255, 255, .18);
-}
-
-.about-scroll-step h3 {
-    margin: 0;
-    font-family: 'Poppins', sans-serif;
-    font-size: clamp(2.4rem, 4.6vw, 4.6rem);
-    font-weight: 700;
-    line-height: .94;
-    letter-spacing: -.045em;
-    color: var(--text-main);
-}
-
-.about-scroll-step p {
-    max-width: 470px;
-    margin: 24px 0 0;
-    font-family: 'Poppins', sans-serif;
-    font-size: clamp(.9rem, 1.15vw, 1.08rem);
-    line-height: 1.7;
-    color: var(--text-muted);
-}
-
-/* PROGRESS */
-
-.about-scroll-progress {
-    position: absolute;
-    right: 0;
-    bottom: 2%;
-    width: min(210px, 32%);
-    height: 2px;
-    overflow: hidden;
-    background: rgba(255, 255, 255, .08);
-}
-
-.about-scroll-progress span {
-    display: block;
-    width: 100%;
-    height: 100%;
-    background: var(--accent-color);
-    transform: scaleX(var(--about-progress));
-    transform-origin: left center;
-    will-change: transform;
-}
-
-@keyframes aboutHintLine {
-    0% {
-        transform: scaleX(0);
-        transform-origin: left center;
-    }
-    48% {
-        transform: scaleX(1);
-        transform-origin: left center;
-    }
-    52% {
-        transform: scaleX(1);
-        transform-origin: right center;
-    }
-    100% {
-        transform: scaleX(0);
-        transform-origin: right center;
-    }
-}
-
-/* TABLET */
-
-@media (max-width: 991px) {
-    .about-scroll-container {
-        grid-template-columns: .9fr 1.1fr;
-        gap: 34px;
-    }
-
-    .about-scroll-title {
-        font-size: clamp(2.2rem, 5.8vw, 4.4rem);
-    }
-
-    .about-scroll-step {
-        left: 24px;
-    }
-
-    .about-scroll-step h3 {
-        font-size: clamp(2.2rem, 5.4vw, 4rem);
-    }
-
-    .about-scroll-step-number {
-        opacity: .75;
-    }
-}
-
-/* MOBILE — NORMAL FLOW, NO PINNING */
-
-@media (max-width: 767px) {
-    .about-scroll-story {
-        height: auto;
-        padding: 96px 0 82px;
-    }
-
-    .about-scroll-sticky {
-        position: relative;
-        top: auto;
-        height: auto;
-        overflow: visible;
-        display: block;
-    }
-
-    .about-scroll-container {
-        height: auto;
-        display: block;
-        padding-top: 0;
-        padding-bottom: 0;
-    }
-
-    .about-scroll-intro {
-        max-width: 100%;
-        margin-bottom: 58px;
-    }
-
-    .about-scroll-title {
-        font-size: clamp(2.35rem, 12vw, 4.3rem);
-    }
-
-    .about-scroll-copy {
-        margin-top: 24px;
-    }
-
-    .about-scroll-hint {
-        display: none;
-    }
-
-    .about-scroll-stage {
-        height: auto;
-        display: grid;
-        gap: 18px;
-    }
-
-    .about-scroll-stage-line,
-    .about-scroll-progress {
-        display: none;
-    }
-
-    .about-scroll-step {
-        position: relative;
-        inset: auto;
-        min-height: 245px;
-        padding: 30px 22px;
-        border: 1px solid rgba(255, 255, 255, .08);
-        border-radius: 14px;
-        background: linear-gradient(
-            135deg,
-            rgba(255, 255, 255, .025),
-            rgba(255, 255, 255, .008)
-        );
-        opacity: 1;
-        transform: none;
-        overflow: hidden;
-        pointer-events: auto;
-    }
-
-    .about-scroll-step-number {
-        right: -8px;
-        font-size: clamp(8rem, 45vw, 13rem);
-    }
-
-    .about-scroll-step-content {
-        padding-left: 20px;
-    }
-
-    .about-scroll-step-content::before {
-        height: 58px;
-    }
-
-    .about-scroll-step h3 {
-        font-size: clamp(1.9rem, 9.5vw, 3rem);
-    }
-
-    .about-scroll-step p {
-        max-width: 330px;
-        margin-top: 18px;
-        font-size: .86rem;
-    }
-}
-
-/* REDUCED MOTION */
-
-@media (prefers-reduced-motion: reduce) {
-    .about-scroll-story {
-        height: auto;
-        padding: 100px 0 90px;
-    }
-
-    .about-scroll-sticky {
-        position: relative;
-        height: auto;
-        overflow: visible;
-    }
-
-    .about-scroll-container {
-        height: auto;
-        grid-template-columns: 1fr;
-        padding-top: 0;
-        padding-bottom: 0;
-    }
-
-    .about-scroll-hint {
-        display: none;
-    }
-
-    .about-scroll-stage {
-        height: auto;
-        display: grid;
-        gap: 18px;
-    }
-
-    .about-scroll-stage-line,
-    .about-scroll-progress {
-        display: none;
-    }
-
-    .about-scroll-step {
-        position: relative;
-        inset: auto;
-        min-height: 230px;
-        padding: 28px;
-        opacity: 1;
-        transform: none;
-        pointer-events: auto;
-    }
-
-    .about-scroll-hint-line::after {
-        animation: none;
-    }
-}
-
-/* =========================================================
-   NATIVEWIND ADOPTION — BLUEPRINT / GLOW / MONO / SPRING
-   ========================================================= */
-
-/* Amber glow behind the scroll stage */
-.about-scroll-stage::before {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 55%;
-    width: min(46vw, 640px);
-    aspect-ratio: 1;
-    transform: translate(-50%, -50%);
-    background: radial-gradient(
-        circle,
-        rgba(255, 184, 0, .07),
-        transparent 62%
-    );
-    pointer-events: none;
-    z-index: -1;
-}
-
-/* Blueprint decoration — dashed frame + crop crosses + mono tag */
-.about-scroll-blueprint {
-    position: absolute;
-    inset: 4% 0 4% clamp(28px, 4vw, 64px);
-    border: 1px dashed rgba(255, 255, 255, .09);
-    border-radius: 18px;
-    pointer-events: none;
-    z-index: 0;
-}
-
-.about-scroll-blueprint-tag {
-    position: absolute;
-    top: 14px;
-    left: 18px;
-    font-family: 'TomkinRegular', monospace;
-    font-size: .68rem;
-    letter-spacing: .14em;
-    color: rgba(255, 255, 255, .28);
-}
-
-.about-scroll-blueprint-cross {
-    position: absolute;
-    width: 14px;
-    height: 14px;
-    opacity: .35;
-}
-
-.about-scroll-blueprint-cross::before,
-.about-scroll-blueprint-cross::after {
-    content: "";
-    position: absolute;
-    background: var(--accent-color);
-}
-
-.about-scroll-blueprint-cross::before {
-    left: 6px;
-    top: 0;
-    width: 2px;
-    height: 14px;
-}
-
-.about-scroll-blueprint-cross::after {
-    top: 6px;
-    left: 0;
-    width: 14px;
-    height: 2px;
-}
-
-.about-scroll-blueprint-cross.tl { top: -7px; left: -7px; }
-.about-scroll-blueprint-cross.tr { top: -7px; right: -7px; }
-.about-scroll-blueprint-cross.bl { bottom: -7px; left: -7px; }
-.about-scroll-blueprint-cross.br { bottom: -7px; right: -7px; }
-
-/* Mono bracket index in step kicker */
-.about-scroll-step-index {
-    font-family: 'TomkinRegular', monospace;
-    letter-spacing: .1em;
-    color: var(--accent-color);
-}
-
-/* Step CTA — appears on the final step */
-.about-scroll-step-cta {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    margin-top: 28px;
-    padding: 12px 20px 12px 22px;
-    font-family: 'Poppins', sans-serif;
-    font-size: .8rem;
-    font-weight: 700;
-    letter-spacing: .02em;
-    color: #16120a;
-    background: var(--accent-color);
-    text-decoration: none;
-    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
-    transition: transform .3s var(--ease-spring, cubic-bezier(.175, .885, .32, 1.275)),
-        filter .3s ease;
-}
-
-.about-scroll-step-cta:hover {
-    transform: translateY(-3px);
-    filter: drop-shadow(0 14px 26px rgba(255, 184, 0, .28));
-    color: #16120a;
-}
-
-.about-scroll-step-cta i {
-    transition: transform .3s var(--ease-spring, cubic-bezier(.175, .885, .32, 1.275));
-}
-
-.about-scroll-step-cta:hover i {
-    transform: translate(3px, 3px);
-}
-
-/* Mobile + reduced motion: keep new elements calm */
-@media (max-width: 767px) {
-    .about-scroll-blueprint,
-    .about-scroll-stage::before {
-        display: none;
-    }
-
-    .about-scroll-step-cta {
-        margin-top: 22px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .about-scroll-blueprint,
-    .about-scroll-stage::before {
-        display: none;
-    }
+/* ---------- mobile ---------- */
+@media (max-width: 820px) {
+  /* Optical centre on small screens: the copy block is ~310px
+     tall here, so its half is smaller. */
+  .fall-entry { padding-top: calc(49vh - 155px); }
+  .fall-far { width: 34vw; }
+  .fall-near { width: 24vw; }
+  .fall-shaft { width: 52vw; }
+  .fall-ftag { display: none; }
+  .fall-station { width: calc(100vw - 92px); }
+  .fall-s1 .fall-station,
+  .fall-s3 .fall-station { margin-left: 52px; }
+  .fall-s2 .fall-station {
+    margin-right: 0;
+    margin-left: 52px;
+    text-align: left;
+  }
+  .fall-s2 .fall-stag { flex-direction: row; }
+  .fall-s2 .fall-chips { justify-content: flex-start; }
+  .fall-ghost { font-size: 5.2rem; }
+  .fall-bignum { font-size: 5rem; top: -40px; }
 }
 
 /* =========================================================
-   TEXT ROLL — 21st.dev-style letter roll, CSS-only.
-   Top layer rolls up, accent layer rolls in from below,
-   staggered from the center outward. No JS, no new deps.
+   TEXT ROLL — global styles (historically hosted in this
+   file; used by TextRoll across Hero / Contact / Footer).
+   Must stay here — removing them unstyles the hero headline.
    ========================================================= */
 
 .text-roll {
@@ -603,12 +548,6 @@
     transform: translateY(0);
 }
 
-/* Muted second line of the headline keeps its tone until rolled */
-.about-scroll-title .text-roll--muted {
-    color: var(--text-muted);
-    font-weight: 500;
-}
-
 @media (prefers-reduced-motion: reduce) {
     .text-roll-letter {
         transition: none;
@@ -619,48 +558,7 @@
     }
 }
 
-/* =========================================================
-   STEP TITLE ROLL — TextRoll triggered by card hover,
-   rolled layer in amber gradient (NativeWind-style).
-   ========================================================= */
-
-/* Gradient per letter — background-clip:text on the layer breaks
-   when the letters are transformed children, so each letter carries
-   its own gradient clipped to its own glyph (rock solid). */
-.about-scroll-step .text-roll-step-title .text-roll-layer--alt .text-roll-letter {
-    background-image: linear-gradient(100deg, #ffc233, #ff8a00);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-}
-
-.about-scroll-step:hover .text-roll-step-title .text-roll-letter {
-    transform: translateY(-112%);
-}
-
-.about-scroll-step:hover .text-roll-step-title .text-roll-layer--alt .text-roll-letter {
-    transform: translateY(0);
-}
-
-/* =========================================================
-   STEP CARD HOVER EXTRAS — gold bar glows, giant number warms.
-   ========================================================= */
-
-.about-scroll-step-content::before {
-    transition:
-        width .35s cubic-bezier(.175, .885, .32, 1.275),
-        box-shadow .35s ease;
-}
-
-.about-scroll-step:hover .about-scroll-step-content::before {
-    width: 4px;
-    box-shadow: 0 0 28px rgba(255, 184, 0, .6);
-}
-
-.about-scroll-step-number {
-    transition: -webkit-text-stroke-color .4s ease;
-}
-
-.about-scroll-step:hover .about-scroll-step-number {
-    -webkit-text-stroke-color: rgba(255, 184, 0, .22);
-}
+/* Reduced motion: no dwell — the entry returns to plain flow. */
+.fall-static .fall-entry-seg { height: auto; }
+.fall-static .fall-entry { position: relative; }
+.fall-static .fall-entry-inner { opacity: 1; transform: none; }

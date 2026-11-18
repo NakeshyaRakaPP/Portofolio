@@ -166,19 +166,60 @@
 }
 
 @media (max-width: 768px) {
+    /* Mobile: kartu disusun ulang jadi tumpukan vertikal — thumbnail utuh
+       di atas pada rasio kartunya (1600/1013 sejak thumbnail v102; tidak
+       lagi jadi latar yang ditimpa teks — thumbnail sudah memuat judul
+       grafisnya sendiri), blok teks di bawahnya pada permukaan solid
+       supaya selalu terbaca. Desktop tidak berubah. */
     .project-card {
-        height: 360px;
+        height: auto;
+        display: flex;
+        flex-direction: column;
     }
 
-    .project-card-overlay {
-        transform: translateY(0);
-        background: linear-gradient(to top, rgba(5, 8, 13, .97) 38%, rgba(5, 8, 13, .42) 100%);
+    .project-card:hover {
+        transform: none;
+    }
+
+    .project-card-media {
+        position: relative;
+        inset: auto;
+        flex: none;
+        aspect-ratio: 1600 / 1013;
+        overflow: hidden;
+    }
+
+    .project-card-media-img {
+        position: absolute;
+        inset: 0;
+    }
+
+    .project-card:hover .project-card-media {
+        transform: none;
+        filter: none;
+    }
+
+    .works-section .project-card-overlay {
+        position: relative;
+        inset: auto;
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        transform: none;
+        background: var(--surface-2);
+        padding: 20px;
     }
 
     .project-card-desc {
-        max-height: 110px;
-        margin-bottom: 14px;
+        max-height: none;
+        margin-bottom: 16px;
         opacity: 1;
+        overflow: visible;
+    }
+
+    .project-card-btn {
+        margin-top: auto;
+        align-self: flex-start;
     }
 }
 

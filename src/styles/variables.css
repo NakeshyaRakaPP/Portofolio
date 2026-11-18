@@ -20,6 +20,9 @@
 }
 
 :root {
+    /* Native UI (scrollbars, form controls) follows the active theme.
+       Dark is this site's default scheme; the light block below flips it. */
+    color-scheme: dark;
     --bg-deep: #070a0f;
     --bg-dark: #0b0f15;
     --surface-1: #101620;
@@ -101,6 +104,7 @@ a {
 }
 
 [data-theme="light"] {
+    color-scheme: light;
     --bg-deep: #e8ebf0;
     --bg-dark: #f1f3f6;
     --surface-1: #f8f9fb;

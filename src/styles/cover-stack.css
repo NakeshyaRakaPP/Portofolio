@@ -1,0 +1,5 @@
+/* Cover stack retired (v116): Hero, System Snapshot and About are
+   plain document flow again — About sits directly below the
+   snapshot card, and its entry choreography lives entirely
+   inside AboutScroll. This file is kept (emptied) so the old
+   import path never dangles; HomePage no longer imports it. */

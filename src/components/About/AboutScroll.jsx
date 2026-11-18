@@ -1,339 +1,475 @@
 import { useEffect, useRef } from 'react';
 import SceneChrome from '../common/SceneChrome';
-import TextRoll from '../common/TextRoll';
-import Magnetic from '../common/Magnetic';
+import poseStandImg from '../../img/fall/pose-stand.png';
+import poseTipImg from '../../img/fall/pose-tip.png';
+import poseFallImg from '../../img/fall/pose-fall.png';
+import poseFall2Img from '../../img/fall/pose-fall2.png';
 import '../../styles/about-scroll.css';
 
-const ABOUT_STEPS = [
-  {
-    number: '01',
-    tag: 'ORIGIN',
-    title: 'CURIOSITY',
-    text: 'It started with a strange habit: taking systems apart to see why they work — a checkout flow, campus bureaucracy, a strategy game. I was always more interested in the why than the how-to.'
-  },
-  {
-    number: '02',
-    tag: 'METHOD',
-    title: 'LOGIC FIRST',
-    text: 'Before touching color or layout, I map the problem: who are the users, what data flows, what decisions happen at each point. A design should be sound in logic before it looks beautiful.'
-  },
-  {
-    number: '03',
-    tag: 'NOW',
-    title: 'SHIPPING',
-    text: 'Good thinking means nothing until it runs. I ship systems that survive real users, real data, and real deadlines.',
-    cta: { href: '#works', label: 'See the systems' }
-  }
+/*
+ * About — "The Fall".
+ * A scroll-driven fall through a faceted canyon: the figure appears at
+ * the bottom of the screen, tips into a free-fall past three stations
+ * (Who / Method / Why me) whose copy lights up word by word, and
+ * impacts the boundary to the Workbench section with a burst of
+ * geometric shards.
+ * All motion is computed directly from scroll position (no timers), the
+ * same engine as the approved standalone proof.
+ */
+
+const smooth = t => t * t * (3 - 2 * t);
+const clamp01 = v => Math.min(1, Math.max(0, v));
+const ss = (a, b, p) => smooth(clamp01((p - a) / (b - a)));
+
+const keyframeTrack = keys => p => {
+  let i = 0;
+  while (i < keys.length - 2 && p > keys[i + 1][0]) i += 1;
+  const A = keys[i];
+  const B = keys[i + 1];
+  const t = smooth(clamp01((p - A[0]) / (B[0] - A[0])));
+  return A[1] + (B[1] - A[1]) * t;
+};
+
+const scaleAt = keyframeTrack([[0, 1], [1, 1]]);
+const rotateAt = keyframeTrack([
+  [0, 0], [0.20, 0], [0.32, 3], [0.50, -3],
+  [0.70, 2.5], [0.86, -2], [0.94, 0], [1, 0]
+]);
+
+const SHARD_COLORS = ['#3A465C', '#46536C', '#5A6B8A', '#2C3646', '#6E7FA0'];
+const SHARD_CLIPS = [
+  'polygon(50% 0, 100% 100%, 0 100%)',
+  'polygon(0 0, 100% 22%, 62% 100%)',
+  'polygon(18% 0, 100% 55%, 30% 100%, 0 60%)'
 ];
 
-const clamp = (value, min = 0, max = 1) =>
-  Math.min(Math.max(value, min), max);
-
-/* Overshoot spring — the NativeWind-style bouncy entrance.
-   Peaks ~10% past the target, then settles back. */
-const easeOutBack = value => {
-  const c1 = 1.70158;
-  const c3 = c1 + 1;
-  return 1 + c3 * Math.pow(value - 1, 3) + c1 * Math.pow(value - 1, 2);
-};
-const easeInCubic = value => value * value * value;
-
 export default function AboutScroll() {
-  const sectionRef = useRef(null);
+  const rootRef = useRef(null);
 
   useEffect(() => {
-    const section = sectionRef.current;
+    const root = rootRef.current;
+    if (!root) return undefined;
 
-    if (!section) return undefined;
-
-    const stepElements = Array.from(
-      section.querySelectorAll('[data-about-step]')
-    );
-
-    const reducedMotionQuery = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    );
-
-    const mobileQuery = window.matchMedia('(max-width: 767px)');
-
-    let rafId = null;
-    let isStatic = false;
-
-    const resetSteps = () => {
-      stepElements.forEach(step => {
-        step.style.removeProperty('--step-y');
-        step.style.removeProperty('--step-opacity');
-        step.style.removeProperty('--step-scale');
-        step.classList.remove('is-current');
-      });
-
-      section.style.removeProperty('--about-progress');
+    const doc = root.querySelector('[data-doc]');
+    const seg = root.querySelector('[data-entry-seg]');
+    const entry = root.querySelector('.fall-entry');
+    const entryInner = root.querySelector('.fall-entry-inner');
+    const figure = root.querySelector('[data-figure]');
+    const halo = root.querySelector('.fall-halo');
+    const shaft = root.querySelector('[data-shaft]');
+    const washAmber = root.querySelector('[data-wash="amber"]');
+    const washSlate = root.querySelector('[data-wash="slate"]');
+    const walls = Array.from(root.querySelectorAll('[data-wall]'));
+    const tags = Array.from(root.querySelectorAll('[data-ftag]'));
+    const ghosts = Array.from(root.querySelectorAll('[data-ghost]'));
+    const cta = root.querySelector('[data-cta]');
+    const burstBox = root.querySelector('[data-burst]');
+    const streakBox = root.querySelector('[data-streaks]');
+    const poses = {
+      stand: root.querySelector('[data-pose="stand"]'),
+      tip: root.querySelector('[data-pose="tip"]'),
+      fall: root.querySelector('[data-pose="fall"]'),
+      fall2: root.querySelector('[data-pose="fall2"]')
     };
 
-    const updateScrollStory = () => {
-      rafId = null;
-
-      if (reducedMotionQuery.matches || mobileQuery.matches) {
-        if (!isStatic) {
-          isStatic = true;
-          resetSteps();
-        }
-
-        return;
+    /* Split station copy into word spans for the word-by-word lighting. */
+    const paras = Array.from(root.querySelectorAll('[data-words]')).map(para => {
+      const words = [];
+      if (para.dataset.split !== 'done') {
+        para.dataset.split = 'done';
+        Array.from(para.childNodes).forEach(node => {
+          if (node.nodeType === 3) {
+            const frag = document.createDocumentFragment();
+            node.textContent.split(/(\s+)/).forEach(part => {
+              if (!part) return;
+              if (/^\s+$/.test(part)) {
+                frag.appendChild(document.createTextNode(' '));
+                return;
+              }
+              const s = document.createElement('span');
+              s.className = 'fall-w';
+              s.textContent = part;
+              frag.appendChild(s);
+              words.push(s);
+            });
+            para.replaceChild(frag, node);
+          } else if (node.nodeType === 1) {
+            node.classList.add('fall-w');
+            words.push(node);
+          }
+        });
       }
-
-      isStatic = false;
-
-      const rect = section.getBoundingClientRect();
-      const viewportHeight = window.innerHeight;
-      const scrollDistance = Math.max(
-        section.offsetHeight - viewportHeight,
-        1
-      );
-
-      const travelled = clamp(
-        -rect.top,
-        0,
-        scrollDistance
-      );
-
-      const progress = clamp(travelled / scrollDistance);
-
-      section.style.setProperty(
-        '--about-progress',
-        progress.toFixed(4)
-      );
-
-      stepElements.forEach((step, index) => {
-        /*
-         * Satu step mendapat satu "chapter" sendiri.
-         * Tidak ada overlap antar step.
-         * Masing-masing: masuk -> tahan -> keluar.
-         */
-        const storyStart = 0.06;
-        const storyEnd = 0.96;
-        const chapterLength = (storyEnd - storyStart) / stepElements.length;
-        const chapterStart = storyStart + (index * chapterLength);
-        const localProgress = clamp(
-          (progress - chapterStart) / chapterLength
-        );
-
-        let y = 42;
-        let opacity = 0;
-        let scale = 0.97;
-
-        /* 0% - 22% : masuk dari bawah, dengan overshoot spring */
-        if (localProgress < 0.22) {
-          const phase = easeOutBack(localProgress / 0.22);
-          y = 42 * (1 - phase);
-          opacity = Math.min(phase, 1);
-          scale = 0.97 + (0.03 * Math.min(phase, 1));
-        }
-        /* 22% - 78% : benar-benar stay */
-        else if (localProgress <= 0.78) {
-          y = 0;
-          opacity = 1;
-          scale = 1;
-        }
-        /* 78% - 100% : keluar ke atas */
-        else {
-          const phase = easeInCubic(
-            (localProgress - 0.78) / 0.22
-          );
-          y = -34 * phase;
-          opacity = 1 - phase;
-          scale = 1 - (0.02 * phase);
-        }
-
-        step.style.setProperty('--step-y', `${y}vh`);
-        step.style.setProperty(
-          '--step-opacity',
-          opacity.toFixed(3)
-        );
-        step.style.setProperty(
-          '--step-scale',
-          scale.toFixed(4)
-        );
-
-        step.classList.toggle(
-          'is-current',
-          localProgress >= 0.18 && localProgress <= 0.82
-        );
-      });
-    };
-
-    const requestUpdate = () => {
-      if (rafId !== null) return;
-
-      rafId = window.requestAnimationFrame(
-        updateScrollStory
-      );
-    };
-
-    const handleModeChange = () => {
-      resetSteps();
-      requestUpdate();
-    };
-
-    window.addEventListener('scroll', requestUpdate, {
-      passive: true
+      const station = para.closest('.fall-station');
+      return {
+        el: para,
+        words,
+        lit: -1,
+        chips: station
+          ? Array.from(station.querySelectorAll('.fall-chip'))
+          : []
+      };
     });
 
-    window.addEventListener('resize', requestUpdate);
+    /* Impact burst: faceted shards + two shockwave diamonds. */
+    const shards = [];
+    const shocks = [];
+    for (let si = 0; si < 22; si += 1) {
+      const sh = document.createElement('div');
+      sh.className = 'fall-shard';
+      const size = 13 + ((si * 29) % 42);
+      sh.style.width = `${size}px`;
+      sh.style.height = `${Math.round(size * (0.55 + ((si * 13) % 40) / 100))}px`;
+      sh.style.background = si % 9 === 4 ? '#FFB800' : SHARD_COLORS[si % 5];
+      sh.style.clipPath = SHARD_CLIPS[si % 3];
+      burstBox.appendChild(sh);
+      shards.push({
+        el: sh,
+        a: (-82 + 164 * (((si * 618) % 100) / 100)) * Math.PI / 180,
+        d: 170 + ((si * 67) % 390),
+        r: ((si * 47) % 160) - 80,
+        dl: (si % 6) * 0.045
+      });
+    }
+    for (let ki = 0; ki < 2; ki += 1) {
+      const sk = document.createElement('div');
+      sk.className = 'fall-shock';
+      burstBox.appendChild(sk);
+      shocks.push(sk);
+    }
 
-    reducedMotionQuery.addEventListener(
-      'change',
-      handleModeChange
-    );
+    /* Wind streaks that rush past while the figure is falling. */
+    const streaks = [];
+    for (let si = 0; si < 12; si += 1) {
+      const sd = document.createElement('div');
+      sd.className = 'fall-streak';
+      sd.style.left = `${8 + Math.random() * 84}vw`;
+      streakBox.appendChild(sd);
+      streaks.push({ el: sd, off: Math.random(), sp: 0.9 + Math.random() * 1.5 });
+    }
 
-    mobileQuery.addEventListener(
-      'change',
-      handleModeChange
-    );
+    const cleanupNodes = () => {
+      burstBox.replaceChildren();
+      streakBox.replaceChildren();
+    };
 
-    updateScrollStory();
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.classList.add('fall-static');
+      paras.forEach(pr => pr.words.forEach(w => w.classList.add('lit')));
+      return cleanupNodes;
+    }
+
+    let ticking = false;
+
+    function update() {
+      ticking = false;
+      const vh = window.innerHeight;
+      const scrollY = window.scrollY;
+      const docRect = doc.getBoundingClientRect();
+      const docH = doc.offsetHeight;
+      const docTopAbs = docRect.top + scrollY;
+      /* The entry dwells (sticky) for the first stretch of the doc;
+         the fall's progress only starts once that dwell is spent, so
+         every beat below keeps its approved pacing. */
+      const dwell = seg && entry
+        ? Math.max(seg.offsetHeight - entry.offsetHeight, 0)
+        : 0;
+      const max = docH - dwell - vh;
+      const p = max > 0 ? clamp01((scrollY - docTopAbs - dwell) / max) : 0;
+      /* Entry staging progress: 0 while the entry stage pins,
+         1 when its dwell is spent and the fall takes over. */
+      const e = dwell > 0 ? clamp01((scrollY - docTopAbs) / dwell) : 1;
+
+      /* Fixed world layers must never leak past this section. */
+      const presIn = clamp01((vh - docRect.top) / (vh * 0.25));
+      const presOut = docRect.bottom < -40 ? 0 : 1 - ss(0.94, 1.0, p);
+
+      /* ---- entry staging: the opening copy fades in alone and
+         rides the pinned stage; the figure then appears at the
+         bottom of the screen; the pose swaps during a held
+         beat; then he tips into the fall ---- */
+      if (entryInner) {
+        const txtIn = ss(0.03, 0.16, e);
+        entryInner.style.opacity = String(txtIn);
+        entryInner.style.transform =
+          `translateY(${((1 - txtIn) * 16).toFixed(1)}px)`;
+      }
+      const figIn = ss(0.34, 0.48, e);
+      if (halo) halo.style.opacity = String(figIn);
+
+      /* ---- the fall ---- */
+      const figH = figure.offsetHeight || 340;
+      /* The figure stands on the bottom edge of the screen
+         itself: while the entry stage is pinned, his feet line
+         sits at a fixed offset from the viewport's bottom edge,
+         so in document coordinates it travels with the scroll
+         until the stage releases, then stays where it was. */
+      const ledgeAbs = docTopAbs + vh - 56
+        + Math.min(Math.max(scrollY - docTopAbs, 0), dwell);
+      const groundAbs = docTopAbs + docH + 30;
+      const d = smooth(clamp01((p - 0.01) / 0.08));   /* detach factor */
+      const l = smooth(clamp01((p - 0.90) / 0.10));   /* landing factor */
+      const feetAbs = ledgeAbs * (1 - d) + (scrollY + vh * 0.66) * d;
+      const feet = feetAbs * (1 - l) + groundAbs * l - docTopAbs;
+      const sc = scaleAt(p) * (window.innerWidth < 821 ? 0.8 : 1);
+      figure.style.transform =
+        `translate(0px, ${feet - figH}px) rotate(${rotateAt(p)}deg)`;
+
+      let wS;
+      let wT;
+      let wF;
+      let wF2;
+      if (e < 1) {
+        /* Entry staging drives the poses: stand, then swap to the
+           wide pose during the held beat. The fall poses stay out
+           of the pinned stage entirely. */
+        wS = 1 - ss(0.56, 0.66, e);
+        wT = ss(0.56, 0.66, e);
+        wF = 0;
+        wF2 = 0;
+      } else {
+        /* The top-down fall pose only enters once the fall is
+           actually moving: the wide pose hands over to it while
+           the figure detaches, so he is never caught in a dive
+           pose standing still. The tumbling pose follows after
+           a stretch of scrolling. */
+        wS = 0;
+        wT = 1 - ss(0.0, 0.06, p);
+        wF = ss(0.0, 0.06, p) * (1 - ss(0.05, 0.16, p));
+        wF2 = ss(0.05, 0.16, p) * (1 - ss(0.955, 0.995, p));
+      }
+      poses.stand.style.opacity = String(wS * figIn);
+      poses.stand.style.width = `${70 * sc}px`;
+      poses.tip.style.opacity = String(wT * figIn);
+      poses.tip.style.width = `${210 * sc}px`;
+      poses.fall.style.opacity = String(wF * figIn);
+      poses.fall.style.width = `${210 * sc}px`;
+      poses.fall2.style.opacity = String(wF2 * figIn);
+      poses.fall2.style.width = `${110 * sc}px`;
+
+      /* ---- impact burst at the section boundary ---- */
+      const bp = clamp01((scrollY - (docTopAbs + docH - vh - vh * 0.05)) / vh);
+      shards.forEach(sq => {
+        const bt = clamp01((bp - sq.dl) / Math.max(0.25, 1 - sq.dl));
+        const be = 1 - Math.pow(1 - bt, 3);
+        const bx = Math.sin(sq.a) * sq.d * be;
+        const by = -Math.cos(sq.a) * sq.d * be + 60 * bt * bt;
+        sq.el.style.transform =
+          `translate(${bx}px, ${by}px) rotate(${sq.r * be}deg)`;
+        sq.el.style.opacity = String(
+          bt <= 0 ? 0
+            : bt < 0.1 ? bt / 0.1
+            : bt < 0.62 ? 1
+            : Math.max(0, 1 - (bt - 0.62) / 0.38)
+        );
+      });
+      shocks.forEach((sk, kj) => {
+        const kt = clamp01(bp * 1.3 - kj * 0.22);
+        const ks = 0.3 + kt * 3.4;
+        sk.style.transform = `rotate(45deg) scale(${ks}, ${ks * 0.42})`;
+        sk.style.opacity = String((1 - kt) * 0.55 * (kt > 0 ? 1 : 0));
+      });
+
+      /* ---- world: walls open + rush, shaft, streaks ---- */
+      const open = smooth(clamp01((p - 0.07) / 0.09));
+      walls.forEach(w => {
+        const far = w.getAttribute('data-wall') === 'far';
+        const sp = far ? 5 : 10;
+        const inw = (1 - open) * (far ? 5 : 8);
+        const right = w.getAttribute('data-side') === 'r';
+        const base = right ? 'scaleX(-1) ' : '';
+        const side = right ? inw : -inw;
+        w.style.opacity = String(open * 0.88 * presOut);
+        w.style.transform = `${base}translate(${side}vw, ${-p * sp}vh)`;
+      });
+      shaft.style.opacity = String(open * (0.55 + 0.45 * d) * presOut);
+      const fallSpeed = Math.max(d * (1 - l), 0);
+      streaks.forEach(st => {
+        const y = ((p * st.sp * 2.6 + st.off) % 1.25) - 0.15;
+        st.el.style.top = `${y * 100}vh`;
+        st.el.style.opacity = String(fallSpeed * 0.75 * presOut);
+      });
+      tags.forEach(t => {
+        t.classList.toggle('is-on', t.getBoundingClientRect().top < vh * 0.62);
+      });
+
+      /* ---- station copy lighting + chips ---- */
+      paras.forEach(pr => {
+        const r = pr.el.getBoundingClientRect();
+        const start = vh * 0.92;
+        const end = vh * 0.40;
+        const local = clamp01((start - r.top) / (start - end));
+        const count = Math.floor(local * 1.04 * pr.words.length);
+        if (count !== pr.lit) {
+          pr.words.forEach((w, wi) => w.classList.toggle('lit', wi < count));
+          pr.lit = count;
+        }
+        const chipsOn = r.top < vh * 0.62;
+        pr.chips.forEach(c => c.classList.toggle('is-on', chipsOn));
+      });
+
+      ghosts.forEach(g => {
+        const sec = g.parentElement.getBoundingClientRect();
+        const mid = (sec.top + sec.height / 2 - vh / 2) / vh;
+        g.style.transform = `translate3d(0, ${mid * -46}px, 0)`;
+      });
+
+      /* ---- chapter warmth ---- */
+      const warm = p < 0.34
+        ? 0.30 + (p / 0.34) * 0.30
+        : p < 0.70
+          ? 0.60 + ((p - 0.34) / 0.36) * 0.28
+          : 0.88;
+      washAmber.style.opacity = String(warm * presIn * presOut);
+      washSlate.style.opacity = String(presIn * presOut);
+
+      if (cta) {
+        cta.classList.toggle(
+          'is-on',
+          cta.getBoundingClientRect().top < vh * 0.88
+        );
+      }
+    }
+
+    function onScroll() {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+      update();
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
 
     return () => {
-      if (rafId !== null) {
-        window.cancelAnimationFrame(rafId);
-      }
-
-      window.removeEventListener(
-        'scroll',
-        requestUpdate
-      );
-
-      window.removeEventListener(
-        'resize',
-        requestUpdate
-      );
-
-      reducedMotionQuery.removeEventListener(
-        'change',
-        handleModeChange
-      );
-
-      mobileQuery.removeEventListener(
-        'change',
-        handleModeChange
-      );
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      cleanupNodes();
     };
   }, []);
 
   return (
-    <section
-      id="about"
-      ref={sectionRef}
-      className="about-scroll-story"
-      aria-labelledby="about-scroll-title"
-    >
-      <div className="about-scroll-sticky">
+    <section id="about" ref={rootRef} className="about-fall" aria-label="About me">
+      <div className="fall-wash fall-wash-slate" data-wash="slate" aria-hidden="true" />
+      <div className="fall-wash fall-wash-amber" data-wash="amber" aria-hidden="true" />
+      <div className="fall-shaft" data-shaft aria-hidden="true" />
+      <svg className="fall-wall fall-wall-l fall-far" data-side="l" data-wall="far" viewBox="0 0 300 1200" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,0 134,0 106,105" fill="rgb(34,37,43)"/><polygon points="0,0 106,105 0,105" fill="rgb(32,35,41)"/><polygon points="134,0 251,0 208,105" fill="rgb(33,35,41)"/><polygon points="134,0 208,105 106,105" fill="rgb(32,34,40)"/><polygon points="0,105 99,105 112,199" fill="rgb(28,30,35)"/><polygon points="0,105 112,199 0,199" fill="rgb(36,39,46)"/><polygon points="99,105 208,105 244,199" fill="rgb(26,29,33)"/><polygon points="99,105 244,199 112,199" fill="rgb(32,35,41)"/><polygon points="0,199 120,199 110,309" fill="rgb(26,29,33)"/><polygon points="0,199 110,309 0,309" fill="rgb(32,35,41)"/><polygon points="120,199 244,199 214,309" fill="rgb(28,30,35)"/><polygon points="120,199 214,309 110,309" fill="rgb(38,41,48)"/><polygon points="0,309 122,309 114,435" fill="rgb(33,36,42)"/><polygon points="0,309 114,435 0,435" fill="rgb(36,39,46)"/><polygon points="122,309 214,309 265,435" fill="rgb(37,40,46)"/><polygon points="122,309 265,435 114,435" fill="rgb(30,33,38)"/><polygon points="0,435 145,435 79,523" fill="rgb(27,29,34)"/><polygon points="0,435 79,523 0,523" fill="rgb(29,32,37)"/><polygon points="145,435 265,435 184,523" fill="rgb(47,51,59)"/><polygon points="145,435 184,523 79,523" fill="rgb(35,38,45)"/><polygon points="0,523 94,523 125,612" fill="rgb(31,34,40)"/><polygon points="0,523 125,612 0,612" fill="rgb(35,38,44)"/><polygon points="94,523 184,523 237,612" fill="rgb(38,41,47)"/><polygon points="94,523 237,612 125,612" fill="rgb(38,42,48)"/><polygon points="0,612 122,612 104,749" fill="rgb(28,31,36)"/><polygon points="0,612 104,749 0,749" fill="rgb(29,32,37)"/><polygon points="122,612 237,612 209,749" fill="rgb(35,39,45)"/><polygon points="122,612 209,749 104,749" fill="rgb(38,41,48)"/><polygon points="0,749 93,749 114,868" fill="rgb(29,32,37)"/><polygon points="0,749 114,868 0,868" fill="rgb(27,30,34)"/><polygon points="93,749 209,749 237,868" fill="rgb(31,34,39)"/><polygon points="93,749 237,868 114,868" fill="rgb(35,38,44)"/><polygon points="0,868 125,868 96,959" fill="rgb(28,31,36)"/><polygon points="0,868 96,959 0,959" fill="rgb(26,29,33)"/><polygon points="125,868 237,868 201,959" fill="rgb(27,30,35)"/><polygon points="125,868 201,959 96,959" fill="rgb(25,28,32)"/><polygon points="0,959 90,959 119,1067" fill="rgb(27,30,35)"/><polygon points="0,959 119,1067 0,1067" fill="rgb(33,36,41)"/><polygon points="90,959 201,959 257,1067" fill="rgb(34,37,43)"/><polygon points="90,959 257,1067 119,1067" fill="rgb(27,29,34)"/><polygon points="0,1067 147,1067 111,1189" fill="rgb(35,39,45)"/><polygon points="0,1067 111,1189 0,1189" fill="rgb(32,34,40)"/><polygon points="147,1067 257,1067 213,1189" fill="rgb(37,41,47)"/><polygon points="147,1067 213,1189 111,1189" fill="rgb(35,38,44)"/><polygon points="0,1189 103,1189 110,1200" fill="rgb(32,35,40)"/><polygon points="0,1189 110,1200 0,1200" fill="rgb(31,34,39)"/><polygon points="103,1189 213,1189 228,1200" fill="rgb(28,30,35)"/><polygon points="103,1189 228,1200 110,1200" fill="rgb(43,47,55)"/></svg>
+      <svg className="fall-wall fall-wall-r fall-far" data-side="r" data-wall="far" viewBox="0 0 300 1200" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,0 134,0 106,105" fill="rgb(34,37,43)"/><polygon points="0,0 106,105 0,105" fill="rgb(32,35,41)"/><polygon points="134,0 251,0 208,105" fill="rgb(33,35,41)"/><polygon points="134,0 208,105 106,105" fill="rgb(32,34,40)"/><polygon points="0,105 99,105 112,199" fill="rgb(28,30,35)"/><polygon points="0,105 112,199 0,199" fill="rgb(36,39,46)"/><polygon points="99,105 208,105 244,199" fill="rgb(26,29,33)"/><polygon points="99,105 244,199 112,199" fill="rgb(32,35,41)"/><polygon points="0,199 120,199 110,309" fill="rgb(26,29,33)"/><polygon points="0,199 110,309 0,309" fill="rgb(32,35,41)"/><polygon points="120,199 244,199 214,309" fill="rgb(28,30,35)"/><polygon points="120,199 214,309 110,309" fill="rgb(38,41,48)"/><polygon points="0,309 122,309 114,435" fill="rgb(33,36,42)"/><polygon points="0,309 114,435 0,435" fill="rgb(36,39,46)"/><polygon points="122,309 214,309 265,435" fill="rgb(37,40,46)"/><polygon points="122,309 265,435 114,435" fill="rgb(30,33,38)"/><polygon points="0,435 145,435 79,523" fill="rgb(27,29,34)"/><polygon points="0,435 79,523 0,523" fill="rgb(29,32,37)"/><polygon points="145,435 265,435 184,523" fill="rgb(47,51,59)"/><polygon points="145,435 184,523 79,523" fill="rgb(35,38,45)"/><polygon points="0,523 94,523 125,612" fill="rgb(31,34,40)"/><polygon points="0,523 125,612 0,612" fill="rgb(35,38,44)"/><polygon points="94,523 184,523 237,612" fill="rgb(38,41,47)"/><polygon points="94,523 237,612 125,612" fill="rgb(38,42,48)"/><polygon points="0,612 122,612 104,749" fill="rgb(28,31,36)"/><polygon points="0,612 104,749 0,749" fill="rgb(29,32,37)"/><polygon points="122,612 237,612 209,749" fill="rgb(35,39,45)"/><polygon points="122,612 209,749 104,749" fill="rgb(38,41,48)"/><polygon points="0,749 93,749 114,868" fill="rgb(29,32,37)"/><polygon points="0,749 114,868 0,868" fill="rgb(27,30,34)"/><polygon points="93,749 209,749 237,868" fill="rgb(31,34,39)"/><polygon points="93,749 237,868 114,868" fill="rgb(35,38,44)"/><polygon points="0,868 125,868 96,959" fill="rgb(28,31,36)"/><polygon points="0,868 96,959 0,959" fill="rgb(26,29,33)"/><polygon points="125,868 237,868 201,959" fill="rgb(27,30,35)"/><polygon points="125,868 201,959 96,959" fill="rgb(25,28,32)"/><polygon points="0,959 90,959 119,1067" fill="rgb(27,30,35)"/><polygon points="0,959 119,1067 0,1067" fill="rgb(33,36,41)"/><polygon points="90,959 201,959 257,1067" fill="rgb(34,37,43)"/><polygon points="90,959 257,1067 119,1067" fill="rgb(27,29,34)"/><polygon points="0,1067 147,1067 111,1189" fill="rgb(35,39,45)"/><polygon points="0,1067 111,1189 0,1189" fill="rgb(32,34,40)"/><polygon points="147,1067 257,1067 213,1189" fill="rgb(37,41,47)"/><polygon points="147,1067 213,1189 111,1189" fill="rgb(35,38,44)"/><polygon points="0,1189 103,1189 110,1200" fill="rgb(32,35,40)"/><polygon points="0,1189 110,1200 0,1200" fill="rgb(31,34,39)"/><polygon points="103,1189 213,1189 228,1200" fill="rgb(28,30,35)"/><polygon points="103,1189 228,1200 110,1200" fill="rgb(43,47,55)"/></svg>
+      <svg className="fall-wall fall-wall-l fall-near" data-side="l" data-wall="near" viewBox="0 0 300 1200" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,0 152,0 102,101" fill="rgb(20,22,25)"/><polygon points="0,0 102,101 0,101" fill="rgb(17,18,21)"/><polygon points="152,0 264,0 194,101" fill="rgb(17,18,21)"/><polygon points="152,0 194,101 102,101" fill="rgb(16,17,20)"/><polygon points="0,101 90,101 131,204" fill="rgb(16,18,21)"/><polygon points="0,101 131,204 0,204" fill="rgb(21,23,27)"/><polygon points="90,101 194,101 266,204" fill="rgb(14,15,18)"/><polygon points="90,101 266,204 131,204" fill="rgb(27,30,34)"/><polygon points="0,204 119,204 95,332" fill="rgb(13,14,16)"/><polygon points="0,204 95,332 0,332" fill="rgb(11,12,14)"/><polygon points="119,204 266,204 200,332" fill="rgb(12,13,15)"/><polygon points="119,204 200,332 95,332" fill="rgb(16,17,20)"/><polygon points="0,332 102,332 152,460" fill="rgb(17,19,22)"/><polygon points="0,332 152,460 0,460" fill="rgb(10,10,12)"/><polygon points="102,332 200,332 270,460" fill="rgb(14,15,17)"/><polygon points="102,332 270,460 152,460" fill="rgb(26,28,33)"/><polygon points="0,460 131,460 110,596" fill="rgb(11,12,14)"/><polygon points="0,460 110,596 0,596" fill="rgb(15,16,19)"/><polygon points="131,460 270,460 197,596" fill="rgb(17,19,22)"/><polygon points="131,460 197,596 110,596" fill="rgb(11,12,14)"/><polygon points="0,596 106,596 114,735" fill="rgb(18,20,23)"/><polygon points="0,596 114,735 0,735" fill="rgb(13,14,16)"/><polygon points="106,596 197,596 248,735" fill="rgb(18,19,22)"/><polygon points="106,596 248,735 114,735" fill="rgb(15,16,19)"/><polygon points="0,735 139,735 97,831" fill="rgb(11,12,14)"/><polygon points="0,735 97,831 0,831" fill="rgb(15,16,19)"/><polygon points="139,735 248,735 182,831" fill="rgb(32,34,40)"/><polygon points="139,735 182,831 97,831" fill="rgb(29,32,37)"/><polygon points="0,831 93,831 125,957" fill="rgb(10,11,13)"/><polygon points="0,831 125,957 0,957" fill="rgb(10,11,13)"/><polygon points="93,831 182,831 246,957" fill="rgb(19,20,24)"/><polygon points="93,831 246,957 125,957" fill="rgb(32,35,41)"/><polygon points="0,957 120,957 114,1056" fill="rgb(19,21,24)"/><polygon points="0,957 114,1056 0,1056" fill="rgb(17,19,22)"/><polygon points="120,957 246,957 221,1056" fill="rgb(21,23,27)"/><polygon points="120,957 221,1056 114,1056" fill="rgb(17,18,21)"/><polygon points="0,1056 97,1056 111,1183" fill="rgb(13,15,17)"/><polygon points="0,1056 111,1183 0,1183" fill="rgb(20,22,26)"/><polygon points="97,1056 221,1056 237,1183" fill="rgb(16,17,20)"/><polygon points="97,1056 237,1183 111,1183" fill="rgb(21,23,26)"/><polygon points="0,1183 132,1183 81,1200" fill="rgb(12,13,16)"/><polygon points="0,1183 81,1200 0,1200" fill="rgb(10,11,13)"/><polygon points="132,1183 237,1183 191,1200" fill="rgb(16,17,20)"/><polygon points="132,1183 191,1200 81,1200" fill="rgb(31,34,39)"/></svg>
+      <svg className="fall-wall fall-wall-r fall-near" data-side="r" data-wall="near" viewBox="0 0 300 1200" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,0 152,0 102,101" fill="rgb(20,22,25)"/><polygon points="0,0 102,101 0,101" fill="rgb(17,18,21)"/><polygon points="152,0 264,0 194,101" fill="rgb(17,18,21)"/><polygon points="152,0 194,101 102,101" fill="rgb(16,17,20)"/><polygon points="0,101 90,101 131,204" fill="rgb(16,18,21)"/><polygon points="0,101 131,204 0,204" fill="rgb(21,23,27)"/><polygon points="90,101 194,101 266,204" fill="rgb(14,15,18)"/><polygon points="90,101 266,204 131,204" fill="rgb(27,30,34)"/><polygon points="0,204 119,204 95,332" fill="rgb(13,14,16)"/><polygon points="0,204 95,332 0,332" fill="rgb(11,12,14)"/><polygon points="119,204 266,204 200,332" fill="rgb(12,13,15)"/><polygon points="119,204 200,332 95,332" fill="rgb(16,17,20)"/><polygon points="0,332 102,332 152,460" fill="rgb(17,19,22)"/><polygon points="0,332 152,460 0,460" fill="rgb(10,10,12)"/><polygon points="102,332 200,332 270,460" fill="rgb(14,15,17)"/><polygon points="102,332 270,460 152,460" fill="rgb(26,28,33)"/><polygon points="0,460 131,460 110,596" fill="rgb(11,12,14)"/><polygon points="0,460 110,596 0,596" fill="rgb(15,16,19)"/><polygon points="131,460 270,460 197,596" fill="rgb(17,19,22)"/><polygon points="131,460 197,596 110,596" fill="rgb(11,12,14)"/><polygon points="0,596 106,596 114,735" fill="rgb(18,20,23)"/><polygon points="0,596 114,735 0,735" fill="rgb(13,14,16)"/><polygon points="106,596 197,596 248,735" fill="rgb(18,19,22)"/><polygon points="106,596 248,735 114,735" fill="rgb(15,16,19)"/><polygon points="0,735 139,735 97,831" fill="rgb(11,12,14)"/><polygon points="0,735 97,831 0,831" fill="rgb(15,16,19)"/><polygon points="139,735 248,735 182,831" fill="rgb(32,34,40)"/><polygon points="139,735 182,831 97,831" fill="rgb(29,32,37)"/><polygon points="0,831 93,831 125,957" fill="rgb(10,11,13)"/><polygon points="0,831 125,957 0,957" fill="rgb(10,11,13)"/><polygon points="93,831 182,831 246,957" fill="rgb(19,20,24)"/><polygon points="93,831 246,957 125,957" fill="rgb(32,35,41)"/><polygon points="0,957 120,957 114,1056" fill="rgb(19,21,24)"/><polygon points="0,957 114,1056 0,1056" fill="rgb(17,19,22)"/><polygon points="120,957 246,957 221,1056" fill="rgb(21,23,27)"/><polygon points="120,957 221,1056 114,1056" fill="rgb(17,18,21)"/><polygon points="0,1056 97,1056 111,1183" fill="rgb(13,15,17)"/><polygon points="0,1056 111,1183 0,1183" fill="rgb(20,22,26)"/><polygon points="97,1056 221,1056 237,1183" fill="rgb(16,17,20)"/><polygon points="97,1056 237,1183 111,1183" fill="rgb(21,23,26)"/><polygon points="0,1183 132,1183 81,1200" fill="rgb(12,13,16)"/><polygon points="0,1183 81,1200 0,1200" fill="rgb(10,11,13)"/><polygon points="132,1183 237,1183 191,1200" fill="rgb(16,17,20)"/><polygon points="132,1183 191,1200 81,1200" fill="rgb(31,34,39)"/></svg>
+      <div data-streaks aria-hidden="true" />
 
-        <SceneChrome
-          index="01"
-          label="ABOUT / PROCESS"
-          meta="SYSTEM THINKING"
-        />
+      <div className="fall-doc" data-doc>
+        <div className="fall-ticks" aria-hidden="true" />
 
-        <div className="container about-scroll-container">
-          <div className="about-scroll-intro">
-            <h2
-              id="about-scroll-title"
-              className="about-scroll-title"
-            >
-              <TextRoll>I design</TextRoll>
+        <div className="fall-figure" data-figure aria-hidden="true">
+          <div className="fall-halo" />
+          <img className="fall-pose fall-p-stand" data-pose="stand" src={poseStandImg} alt="" />
+          <img className="fall-pose fall-p-tip" data-pose="tip" src={poseTipImg} alt="" />
+          <img className="fall-pose fall-p-fall" data-pose="fall" src={poseFallImg} alt="" />
+          <img className="fall-pose fall-p-fall2" data-pose="fall2" src={poseFall2Img} alt="" />
+        </div>
+
+        <div className="fall-entry-seg" data-entry-seg>
+        <div className="fall-entry">
+          <SceneChrome index="01" label="ABOUT / PROCESS" meta="SYSTEM THINKING" />
+          <div className="fall-entry-inner">
+            <div className="fall-kicker">About Me</div>
+            <h2 className="fall-h1">
+              I build systems.
               <br />
-              <TextRoll>systems,</TextRoll>
-              <br />
-              <TextRoll className="text-roll--muted">not just</TextRoll>
-              <br />
-              <TextRoll className="text-roll--muted">screens.</TextRoll>
+              <span className="fall-mut">End to end.</span>
             </h2>
-
-            <p className="about-scroll-copy">
-              I combine visual thinking, UI/UX, and
-              technical logic to turn complex problems
-              into structured digital experiences.
+            <div className="fall-entry-spec">About me — in three parts</div>
+            <p>
+              I&apos;m Raka. I build systems and I care about how they hold
+              together — the flow, the data, the interface, and every small
+              decision in between. Below is the short version: who I am, how
+              I work, and why the work holds up under real users, real data,
+              and real deadlines.
             </p>
-
-            <div
-              className="about-scroll-hint"
-              aria-hidden="true"
-            >
-              <span className="about-scroll-hint-line" />
-              <span>SCROLL TO EXPLORE</span>
-            </div>
           </div>
+        </div>
+        </div>
 
-          <div
-            className="about-scroll-stage"
-            aria-label="My working process"
-          >
-            <div
-              className="about-scroll-blueprint"
-              aria-hidden="true"
-            >
-              <span className="about-scroll-blueprint-tag">
-                [ FIG. 01 — SYSTEM ]
-              </span>
-              <span className="about-scroll-blueprint-cross tl" />
-              <span className="about-scroll-blueprint-cross tr" />
-              <span className="about-scroll-blueprint-cross bl" />
-              <span className="about-scroll-blueprint-cross br" />
+        <div className="fall-station-sec fall-s1">
+          <div className="fall-ghost" data-ghost style={{ top: '6%', left: '3%' }}>Who</div>
+          <div className="fall-station">
+            <div className="fall-bignum" aria-hidden="true">01</div>
+            <div className="fall-spec-row">
+              <span><b>Fig. 01</b> — Identity</span>
+              <span>Sheet 01/03</span>
             </div>
-
-            <div
-              className="about-scroll-stage-line"
-              aria-hidden="true"
-            />
-
-            {ABOUT_STEPS.map((step, index) => (
-              <article
-                key={step.number}
-                className="about-scroll-step"
-                data-about-step
-                style={{ '--step-index': index }}
-              >
-                <div
-                  className="about-scroll-step-number"
-                  aria-hidden="true"
-                >
-                  {step.number}
-                </div>
-
-                <div className="about-scroll-step-content">
-                  <div className="about-scroll-step-kicker">
-                    <span className="about-scroll-step-index">
-                      [{step.number}]
-                    </span>
-                    <span className="about-scroll-step-dash" />
-                    <span>{step.tag}</span>
-                  </div>
-
-                  <h3><TextRoll className="text-roll-step-title">{step.title}</TextRoll></h3>
-                  <p>{step.text}</p>
-
-                  {step.cta && (
-                    <Magnetic
-                      href={step.cta.href}
-                      className="about-scroll-step-cta"
-                    >
-                      {step.cta.label}
-                      <i className="bi bi-arrow-down-right" aria-hidden="true" />
-                    </Magnetic>
-                  )}
-                </div>
-              </article>
-            ))}
-
-            <div
-              className="about-scroll-progress"
-              aria-hidden="true"
-            >
-              <span />
+            <div className="fall-stag">01 / Who</div>
+            <h3>Curious by<br />default.</h3>
+            <p data-words>
+              I&apos;m <strong>Raka</strong> — an informatics student in Jakarta
+              who keeps taking systems apart to see why they work: a checkout
+              flow, a campus bureaucracy, a reporting pipeline. That habit
+              turned into real work for real organizations.
+            </p>
+            <div className="fall-chips">
+              <span className="fall-chip fall-hot">Nakeshya Raka Putra Priyatna</span>
+              <span className="fall-chip">Jakarta, ID</span>
+              <span className="fall-chip">Informatics student</span>
             </div>
           </div>
         </div>
+
+        <div className="fall-station-sec fall-s2">
+          <div className="fall-ghost" data-ghost style={{ top: '4%', right: '2%' }}>Method</div>
+          <div className="fall-station">
+            <div className="fall-bignum" aria-hidden="true">02</div>
+            <div className="fall-spec-row">
+              <span><b>Fig. 02</b> — Method</span>
+              <span>Sheet 02/03</span>
+            </div>
+            <div className="fall-stag">02 / Method</div>
+            <h3>&ldquo;System thinker&rdquo;<br />is a sequence.</h3>
+            <p data-words>
+              It is not a title, it is an order of operations. Before color,
+              before code, I map three things — <strong>who acts, what data
+              flows, and where decisions happen</strong>. Get those right and
+              the interface almost designs itself. Get them wrong and no
+              polish can save it.
+            </p>
+            <div className="fall-chips">
+              <span className="fall-chip fall-hot">Web Systems</span>
+              <span className="fall-chip">Data &amp; Reporting Pipelines</span>
+              <span className="fall-chip">POS &amp; Inventory</span>
+              <span className="fall-chip">Interface Design</span>
+            </div>
+          </div>
+          <div className="fall-ftag" data-ftag style={{ left: '48%', top: '24%' }}>Actors</div>
+          <div className="fall-ftag" data-ftag style={{ left: '55%', top: '47%' }}>Data</div>
+          <div className="fall-ftag" data-ftag style={{ left: '44%', top: '70%' }}>Decisions</div>
+        </div>
+
+        <div className="fall-station-sec fall-s3">
+          <div className="fall-ghost" data-ghost style={{ top: '6%', left: '4%' }}>Why me</div>
+          <div className="fall-station">
+            <div className="fall-bignum" aria-hidden="true">03</div>
+            <div className="fall-spec-row">
+              <span><b>Fig. 03</b> — Outcome</span>
+              <span>Sheet 03/03</span>
+            </div>
+            <div className="fall-stag">03 / Why me</div>
+            <h3>The whole system,<br />one pair of hands.</h3>
+            <p data-words>
+              Most designers stop at the mockup. Most developers skip the
+              design. I carry a problem from the first diagram to a system
+              running in production — and it has survived <strong>real users,
+              real data, and real deadlines</strong>.
+            </p>
+            <a className="fall-cta" data-cta href="#works">
+              See the systems <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+
+        <div className="fall-endmark">That&apos;s me — the systems are next</div>
+        <div className="fall-burst" data-burst aria-hidden="true" />
       </div>
     </section>
   );

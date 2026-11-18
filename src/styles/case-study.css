@@ -205,5 +205,20 @@
     line-height: 1.7;
 }
 
+/* Mobile: matikan min-height frame foto. Kombinasi aspect-ratio +
+   min-height membuat lebar frame DITURUNKAN dari tinggi minimum
+   (260px x 16/10 = 416px) sehingga foto melebar keluar layar dan
+   kepotong di kanan. Tanpa min-height, lebar mengikuti kolom dan
+   tinggi mengikuti rasio. Desktop tidak berubah. */
+@media (max-width: 767px) {
+    .case-visual-photo {
+        min-height: 0;
+    }
+
+    .case-visual-tall.case-visual-photo {
+        min-height: 0;
+    }
+}
+
 
 /* ======================================= */

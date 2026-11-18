@@ -420,22 +420,38 @@
     }
 
     #works h2 {
-        font-size: clamp(2rem, 8vw, 4rem);
+        font-size: clamp(1.8rem, 8vw, 4rem);
         letter-spacing: 1px;
+    }
+
+    /* Judul Works dikunci strukturnya (permintaan Raka 2026-11-16):
+       "SYSTEMS I'VE" selalu utuh di baris pertama dan "SHIPPED."
+       (span .outline) selalu turun jadi baris kedua — wrap alami
+       tidak boleh memecahnya jadi tiga baris. Lantai clamp di atas
+       ikut diturunkan ke 1.8rem supaya baris pertama tetap muat
+       di layar sempit. */
+    #works .scene-title .outline {
+        display: block;
     }
 }
 
 @media (max-width: 767px) {
     /* Reveal mobile dibuat lebih pendek agar masuknya halus dan tidak terasa seperti
-       card "menghilang" terlalu lama di viewport kecil. */
-    .reveal.in-up    { transform: translateY(24px) scale(0.99); }
-    .reveal.in-down  { transform: translateY(-20px) scale(0.99); }
-    .reveal.in-left  { transform: translateX(-24px) scale(0.99); }
-    .reveal.in-right { transform: translateX(24px) scale(0.99); }
+       card "menghilang" terlalu lama di viewport kecil.
+       WAJIB di-scope :not(.is-visible): tanpa itu, aturan ini (file ini dimuat
+       SETELAH animations.css dengan specificity sama) mengalahkan state akhir
+       .reveal.is-visible, sehingga elemen yang sudah muncul pun TETAP bergeser
+       permanen -24px/+24px di mobile (judul section kepotong, hero copy miring). */
+    .reveal.in-up:not(.is-visible)    { transform: translateY(24px) scale(0.99); }
+    .reveal.in-down:not(.is-visible)  { transform: translateY(-20px) scale(0.99); }
+    .reveal.in-left:not(.is-visible)  { transform: translateX(-24px) scale(0.99); }
+    .reveal.in-right:not(.is-visible) { transform: translateX(24px) scale(0.99); }
 
-    /* Kartu proyek: tinggi proporsional terhadap layar, bukan angka desktop yang dipaksakan */
+    /* Kartu proyek: di mobile kartu disusun ulang (gambar di atas, teks di bawah
+       pada permukaan solid — lihat blok max-width:768px di projects.css), jadi
+       tingginya mengikuti isi, bukan angka desktop yang dipaksakan. */
     .project-card {
-        height: clamp(300px, 78vw, 420px);
+        height: auto;
     }
 
     .project-card-title {
@@ -488,6 +504,20 @@
     .project-card:hover .project-card-media {
         transform: none;
         filter: brightness(0.82);
+    }
+}
+
+/* Di HP kecil kartu ditumpuk (projects.css <=768px): thumbnail tampil utuh
+   dengan kecerahan penuh dan blok teks memakai permukaan solid, bukan
+   gradasi overlay di atas gambar. */
+@media (hover: none) and (max-width: 767px) {
+    .works-section .project-card-overlay {
+        background: var(--surface-2);
+    }
+
+    .project-card-media,
+    .project-card:hover .project-card-media {
+        filter: none;
     }
 }
 
