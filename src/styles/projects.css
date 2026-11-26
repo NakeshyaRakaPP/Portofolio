@@ -269,3 +269,97 @@
 .project-card:hover .project-card-title {
     background-size: 100% 2px;
 }
+
+/* =========================================================
+   ALUR game card — pixel treatment matching the Playground
+   ========================================================= */
+
+.project-card.is-game {
+    border: 2px solid var(--accent-color);
+    box-shadow: 6px 6px 0 rgba(0, 0, 0, .45);
+}
+
+.project-card.is-game:hover {
+    transform: translate(-2px, -2px);
+    border-color: var(--accent-color);
+    box-shadow: 9px 9px 0 rgba(0, 0, 0, .45);
+}
+
+.project-card.is-game .project-card-media-img {
+    image-rendering: pixelated;
+}
+
+.project-card-game-badge {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 11px;
+    border: 2px solid var(--accent-color);
+    background: rgba(5, 7, 11, .86);
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, .5);
+    font-family: 'Press Start 2P', 'Consolas', monospace;
+    font-size: .5rem;
+    line-height: 1.7;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--text-main);
+}
+
+.project-card-game-badge img {
+    width: 52px;
+    height: auto;
+    image-rendering: pixelated;
+}
+
+.project-card-game-pio {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    z-index: 3;
+    width: 74px;
+    height: auto;
+    image-rendering: pixelated;
+    filter: drop-shadow(4px 4px 0 rgba(0, 0, 0, .5));
+    pointer-events: none;
+}
+
+.project-card.is-game .project-tag {
+    border-radius: 0;
+    border-width: 2px;
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, .45);
+    font-family: 'Press Start 2P', 'Consolas', monospace;
+    font-size: .46rem;
+    line-height: 1.7;
+    letter-spacing: .04em;
+}
+
+.project-card.is-game .project-card-overlay {
+    transform: translateY(40%);
+}
+
+.project-card.is-game:hover .project-card-overlay {
+    transform: translateY(0);
+}
+
+.project-card.is-game .project-card-title {
+    font-family: 'Press Start 2P', 'Consolas', monospace;
+    font-size: .82rem;
+    font-weight: 400;
+    line-height: 1.7;
+    letter-spacing: .02em;
+    text-shadow: 3px 3px 0 rgba(0, 0, 0, .55);
+}
+
+.project-card.is-game .project-card-btn {
+    border-radius: 0;
+    border-width: 2px;
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, .5);
+    font-family: 'Press Start 2P', 'Consolas', monospace;
+    font-size: .5rem;
+    line-height: 1.7;
+    letter-spacing: .04em;
+}

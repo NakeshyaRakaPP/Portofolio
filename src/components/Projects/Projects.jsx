@@ -4,6 +4,8 @@ import ProjectHighlight from './ProjectHighlight';
 import { logoProjects, softwareProjects, featuredProject } from '../../data/projects';
 import SceneChrome from '../common/SceneChrome';
 import Magnetic from '../common/Magnetic';
+import alurLogo from '../../img/alur/logo.png';
+import pioWave from '../../img/alur/pio-wave.png';
 
 export default function Projects() {
   const sectionRef = useRef(null);
@@ -104,7 +106,7 @@ export default function Projects() {
           <div className="row g-4">
             {softwareProjects.map(project => (
               <div className="col-md-6 reveal in-up" data-delay="0" key={project.id}>
-                <a href={project.href} className="project-card">
+                <a href={project.href} className={`project-card${project.game ? ' is-game' : ''}`}>
                   {project.pending ? (
                     <div className="project-card-media is-pending">
                       <i className="bi bi-image" aria-hidden="true" />
@@ -119,6 +121,15 @@ export default function Projects() {
                         loading={project.id === 'relaska' ? 'eager' : 'lazy'}
                         decoding="async"
                       />
+                      {project.game && (
+                        <>
+                          <span className="project-card-game-badge">
+                            <img src={alurLogo} alt="" aria-hidden="true" />
+                            Playable demo
+                          </span>
+                          <img className="project-card-game-pio" src={pioWave} alt="" aria-hidden="true" loading="lazy" />
+                        </>
+                      )}
                     </div>
                   )}
 

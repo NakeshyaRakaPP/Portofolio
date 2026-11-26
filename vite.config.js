@@ -18,6 +18,7 @@ export default defineConfig({
         conspack: fromRoot('./case-study-conspack.html'),
         companion: fromRoot('./case-study-companion.html'),
         registrasi: fromRoot('./case-study-registrasi.html'),
+        alur: fromRoot('./case-study-alur.html'),
         logoJokirif: fromRoot('./logo-jokirif.html'),
         logoRajaIblis: fromRoot('./logo-raja-1blis.html'),
         logoMinara: fromRoot('./logo-minara.html'),

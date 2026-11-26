@@ -1,0 +1,810 @@
+/* =========================================================
+   ALUR — featured game promo below Projects (pixel style)
+   ========================================================= */
+
+@font-face {
+    font-family: 'Press Start 2P';
+    src: url('/Portofolio/fonts/PressStart2P-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+.alur-section {
+    /* ALUR in-game UI tokens (mirrors the game's own stylesheet) */
+    --alur-pixel: 'Press Start 2P', 'Consolas', monospace;
+    --alur-font: 'Consolas', 'Lucida Console', 'Courier New', monospace;
+    --alur-card: #22262d;
+    --alur-paper: #262a31;
+    --alur-floor: #191c21;
+    --alur-ink: #e9e6dc;
+    --alur-ink-soft: #9aa1ab;
+    --alur-line: #454d57;
+    --alur-accent: #ff8c1a;
+    --alur-accent-hi: #ffa02e;
+    --alur-gold: #ffb52e;
+    --alur-shadow: 4px 4px 0 rgba(0, 0, 0, .55);
+    --alur-shadow-sm: 3px 3px 0 rgba(0, 0, 0, .55);
+    position: relative;
+    overflow: hidden;
+    padding: clamp(126px, 12vw, 168px) 0 clamp(92px, 11vw, 142px);
+    margin-top: 16px;
+    background:
+        radial-gradient(circle at 16% 12%, rgba(255, 184, 0, .1), transparent 28%),
+        radial-gradient(circle at 88% 78%, rgba(65, 89, 142, .12), transparent 30%),
+        linear-gradient(155deg, var(--surface-1), var(--bg-deep));
+}
+
+.alur-section::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, .022) 0 2px, transparent 2px 26px),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, .022) 0 2px, transparent 2px 26px),
+        linear-gradient(180deg, rgba(7, 10, 15, .72), rgba(7, 10, 15, .94) 52%, rgba(7, 10, 15, .98));
+    opacity: .55;
+    pointer-events: none;
+}
+
+.alur-section .container {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+    width: min(100% - 48px, 1320px);
+    max-width: none;
+    padding: 0;
+}
+
+/* ALUR menu backdrop as the Playable System container background:
+   a faint asset layer behind the hero, fading out before the demo frame. */
+.alur-section .container::before {
+    content: "";
+    position: absolute;
+    top: -26px;
+    right: -28px;
+    left: -28px;
+    z-index: -1;
+    height: clamp(760px, 60vw, 980px);
+    background:
+        radial-gradient(circle at 50% 8%, rgba(255, 140, 26, .12), transparent 44%),
+        linear-gradient(180deg, rgba(7, 10, 15, .58), rgba(7, 10, 15, .82) 58%, rgba(7, 10, 15, .97)),
+        url('../img/alur/backdrop.webp') center 22% / cover no-repeat;
+    opacity: .52;
+    -webkit-mask-image:
+        linear-gradient(180deg, transparent 0, #000 36px, #000 68%, transparent 100%),
+        linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+        linear-gradient(180deg, transparent 0, #000 36px, #000 68%, transparent 100%),
+        linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%);
+    mask-composite: intersect;
+    pointer-events: none;
+}
+
+/* ---------- Game hero ---------- */
+
+.alur-hero {
+    max-width: 860px;
+    margin: 0 auto clamp(34px, 4vw, 52px);
+    text-align: center;
+}
+
+.alur-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 13px;
+    border: 3px solid var(--alur-accent);
+    background: var(--alur-card);
+    box-shadow: var(--alur-shadow-sm);
+    font-family: var(--alur-font);
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--alur-accent-hi);
+}
+
+.alur-hero {
+    position: relative;
+}
+
+.alur-hero-title {
+    margin: 22px 0 0;
+    line-height: 1;
+}
+
+.alur-hero-logo {
+    display: block;
+    width: min(520px, 82vw);
+    height: auto;
+    margin: 0 auto;
+    image-rendering: pixelated;
+    filter: drop-shadow(8px 8px 0 rgba(0, 0, 0, .45)) drop-shadow(0 0 46px rgba(255, 184, 0, .22));
+}
+
+.alur-hero-pio {
+    position: absolute;
+    top: 6px;
+    right: -6px;
+    width: clamp(84px, 10vw, 132px);
+    height: auto;
+    image-rendering: pixelated;
+    filter: drop-shadow(5px 5px 0 rgba(0, 0, 0, .45));
+    pointer-events: none;
+}
+
+.alur-flow-strip {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: clamp(10px, 2.4vw, 26px);
+    flex-wrap: wrap;
+    margin-top: 22px;
+}
+
+.alur-flow-step {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: clamp(8px, 1.6vw, 16px);
+}
+
+.alur-flow-step img {
+    width: clamp(54px, 6.4vw, 82px);
+    height: auto;
+    image-rendering: pixelated;
+    filter: drop-shadow(4px 4px 0 rgba(0, 0, 0, .45));
+}
+
+.alur-flow-step > span:not(.alur-flow-arrow) {
+    display: none;
+}
+
+.alur-flow-arrow {
+    align-self: center;
+    font-family: var(--alur-pixel);
+    font-size: .8rem;
+    color: var(--accent-color);
+    text-shadow: 3px 3px 0 rgba(0, 0, 0, .55);
+}
+
+.alur-flow-tokens {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 4px;
+    margin-left: 6px;
+}
+
+.alur-flow-tokens img {
+    width: clamp(26px, 3vw, 38px);
+    height: auto;
+    image-rendering: pixelated;
+    filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, .45));
+}
+
+.alur-hero-tagline {
+    margin: 18px 0 0;
+    font-family: var(--alur-font);
+    font-size: clamp(.82rem, 1.6vw, 1rem);
+    font-weight: 700;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--alur-accent-hi);
+    text-shadow: 3px 3px 0 rgba(0, 0, 0, .55);
+}
+
+.alur-hero-pitch {
+    margin: 18px auto 0;
+    max-width: 680px;
+    font-family: var(--alur-font);
+    font-size: .92rem;
+    line-height: 1.8;
+    color: var(--alur-ink-soft);
+}
+
+.alur-genre-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 9px;
+    margin-top: 20px;
+}
+
+.alur-genre-row span {
+    padding: 6px 12px;
+    border: 3px solid var(--alur-line);
+    background: var(--alur-card);
+    box-shadow: var(--alur-shadow-sm);
+    font-family: var(--alur-font);
+    font-size: .66rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--alur-ink-soft);
+}
+
+.alur-hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+/* ---------- Playable frame ---------- */
+
+.alur-frame {
+    overflow: hidden;
+    border: 3px solid var(--alur-accent);
+    background: #05070b;
+    box-shadow:
+        8px 8px 0 rgba(0, 0, 0, .5),
+        0 0 70px rgba(255, 140, 26, .1);
+}
+
+.alur-frame-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 14px 18px;
+    border-bottom: 3px solid var(--alur-line);
+    background: var(--alur-card);
+}
+
+.alur-frame-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex-wrap: wrap;
+    font-family: var(--alur-font);
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--alur-ink);
+}
+
+.alur-frame-sub {
+    color: var(--text-faint);
+    letter-spacing: .1em;
+}
+
+.alur-frame-dot {
+    width: 9px;
+    height: 9px;
+    flex: none;
+    background: var(--accent-color);
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, .55);
+}
+
+.alur-frame-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.alur-frame-actions a,
+.alur-frame-actions button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 8px 13px;
+    border: 3px solid var(--alur-line);
+    background: var(--alur-card);
+    box-shadow: var(--alur-shadow-sm);
+    font-family: var(--alur-font);
+    font-size: .66rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color .25s ease, color .25s ease, background .25s ease;
+}
+
+.alur-frame-actions a:hover,
+.alur-frame-actions button:hover {
+    border-color: var(--accent-line);
+    color: var(--text-main);
+    background: rgba(255, 184, 0, .08);
+}
+
+.alur-frame-actions .alur-frame-fullscreen {
+    border-color: var(--alur-accent);
+    background: var(--alur-accent);
+    color: #1d1305;
+    font-weight: 700;
+}
+
+.alur-frame-actions .alur-frame-fullscreen:hover {
+    background: var(--alur-accent-hi);
+    color: #1d1305;
+}
+
+.alur-frame-actions a:active,
+.alur-frame-actions button:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 rgba(0, 0, 0, .55);
+}
+
+.alur-frame-stage {
+    position: relative;
+}
+
+.alur-frame-game {
+    display: block;
+    width: 100%;
+    height: clamp(560px, 72vh, 760px);
+    border: 0;
+    background: #05070b;
+}
+
+.alur-frame-loading {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: #05070b;
+    font-family: var(--font-meta);
+    font-size: .68rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.alur-frame-spinner {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 184, 0, .25);
+    border-top-color: var(--accent-color);
+    animation: alur-frame-spin .8s linear infinite;
+}
+
+@keyframes alur-frame-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.alur-frame-hint {
+    display: none;
+    margin: 0;
+    padding: 10px 14px;
+    border-top: 1px solid var(--line-color);
+    font-family: var(--alur-font);
+    font-size: .64rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--alur-ink-soft);
+}
+
+.alur-frame:fullscreen {
+    display: flex;
+    flex-direction: column;
+    border-radius: 0;
+}
+
+.alur-frame:fullscreen .alur-frame-stage {
+    flex: 1;
+    min-height: 0;
+}
+
+.alur-frame:fullscreen .alur-frame-game {
+    height: 100%;
+}
+
+.alur-frame:fullscreen .alur-frame-hint {
+    display: none;
+}
+
+/* ---------- Feature cards ---------- */
+
+.alur-features {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: clamp(28px, 4vw, 44px);
+}
+
+.alur-feature {
+    position: relative;
+    padding: 22px 20px;
+    border: 3px solid var(--alur-line);
+    background: var(--alur-card);
+    box-shadow: var(--alur-shadow);
+    overflow: hidden;
+}
+
+.alur-feature::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: repeating-linear-gradient(90deg, var(--alur-accent) 0 12px, transparent 12px 18px);
+}
+
+.alur-feature-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 76px;
+    height: 76px;
+    border: 3px solid var(--alur-line);
+    background: var(--alur-floor);
+    box-shadow: var(--alur-shadow-sm);
+}
+
+.alur-feature-icon img {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+.alur-feature h3 {
+    margin: 16px 0 10px;
+    font-family: var(--alur-font);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--alur-ink);
+}
+
+.alur-feature p {
+    margin: 0;
+    font-family: var(--alur-font);
+    font-size: .86rem;
+    line-height: 1.7;
+    color: var(--alur-ink-soft);
+}
+
+/* ---------- Panels: screenshots + worlds ---------- */
+
+.alur-shots,
+.alur-worlds {
+    margin-top: 16px;
+    padding: clamp(22px, 3vw, 30px);
+    border: 3px solid var(--alur-line);
+    background: var(--alur-paper);
+    box-shadow: var(--alur-shadow);
+}
+
+.alur-panel-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+    font-family: var(--alur-font);
+    font-size: .74rem;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--alur-ink);
+}
+
+.alur-panel-head span:last-child {
+    color: var(--alur-ink-soft);
+    letter-spacing: .12em;
+}
+
+.alur-shots-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.alur-shot {
+    margin: 0;
+    overflow: hidden;
+    border: 3px solid var(--alur-line);
+    background: var(--alur-floor);
+    box-shadow: var(--alur-shadow-sm);
+}
+
+.alur-shot img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 8 / 5;
+    object-fit: cover;
+    image-rendering: pixelated;
+}
+
+.alur-shot figcaption {
+    padding: 9px 12px;
+    border-top: 3px solid var(--alur-line);
+    background: var(--alur-card);
+    font-family: var(--alur-font);
+    font-size: .64rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--alur-ink-soft);
+}
+
+.alur-worlds-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.alur-world {
+    padding: 12px 12px 16px;
+    border: 3px solid var(--alur-line);
+    background: var(--alur-card);
+    box-shadow: var(--alur-shadow-sm);
+}
+
+.alur-world-art {
+    position: relative;
+    display: block;
+    margin-bottom: 14px;
+    border: 3px solid var(--alur-line);
+    overflow: hidden;
+    background: var(--alur-floor);
+}
+
+.alur-world-bg {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    image-rendering: pixelated;
+}
+
+.alur-world-sprite {
+    position: absolute;
+    right: 6px;
+    bottom: 4px;
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, .55));
+}
+
+.alur-world-number {
+    font-family: var(--alur-font);
+    font-size: .64rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--alur-ink-soft);
+}
+
+.alur-world h3 {
+    margin: 10px 0 6px;
+    font-family: var(--alur-font);
+    font-size: .95rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: var(--alur-ink);
+}
+
+.alur-world p {
+    margin: 0;
+    font-family: var(--alur-font);
+    font-size: .8rem;
+    line-height: 1.6;
+    color: var(--alur-ink-soft);
+}
+
+.alur-world-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 14px;
+    padding: 5px 10px;
+    border: 3px solid var(--alur-line);
+    background: var(--alur-card);
+    box-shadow: var(--alur-shadow-sm);
+    font-family: var(--alur-font);
+    font-size: .62rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--alur-ink-soft);
+}
+
+.alur-world.is-demo {
+    border-color: var(--alur-accent);
+}
+
+.alur-world.is-demo .alur-world-state {
+    border-color: var(--alur-accent);
+    background: var(--alur-accent);
+    color: #1d1305;
+}
+
+/* ---------- Specs strip ---------- */
+
+.alur-specs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+    gap: 14px;
+    align-items: stretch;
+    margin-top: 16px;
+}
+
+.alur-spec {
+    padding: 18px 16px;
+    border: 3px solid var(--alur-line);
+    background: var(--alur-card);
+    box-shadow: var(--alur-shadow-sm);
+    text-align: center;
+}
+
+.alur-spec strong {
+    display: block;
+    font-family: var(--alur-font);
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--alur-gold);
+    text-shadow: 3px 3px 0 rgba(0, 0, 0, .55);
+}
+
+.alur-spec span {
+    display: block;
+    margin-top: 8px;
+    font-family: var(--alur-font);
+    font-size: .62rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--alur-ink-soft);
+}
+
+.alur-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 11px 18px;
+    border: 3px solid var(--alur-line);
+    background: var(--alur-card);
+    box-shadow: var(--alur-shadow-sm);
+    font-family: var(--alur-font);
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--alur-ink);
+    text-decoration: none;
+    transition: transform .1s steps(2, end), box-shadow .1s steps(2, end), border-color .2s ease, background .2s ease;
+}
+
+.alur-cta:hover {
+    border-color: var(--alur-accent);
+    color: var(--alur-ink);
+}
+
+.alur-cta:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 rgba(0, 0, 0, .55);
+}
+
+.alur-cta-primary {
+    border-color: var(--alur-accent);
+    background: var(--alur-accent);
+    color: #1d1305;
+}
+
+.alur-cta-primary:hover {
+    background: var(--alur-accent-hi);
+    color: #1d1305;
+}
+
+.alur-specs-cta {
+    align-self: center;
+    white-space: nowrap;
+}
+
+.alur-specs-pio {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+.alur-frame-logo {
+    width: 64px;
+    height: auto;
+    image-rendering: pixelated;
+}
+
+@media (max-width: 1100px) {
+    .alur-worlds-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .alur-specs {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .alur-specs-cta {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 767px) {
+    .alur-section {
+        padding: 104px 0 86px;
+    }
+
+    .alur-section .container {
+        width: min(100% - 32px, 1320px);
+    }
+
+    .alur-section .container::before {
+        top: -14px;
+        right: -10px;
+        left: -10px;
+        height: 1120px;
+        background-position: center 12%;
+        opacity: .44;
+    }
+
+    .alur-frame-bar {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 14px;
+    }
+
+    .alur-frame-actions {
+        justify-content: flex-start;
+    }
+
+    .alur-frame-game {
+        height: 620px;
+    }
+
+    .alur-frame-hint {
+        display: block;
+    }
+
+    .alur-features,
+    .alur-shots-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .alur-worlds-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .alur-specs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .alur-hero-cta,
+    .alur-hero-cta .alur-cta {
+        width: 100%;
+    }
+
+    .alur-hero-pio {
+        top: -8px;
+        right: 0;
+        width: 74px;
+    }
+
+    .alur-flow-strip {
+        gap: 8px;
+    }
+}

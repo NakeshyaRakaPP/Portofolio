@@ -301,6 +301,16 @@ export const softwareProjects = [
     tags: ['CodeIgniter 4', '2026', 'Queue System'],
     image: assets.registrasiThumb,
     imageAlt: 'Thumbnail Aplikasi Registrasi Pasien RS'
+  },
+  {
+    id: 'alur',
+    href: 'case-study-alur.html',
+    title: 'ALUR — System-Flow Puzzle',
+    description: 'Game puzzle merakit alur sistem: pasang mesin, sambungkan belt, jalankan flow, dan capai target output persis. 24 level dalam 5 dunia sistem nyata — bakery, parcel hub, warehouse, assembly plant, dan airport — lengkap dengan tutorial Pio dan Systems Notes.',
+    tags: ['React + TypeScript', '2026', 'Playable Game'],
+    image: assets.alurThumb,
+    imageAlt: 'Thumbnail game ALUR',
+    game: true
   }
 ];
 

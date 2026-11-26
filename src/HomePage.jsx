@@ -5,6 +5,7 @@ import Stats from './components/Stats/Stats';
 import AboutScroll from './components/About/AboutScroll';
 import ToolsSection from './components/Tools/ToolsSection';
 import Projects from './components/Projects/Projects';
+import AlurSection from './components/Alur/AlurSection';
 import Contact from './components/Contact/Contact';
 import CinematicFooter from './components/Footer/CinematicFooter';
 import Loader from './components/common/Loader';
@@ -196,6 +197,7 @@ export default function HomePage() {
         <AboutScroll />
         <ToolsSection />
         <Projects />
+        <AlurSection />
         <Contact />
         <CinematicFooter />
       </div>

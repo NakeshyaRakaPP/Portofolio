@@ -8,7 +8,7 @@ export default function Contact() {
       className="contact-intro scene-contact"
     >
       <SceneChrome
-        index="04"
+        index="05"
         label="OPEN CHANNEL"
         meta="FINAL SCENE"
       />

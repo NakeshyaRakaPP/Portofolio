@@ -19,6 +19,10 @@ import rsCase2 from '../img/case/rs-2.webp';
 import rsCase3 from '../img/case/rs-3.webp';
 import rsCase4 from '../img/case/rs-4.webp';
 
+import alurCase1 from '../img/case/alur-1.webp';
+import alurCase2 from '../img/case/alur-2.webp';
+import alurCase3 from '../img/case/alur-3.webp';
+import alurCase4 from '../img/case/alur-4.webp';
 import relaskaCase1 from '../img/case/relaska-1.webp';
 import relaskaCase2 from '../img/case/relaska-2.webp';
 import relaskaCase3 from '../img/case/relaska-3.webp';
@@ -441,6 +445,79 @@ export const caseStudies = {
         ['3', 'Peran — Pasien, Admisi, Dokter'],
         ['QR', 'Check-In via Kode Booking'],
         ['1', 'Kartu Antrean Aktif di Beranda']
+      ]
+    },
+    next: { href: 'case-study-alur.html', label: 'Next Case Study: ALUR — System-Flow Puzzle' }
+  },
+
+  alur: {
+    eyebrow: 'Case Study — 03 // Playable Systems',
+    title: 'ALUR — System-Flow Puzzle',
+    meta: [
+      ['Role', 'Solo Designer & Developer — SIM Course Project'],
+      ['Timeline', '2026'],
+      ['Focus', 'System Thinking, Puzzle Design, Learning UX'],
+      ['Tools', 'React, Vite, TypeScript, SVG Board'],
+      ['Playable', 'Live di GitHub Pages']
+    ],
+    links: [
+      { label: 'Play ALUR', href: 'https://nakeshyarakaPP.github.io/alur/' }
+    ],
+    sections: [
+      {
+        number: '01 // PROBLEM',
+        title: 'Systems Thinking Is Hard to See',
+        paragraphs: [
+          'Konsep sistem informasi — input, proses, output, validasi, routing, antrean, transformasi — mudah terdengar abstrak kalau hanya dijelaskan sebagai teks. Orang biasanya baru benar-benar paham ketika mereka menyusun alurnya sendiri lalu melihat apa yang terjadi saat alur itu salah.',
+          'ALUR mengubah konsep itu menjadi puzzle yang bisa dimainkan: pemain memasang mesin, menyambungkan belt, menjalankan flow, dan harus mencapai target output persis. Token yang salah warna, tersangkut, atau tersisa bukan sekadar kesalahan visual — semuanya adalah umpan balik langsung tentang bagaimana sistem bekerja.'
+        ],
+        visual: 'Game — Main Menu & System-Building Puzzle',
+        image: alurCase1,
+      },
+      {
+        number: '02 // PROCESS',
+        title: 'Teach by Letting the Board Speak',
+        reverse: true,
+        paragraphs: [
+          'Versi awal game terlalu bergantung pada penjelasan teks, padahal fokus pemain ada pada papan. Karena itu pembelajaran dipindah ke papan itu sendiri: Pio memandu Level 1 langkah demi langkah, Guide Book menjelaskan perilaku mesin tanpa memberi solusi, dan level berikutnya membiarkan pemain membaca akibat dari susunannya sendiri.',
+          'Aturan outputnya juga dibuat adil: target tercapai persis berarti menang, sedangkan token yang stuck atau tersisa menjadi leak yang membatasi bintang. Pemain tetap bisa menyelesaikan level, tetapi sistem yang bersih mendapat penghargaan lebih tinggi — persis seperti sistem nyata yang dinilai bukan hanya dari hasil, tetapi juga dari kebersihannya.'
+        ],
+        visual: 'Tutorial — Pio Guides the First System',
+        image: alurCase2,
+      },
+      {
+        number: '03 // SOLUTION',
+        title: 'Real Systems, One Concept per Level',
+        paragraphs: [
+          'Setiap level adalah skenario sistem nyata: bakery yang menolak adonan buruk, parcel hub yang mengarahkan paket, warehouse yang menjaga kualitas, assembly plant yang menyatukan komponen, sampai airport yang mengatur arus penumpang dan bagasi. Satu level melatih satu konsep, lalu layar kemenangan menamai konsep itu.',
+          'Systems Notes menjadi glosarium di dalam game: validasi, transformasi, sequence, routing, queue, dan konsep lain dijelaskan dalam bahasa sederhana lalu dihubungkan ke contoh dunia nyata. Dengan begitu, pemain tidak hanya menyelesaikan puzzle — mereka pulang membawa kosakata sistem yang bisa dikenali di dapur, kantor pos, rumah sakit, dan program.'
+        ],
+        visual: 'Systems Notes — Concepts Mapped to the Real World',
+        image: alurCase3,
+      },
+      {
+        number: '04 // IMPLEMENTATION',
+        title: 'A Verified Puzzle Engine in the Browser',
+        full: true,
+        paragraphs: [
+          'ALUR dibangun dengan React, Vite, dan TypeScript di atas papan SVG isometrik 2.5D. Simulasi token, routing SPLIT satu port satu warna, aturan paket, bintang dua sumbu, dan varian Expert dijaga oleh skrip verifikasi agar setiap level dan solusi alternatifnya benar-benar bisa diselesaikan.',
+          'Progress tersimpan lokal di browser, sprite di-preload di balik loading screen, dan lima chapter memakai reskin visual tanpa mengubah mekanik inti. Codebase yang sama juga disiapkan untuk keluaran demo dan full, sehingga versi portfolio dan versi aplikasi penuh tidak perlu dirawat sebagai dua game terpisah.'
+        ],
+        visual: 'Level Select — 24 Levels Across Five Systems',
+        image: alurCase4,
+      }
+    ],
+    result: {
+      number: '05 // RESULT',
+      title: 'A Portfolio Piece You Can Actually Play',
+      paragraphs: [
+        'ALUR sudah live dan bisa dimainkan langsung di browser. Setelah tutorial Pio ditambahkan, Level 1 menjadi jauh lebih mudah dipahami; pemain baru tidak lagi harus menebak perilaku mesin dari teks, karena papan menunjukkan sendiri apa yang harus dilakukan dan apa akibatnya.',
+        'Insight: sistem paling cepat dipahami ketika konsekuensinya terlihat. Token yang tersangkut, leak yang membatasi bintang, dan output yang meleset mengajarkan lebih banyak daripada satu paragraf definisi — karena pemain merasakan sendiri mengapa alur yang bersih itu penting.'
+      ],
+      metrics: [
+        ['24', 'Level — 5 Chapter Sistem Nyata'],
+        ['23', 'Konsep Sistem di Systems Notes'],
+        ['Live', 'Playable di Browser']
       ]
     },
     next: { href: 'case-study-bem.html', label: 'Next Case Study: Website BEM LP3I' }

@@ -11,6 +11,7 @@ export const assets = {
   conspackThumb: new URL('../img/thumbnail-conspack.webp', import.meta.url).href,
   companionThumb: new URL('../img/thumbnail-companion.webp', import.meta.url).href,
   registrasiThumb: new URL('../img/thumbnail-registrasi.webp', import.meta.url).href,
+  alurThumb: new URL('../img/thumbnail-alur.webp', import.meta.url).href,
   logos: {
     jokirif: new URL('../img/LOGO JOKIRIF.webp', import.meta.url).href,
     rajaIblis: new URL('../img/LOGO RAJA 1BLIS.webp', import.meta.url).href,
