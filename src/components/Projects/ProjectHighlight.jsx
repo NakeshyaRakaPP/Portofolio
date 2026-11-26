@@ -67,7 +67,6 @@ export default function ProjectHighlight({ project }) {
             ref={videoRef}
             className="highlight-video"
             src={`${import.meta.env.BASE_URL}${project.video}`}
-            autoPlay
             muted
             loop
             playsInline

@@ -212,22 +212,22 @@ export default function AlurSection() {
             Featured game — playable demo
           </span>
           <h2 className="alur-hero-title">
-            <img className="alur-hero-logo" src={alurLogo} alt="ALUR" />
+            <img className="alur-hero-logo" src={alurLogo} alt="ALUR" loading="lazy" />
           </h2>
-          <img className="alur-hero-pio" src={pioWave} alt="" aria-hidden="true" />
+          <img className="alur-hero-pio" src={pioWave} alt="" aria-hidden="true" loading="lazy" />
           <p className="alur-hero-tagline">Place machines. Connect belts. Run the flow.</p>
           <div className="alur-flow-strip" aria-hidden="true">
             {flowStrip.map(([src, label], index) => (
               <span className="alur-flow-step" key={label}>
-                <img src={src} alt="" />
+                <img src={src} alt="" loading="lazy" />
                 <span>{label}</span>
                 {index < flowStrip.length - 1 && <span className="alur-flow-arrow">▸</span>}
               </span>
             ))}
             <span className="alur-flow-tokens">
-              <img src={tokenRed} alt="" />
-              <img src={tokenBlue} alt="" />
-              <img src={tokenGreen} alt="" />
+              <img src={tokenRed} alt="" loading="lazy" />
+              <img src={tokenBlue} alt="" loading="lazy" />
+              <img src={tokenGreen} alt="" loading="lazy" />
             </span>
           </div>
           <p className="alur-hero-pitch">
@@ -254,7 +254,7 @@ export default function AlurSection() {
         <div className="alur-frame reveal in-up" data-delay="100" ref={frameRef}>
           <div className="alur-frame-bar">
             <div className="alur-frame-title">
-              <img className="alur-frame-logo" src={alurLogo} alt="" aria-hidden="true" />
+              <img className="alur-frame-logo" src={alurLogo} alt="" aria-hidden="true" loading="lazy" />
               <span>ALUR — 3-level demo</span>
               <span className="alur-frame-sub">Starts at Level 1 with Pio&apos;s tutorial</span>
             </div>
@@ -295,7 +295,7 @@ export default function AlurSection() {
         <div className="alur-features reveal in-up" data-delay="0">
           {features.map(([sprite, title, text]) => (
             <article className="alur-feature" key={title}>
-              <span className="alur-feature-icon"><img src={sprite} alt="" aria-hidden="true" /></span>
+              <span className="alur-feature-icon"><img src={sprite} alt="" aria-hidden="true" loading="lazy" /></span>
               <h3>{title}</h3>
               <p>{text}</p>
             </article>
@@ -349,7 +349,7 @@ export default function AlurSection() {
             </div>
           ))}
           <a className="alur-cta alur-cta-primary alur-specs-cta" href={FULL_GAME_URL} target="_blank" rel="noreferrer">
-            <img className="alur-specs-pio" src={pioCheer} alt="" aria-hidden="true" />
+            <img className="alur-specs-pio" src={pioCheer} alt="" aria-hidden="true" loading="lazy" />
             Continue in Full Game <i className="bi bi-play-fill" aria-hidden="true" />
           </a>
         </div>

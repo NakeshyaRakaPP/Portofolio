@@ -118,13 +118,13 @@ export default function Projects() {
                         src={project.image}
                         alt={project.imageAlt}
                         className="project-card-media-img"
-                        loading={project.id === 'relaska' ? 'eager' : 'lazy'}
+                        loading="lazy"
                         decoding="async"
                       />
                       {project.game && (
                         <>
                           <span className="project-card-game-badge">
-                            <img src={alurLogo} alt="" aria-hidden="true" />
+                            <img src={alurLogo} alt="" aria-hidden="true" loading="lazy" />
                             Playable demo
                           </span>
                           <img className="project-card-game-pio" src={pioWave} alt="" aria-hidden="true" loading="lazy" />

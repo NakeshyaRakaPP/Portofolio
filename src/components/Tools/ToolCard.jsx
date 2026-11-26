@@ -47,6 +47,7 @@ const ToolCard = forwardRef(
             <img
               src={tool.logo}
               alt=""
+              loading="lazy"
             />
           </span>
 

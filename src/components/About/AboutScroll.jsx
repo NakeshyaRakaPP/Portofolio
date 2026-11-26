@@ -365,10 +365,10 @@ export default function AboutScroll() {
 
         <div className="fall-figure" data-figure aria-hidden="true">
           <div className="fall-halo" />
-          <img className="fall-pose fall-p-stand" data-pose="stand" src={poseStandImg} alt="" />
-          <img className="fall-pose fall-p-tip" data-pose="tip" src={poseTipImg} alt="" />
-          <img className="fall-pose fall-p-fall" data-pose="fall" src={poseFallImg} alt="" />
-          <img className="fall-pose fall-p-fall2" data-pose="fall2" src={poseFall2Img} alt="" />
+          <img className="fall-pose fall-p-stand" data-pose="stand" src={poseStandImg} alt="" loading="lazy" />
+          <img className="fall-pose fall-p-tip" data-pose="tip" src={poseTipImg} alt="" loading="lazy" />
+          <img className="fall-pose fall-p-fall" data-pose="fall" src={poseFallImg} alt="" loading="lazy" />
+          <img className="fall-pose fall-p-fall2" data-pose="fall2" src={poseFall2Img} alt="" loading="lazy" />
         </div>
 
         <div className="fall-entry-seg" data-entry-seg>

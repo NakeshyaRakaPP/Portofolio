@@ -74,6 +74,7 @@ const ToolDropzone = forwardRef(
                 <img
                   src={tool.logo}
                   alt=""
+                  loading="lazy"
                 />
               </span>
 
