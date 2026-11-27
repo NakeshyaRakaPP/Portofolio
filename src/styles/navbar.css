@@ -365,14 +365,48 @@ body.is-gated .navbar-brand .brand-text,
     width: 42px;
     height: 42px;
     padding: 0;
-    border: 1px solid var(--line-color);
-    border-radius: 50%;
-    background: rgba(255, 255, 255, .025);
+    border: 0;
+    background: transparent;
     box-shadow: none !important;
 }
 
 .navbar-toggler-icon {
-    filter: invert(1);
+    position: relative;
+    display: block;
+    width: 20px;
+    height: 14px;
+    margin: 0 auto;
+    background: none;
+}
+
+.toggler-line {
+    position: absolute;
+    right: 0;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--text-main);
+    transition: width .25s ease, top .25s ease, bottom .25s ease, transform .25s ease;
+}
+
+.toggler-line--top {
+    top: 0;
+    width: 10px;
+}
+
+.toggler-line--bottom {
+    bottom: 0;
+    width: 20px;
+}
+
+.navbar-toggler.is-open .toggler-line--top {
+    top: 6px;
+    width: 20px;
+    transform: rotate(45deg);
+}
+
+.navbar-toggler.is-open .toggler-line--bottom {
+    bottom: 6px;
+    transform: rotate(-45deg);
 }
 
 @media (max-width: 991px) {

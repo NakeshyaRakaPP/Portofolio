@@ -490,8 +490,14 @@
         min-height: 100svh;
     }
 
+    .workbench-intro-copy {
+        top: 61.7%;
+        bottom: auto;
+        transform: translate(-50%, -50%);
+    }
+
     .workbench-intro-title {
-        font-size: clamp(3.2rem, 16vw, 5.7rem);
+        font-size: clamp(2.6rem, 13.5vw, 5.7rem);
     }
 
     .workbench-intro-subtitle {
@@ -500,8 +506,21 @@
     }
 
     .workbench-intro-card-anchor {
-        width: clamp(112px, 38vw, 148px);
-        height: 52px;
+        width: clamp(76px, 24vw, 88px);
+        height: 84px;
+    }
+
+    .workbench-tool-actor:not(.is-docked) .tool-card {
+        justify-content: center;
+        padding: 8px;
+        border-radius: 14px;
+    }
+
+    .workbench-tool-actor:not(.is-docked) .tool-logo {
+        flex: 0 0 auto;
+        width: 74%;
+        height: auto;
+        aspect-ratio: 1;
     }
 
     .workbench-intro-card {

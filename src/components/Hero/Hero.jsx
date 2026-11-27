@@ -791,7 +791,7 @@ export default function Hero() {
           <b>RAKA / 2026</b>
         </div>
 
-        <div className="hero-kicker reveal in-left" data-delay="130" data-build>
+        <div className="hero-kicker reveal in-left" data-delay="130" data-build data-parallax="0.022" data-parallax-scroll="0.1" data-parallax-translate="1">
           <span>{t('heroKicker1')}</span><i>/</i><span>{t('heroKicker2')}</span><i>/</i><span>{t('heroKicker3')}</span>
         </div>
 
@@ -835,7 +835,7 @@ export default function Hero() {
           <small>{t('heroRole')}</small>
         </div>
 
-        <div className="status-badge hero-status reveal in-right" data-delay="620" data-build>
+        <div className="status-badge hero-status reveal in-right" data-delay="620" data-build data-parallax="0.022" data-parallax-scroll="0.1" data-parallax-translate="1">
           <span className="status-dot" />
           <span>{t('heroStatus')}</span>
         </div>

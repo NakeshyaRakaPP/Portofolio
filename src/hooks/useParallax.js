@@ -22,7 +22,12 @@ export function useParallax(enabled = true) {
         elements.forEach(el => {
           const speed = Number.parseFloat(el.dataset.parallaxScroll || '0');
           if (!speed) return;
-          el.style.transform = `translate3d(0, ${-(scrollShift * speed * 0.35)}px, 0)`;
+          const y = -(scrollShift * speed * 0.35);
+          if (el.dataset.parallaxTranslate) {
+            el.style.translate = `0px ${y}px`;
+          } else {
+            el.style.transform = `translate3d(0, ${y}px, 0)`;
+          }
         });
       };
       const onScroll = () => {
@@ -60,7 +65,11 @@ export function useParallax(enabled = true) {
         const scrollSpeed = Number.parseFloat(el.dataset.parallaxScroll || '0');
         const x = currentX * mouseSpeed;
         const y = currentY * mouseSpeed - scrollShift * scrollSpeed;
-        el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        if (el.dataset.parallaxTranslate) {
+          el.style.translate = `${x}px ${y}px`;
+        } else {
+          el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        }
       });
       frame = requestAnimationFrame(loop);
     };
@@ -76,7 +85,7 @@ export function useParallax(enabled = true) {
       hero.removeEventListener('mousemove', onMouseMove);
       hero.removeEventListener('mouseleave', onMouseLeave);
       window.removeEventListener('scroll', onScroll);
-      elements.forEach(el => { el.style.transform = ''; });
+      elements.forEach(el => { el.style.transform = ''; el.style.translate = ''; });
     };
   }, [enabled]);
 }

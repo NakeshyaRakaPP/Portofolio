@@ -212,6 +212,8 @@
   font-weight: 300;
 }
 
+.entry-short { display: none; }
+
 /* ---------- stations ---------- */
 .fall-station-sec {
   position: relative;
@@ -485,22 +487,68 @@
   /* Optical centre on small screens: the copy block is ~310px
      tall here, so its half is smaller. */
   .fall-entry { padding-top: calc(49vh - 155px); }
+  .entry-full { display: none; }
+  .entry-short { display: inline; }
+  .fall-entry-inner p {
+    max-width: 340px;
+    font-size: .9rem;
+    line-height: 1.65;
+  }
   .fall-far { width: 34vw; }
   .fall-near { width: 24vw; }
   .fall-shaft { width: 52vw; }
   .fall-ftag { display: none; }
-  .fall-station { width: calc(100vw - 92px); }
+  .fall-station-sec {
+    min-height: auto;
+    padding: 5vh 18px;
+  }
+  .fall-s2 { min-height: auto; }
+  .fall-station {
+    width: calc(100vw - 84px);
+    padding: 18px 18px 20px;
+  }
   .fall-s1 .fall-station,
-  .fall-s3 .fall-station { margin-left: 52px; }
+  .fall-s3 .fall-station { margin-left: 44px; }
   .fall-s2 .fall-station {
+    padding-top: 18px;
     margin-right: 0;
-    margin-left: 52px;
+    margin-left: 56px;
     text-align: left;
+  }
+  .fall-chips { display: none; }
+  .fall-s3 .fall-station { margin-bottom: 64px; }
+  .fall-s3 .fall-cta {
+    position: absolute;
+    top: calc(100% + 16px);
+    left: calc(50% - 20px);
+    translate: -50% 0;
+    margin-top: 0;
+    white-space: nowrap;
   }
   .fall-s2 .fall-stag { flex-direction: row; }
   .fall-s2 .fall-chips { justify-content: flex-start; }
+  .fall-spec-row {
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+  .fall-station h3 {
+    font-size: 1.35rem;
+    margin: 12px 0 10px;
+  }
+  .fall-station p {
+    font-size: .88rem;
+    line-height: 1.65;
+  }
+  .fall-chips {
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .fall-chip {
+    font-size: .55rem;
+    padding: 6px 10px;
+  }
   .fall-ghost { font-size: 5.2rem; }
-  .fall-bignum { font-size: 5rem; top: -40px; }
+  .fall-bignum { font-size: 3.6rem; top: -30px; }
 }
 
 /* =========================================================

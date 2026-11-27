@@ -39,6 +39,8 @@ export const translations = {
     aboutSpec: 'About me — in three parts',
     aboutEntry:
       "I'm Raka. I build systems and I care about how they hold together — the flow, the data, the interface, and every small decision in between. Below is the short version: who I am, how I work, and why the work holds up under real users, real data, and real deadlines.",
+    aboutEntryMobile:
+      "I'm Raka. I build systems and care how they hold together — flow, data, interface, and the small decisions in between. Here's the short version: who I am, how I work, and why it holds up.",
     aboutS1Ghost: 'Who',
     aboutS1Fig: 'Identity',
     aboutS1Stag: '01 / Who',
@@ -212,6 +214,8 @@ alurCtaPlay: 'Continue in Full Game',
     aboutSpec: 'Tentang saya — 3 bagian',
     aboutEntry:
       'Saya Raka. Saya membangun sistem dan peduli cara semuanya menyatu: alur, data, antarmuka, sampai keputusan kecilnya. Ini versi singkatnya: siapa saya, cara saya bekerja, dan kenapa hasilnya tahan di dunia nyata.',
+    aboutEntryMobile:
+      'Saya Raka. Saya membangun sistem dan peduli cara semuanya menyatu — alur, data, antarmuka, dan keputusan kecilnya. Ini versi singkatnya: siapa saya, cara saya bekerja, dan kenapa hasilnya tahan.',
     aboutS1Ghost: 'Siapa',
     aboutS1Fig: 'Identitas',
     aboutS1Stag: '01 / Siapa',

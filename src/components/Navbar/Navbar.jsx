@@ -226,14 +226,17 @@ export default function Navbar({ subpage = false }) {
         </a>
 
         <button
-          className="navbar-toggler"
+          className={`navbar-toggler ${open ? 'is-open' : ''}`}
           type="button"
           aria-controls="navbarNav"
           aria-expanded={open}
           aria-label={t('navToggle')}
           onClick={() => setOpen(value => !value)}
         >
-          <span className="navbar-toggler-icon" />
+          <span className="navbar-toggler-icon" aria-hidden="true">
+            <span className="toggler-line toggler-line--top" />
+            <span className="toggler-line toggler-line--bottom" />
+          </span>
         </button>
 
         <div className={`collapse navbar-collapse ${open ? 'show' : ''}`} id="navbarNav">

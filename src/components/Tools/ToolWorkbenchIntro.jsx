@@ -14,10 +14,10 @@ const mix = (from, to, progress) =>
   from + (to - from) * progress;
 
 const SCATTER_DESKTOP = [
-  [-0.37, -0.29, -7],
+  [-0.37, -0.26, -7],
   [-0.13, -0.34, 4],
   [0.14, -0.3, -4],
-  [0.35, -0.18, 6],
+  [0.35, -0.15, 6],
   [0.38, 0.08, -4],
   [0.24, 0.29, 4],
   [0.01, 0.33, -3],
@@ -28,17 +28,17 @@ const SCATTER_DESKTOP = [
 ];
 
 const SCATTER_COMPACT = [
-  [-0.24, -0.29, -5],
-  [0.24, -0.29, 5],
-  [-0.2, -0.16, 3],
-  [0.2, -0.16, -3],
-  [-0.25, -0.02, -4],
-  [0.25, -0.02, 4],
-  [-0.19, 0.12, 3],
-  [0.19, 0.12, -3],
-  [-0.24, 0.25, -3],
-  [0.24, 0.25, 3],
-  [0, 0.34, 0]
+  [-0.21, -0.138, -6, 0.72],
+  [-0.444, 0.251, -8, 0.76],
+  [-0.39, -0.222, -9, 0.76],
+  [0.455, -0.191, 7, 0.65],
+  [-0.439, -0.008, -13, 0.72],
+  [0.286, -0.318, 8, 0.6],
+  [-0.34, -0.089, -6, 0.43],
+  [-0.004, -0.244, -7, 0.72],
+  [0.427, 0.273, 13, 1.06],
+  [0.173, -0.169, 7, 0.67],
+  [0.227, -0.099, 8, 0.98]
 ];
 
 export default function ToolWorkbenchIntro({
@@ -107,7 +107,7 @@ export default function ToolWorkbenchIntro({
       // ToolsSection and use these anchors as their real source
       // positions; scrolling back up reverses the whole route.
       const impactX = 0;
-      const impactY = -height / 2 + 108;
+      const impactY = compact ? -height / 2 + 4 : -height / 2 + 108;
 
       cardRefs.current.forEach((anchor, index) => {
         if (!anchor) return;
@@ -128,7 +128,11 @@ export default function ToolWorkbenchIntro({
         const x = mix(pileX, scatterX, flightEase);
         const y = mix(pileY, scatterY, flightEase);
         const rotation = mix(0, scatter[2], flightEase);
-        const scale = mix(0.45, compact ? 0.82 : 1, flightEase);
+        const scale = mix(
+          0.45,
+          compact ? (scatter[3] ?? 0.82) : 1,
+          flightEase
+        );
 
         anchor.style.transform = `
           translate3d(
@@ -149,7 +153,7 @@ export default function ToolWorkbenchIntro({
         anchor.dataset.actorScale = String(scale);
         anchor.dataset.actorSpread = String(flightEase);
         anchor.dataset.actorImpact = String(
-          clamp01(localFlight / 0.3)
+          clamp01(localFlight / (compact ? 0.12 : 0.3))
         );
       });
 

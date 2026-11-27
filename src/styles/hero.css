@@ -544,13 +544,14 @@
     }
 
     .hero-system-shell {
-        width: min(100% - 30px, 620px);
+        width: min(100% - 40px, 620px);
         height: auto;
         min-height: calc(100svh - 46px);
-        padding-top: 82px;
+        padding-top: 20px;
         padding-bottom: 28px;
         display: grid;
-        grid-template-rows: auto auto auto minmax(300px, 45vh) auto auto;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(460px, 60vh) auto auto auto;
         align-content: start;
     }
 
@@ -567,23 +568,36 @@
     .hero-kicker {
         position: relative;
         inset: auto;
-        grid-row: 2;
-        margin-top: 14px;
+        grid-row: 4;
+        justify-self: center;
+        width: fit-content;
+        max-width: 100%;
+        justify-content: center;
+        margin-top: -12px;
         gap: 8px;
         font-size: .47rem;
         letter-spacing: .16em;
     }
 
-    .hero-kicker span:nth-of-type(3),
-    .hero-kicker i:nth-of-type(2) { display: none; }
+    .hero-identity-tag,
+    .hero-copy > p { display: none; }
 
     .hero-title-wrap {
         position: relative;
         inset: auto;
         grid-row: 3;
         width: 100%;
-        margin-top: 18px;
+        margin-top: calc(min(194vw, 760px) * -0.27 + 48px);
         z-index: 5;
+    }
+
+    .hero-title-big {
+        align-items: flex-start;
+        text-align: left;
+    }
+
+    .hero-title-outline {
+        margin-left: 12%;
     }
 
     .hero-title-big {
@@ -603,10 +617,10 @@
     .hero-profile-zone {
         position: relative;
         inset: auto;
-        grid-row: 4;
+        grid-row: 2;
         width: min(86vw, 400px);
         aspect-ratio: 10 / 10.4;
-        margin: 8px auto 0;
+        margin: -18px auto 0;
     }
 
     .hero-profile-img {
@@ -624,7 +638,7 @@
         justify-self: start;
         width: min(235px, 64vw);
         margin-top: -26px;
-        margin-left: 10px;
+        margin-left: 0;
         padding: 10px 12px 10px 11px;
         transform: rotate(-2deg);
     }
@@ -633,7 +647,7 @@
     .hero-identity-tag small { font-size: .51rem; }
 
     .status-badge.hero-status {
-        top: 9%;
+        top: 15%;
         right: 0;
         font-size: .58rem;
     }
@@ -641,8 +655,9 @@
     .hero-copy {
         position: relative;
         inset: auto;
-        grid-row: 6;
+        grid-row: 5;
         width: 100%;
+        margin-top: -4px;
         padding-top: 12px;
         z-index: 8;
     }
@@ -669,13 +684,14 @@
         font-size: .55rem;
     }
 
-    .hero-cv-link { margin-top: 14px; font-size: .54rem; }
+    .hero-cv-link { display: block; margin-top: 14px; font-size: .54rem; text-align: right; }
     .hero-process,
     .hero-coordinate { display: none; }
 
     .marquee-wrapper {
         position: relative;
         bottom: auto;
+        margin-top: -85px;
         padding: 11px 0;
     }
 
@@ -687,15 +703,15 @@
 
 @media (max-width: 420px) {
     .hero-system-shell {
-        width: calc(100% - 24px);
-        padding-top: 88px;
-        grid-template-rows: auto auto auto minmax(285px, 42vh) auto auto;
+        width: calc(100% - 40px);
+        padding-top: 12px;
+        grid-template-rows: auto minmax(430px, 58vh) auto auto auto;
     }
 
-    .hero-title-solid { font-size: clamp(2.55rem, 13.4vw, 3.9rem); }
-    .hero-title-outline { font-size: clamp(3.45rem, 18vw, 5rem); }
+    .hero-title-solid { font-size: clamp(3rem, 15vw, 4.6rem); translate: 0 14px; }
+    .hero-title-outline { font-size: clamp(3rem, 17vw, 4.6rem); }
     .hero-identity-tag { width: 66vw; margin-top: -22px; }
-    .status-badge.hero-status { top: 11%; }
+    .status-badge.hero-status { top: 41%; }
     .hero-slide-knob { transform: translateX(calc(var(--slide-progress) * (100vw - 90px))); }
 }
 
@@ -1063,8 +1079,8 @@
     }
 
     #hero-section.hero-centered .hero-title-big {
-        align-items: center;
-        text-align: center;
+        align-items: flex-start;
+        text-align: left;
     }
 
     /* 115% of the stage height, anchored so the head centre of the
@@ -1095,14 +1111,25 @@
 
 @media (max-width: 767px) {
     #hero-section.hero-centered .hero-title-big {
-        align-items: center;
-        text-align: center;
+        align-items: flex-start;
+        text-align: left;
     }
 
     #hero-section.hero-centered .hero-profile-zone {
-        width: min(97vw, 540px);
+        justify-self: start;
+        left: 50%;
+        width: min(194vw, 760px);
         aspect-ratio: 3330 / 2370;
-        margin-top: 2px;
+        translate: calc(-50% + 5.62%) 0;
+        margin: 6px 0 0;
+    }
+
+    #hero-section.hero-centered .hero-profile-img {
+        left: -13.1vw;
+        scale: .84;
+        transform-origin: 44.38% 23.79%;
+        -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 86%);
+        mask-image: linear-gradient(to bottom, #000 58%, transparent 86%);
     }
 }
 

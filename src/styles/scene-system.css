@@ -620,8 +620,26 @@
         border-radius: 20px;
     }
 
+    .stats-section .row {
+        --bs-gutter-x: 12px;
+        --bs-gutter-y: 12px;
+    }
+
     .stat-item {
-        padding: 16px 8px;
+        padding: 10px 6px;
+    }
+
+    .stat-number {
+        font-size: 1.55rem;
+    }
+
+    .stat-label {
+        font-size: .62rem;
+    }
+
+    .stat-item.stat-tags .stat-number {
+        font-size: .82rem;
+        line-height: 1.35;
     }
 
     .stats-section .row > div:nth-last-child(-n+2) .stat-item {
