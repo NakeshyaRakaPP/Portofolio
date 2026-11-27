@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLanguage } from '../../i18n/LanguageContext';
 import SceneChrome from '../common/SceneChrome';
 import alurShot1 from '../../img/case/alur-1.webp';
 import alurShot2 from '../../img/case/alur-2.webp';
@@ -29,11 +30,7 @@ import '../../styles/alur-section.css';
 const FULL_GAME_URL = 'https://nakeshyarakaPP.github.io/alur/';
 const DEMO_URL = `${import.meta.env.BASE_URL}alur-demo/index.html`;
 
-const features = [
-  [nodeFilter, 'Place machines', 'Filters, splitters, buffers, sorters, mergers — every machine changes what the flow becomes.'],
-  [nodeSplit, 'Connect belts', 'Route tokens with no collisions and no wasted space. One port, one colour, clean lines.'],
-  [tokenRed, 'Run the flow', 'Hit the target output exactly. Clean systems earn three stars; leaks cap the score.']
-];
+const featureSprites = [nodeFilter, nodeSplit, tokenRed];
 
 const flowStrip = [
   [nodeInput, 'Input'],
@@ -42,29 +39,38 @@ const flowStrip = [
   [nodeOutput, 'Output']
 ];
 
-const shots = [
-  [alurShot1, 'Title screen'],
-  [alurShot2, 'Gameplay — Level 1'],
-  [alurShot3, 'Systems Notes'],
-  [alurShot4, 'Level select']
+const shotImages = [alurShot1, alurShot2, alurShot3, alurShot4];
+
+const worldAssets = [
+  ['01', 'The Bakery', world1Bg, world1Filter],
+  ['02', 'The Parcel Hub', world2Bg, world2Filter],
+  ['03', 'The Warehouse', world3Bg, world3Filter],
+  ['04', 'The Assembly Plant', world4Bg, world4Filter],
+  ['05', 'The Airport', world5Bg, world5Filter]
 ];
 
-const worlds = [
-  ['01', 'The Bakery', 'Validation', 'Demo', world1Bg, world1Filter],
-  ['02', 'The Parcel Hub', 'Routing', 'Full game', world2Bg, world2Filter],
-  ['03', 'The Warehouse', 'Queues & stock', 'Full game', world3Bg, world3Filter],
-  ['04', 'The Assembly Plant', 'Balanced inputs', 'Full game', world4Bg, world4Filter],
-  ['05', 'The Airport', 'The full system', 'Full game', world5Bg, world5Filter]
-];
-
-const specs = [
-  ['24', 'Levels'],
-  ['5', 'Worlds'],
-  ['23', 'Systems concepts'],
-  ['3', 'Playable here']
-];
+const specValues = ['24', '5', '23', '3'];
 
 export default function AlurSection() {
+  const { t } = useLanguage();
+  const features = featureSprites.map((sprite, i) => [
+    sprite,
+    t(`alurFeat${i + 1}Title`),
+    t(`alurFeat${i + 1}Body`)
+  ]);
+  const shots = shotImages.map((src, i) => [src, t(`alurShot${i + 1}`)]);
+  const worlds = worldAssets.map(([number, name, bg, sprite], i) => [
+    number,
+    name,
+    t(`alurWorld${i + 1}`),
+    i === 0 ? t('alurWorldDemo') : t('alurWorldFull'),
+    bg,
+    sprite
+  ]);
+  const specs = specValues.map((value, i) => [
+    value,
+    t(['alurSpecLevels', 'alurSpecWorlds', 'alurSpecConcepts', 'alurSpecHere'][i])
+  ]);
   const frameRef = useRef(null);
   const gameRef = useRef(null);
   const observerRef = useRef(null);
@@ -201,15 +207,15 @@ export default function AlurSection() {
     <section id="playground" className="alur-section scene-section scene-alur">
       <SceneChrome
         index="04"
-        label="PLAYABLE SYSTEM"
-        meta="ALUR DEMO"
+        label={t('alurChromeLabel')}
+        meta={t('alurChromeMeta')}
       />
 
       <div className="container">
         <header className="alur-hero reveal in-up" data-delay="0">
           <span className="alur-hero-badge">
             <span className="alur-frame-dot" aria-hidden="true" />
-            Featured game — playable demo
+            {t('alurBadge')}
           </span>
           <h2 className="alur-hero-title">
             <img className="alur-hero-logo" src={alurLogo} alt="ALUR" loading="lazy" />
@@ -231,22 +237,20 @@ export default function AlurSection() {
             </span>
           </div>
           <p className="alur-hero-pitch">
-            A system-flow puzzle about turning what comes in into what must come out.
-            Build the line, watch the tokens run, and learn the real system behind every level —
-            from a bakery queue to an airport floor. The first 3 levels run right here.
+{t('alurPitch')}
           </p>
           <div className="alur-genre-row" aria-label="Game details">
-            <span>System-flow puzzle</span>
-            <span>Educational</span>
-            <span>Plays in browser</span>
-            <span>No install</span>
+            <span>{t('alurChip1')}</span>
+            <span>{t('alurChip2')}</span>
+            <span>{t('alurChip3')}</span>
+            <span>{t('alurChip4')}</span>
           </div>
           <div className="alur-hero-cta">
             <a className="alur-cta alur-cta-primary" href={FULL_GAME_URL} target="_blank" rel="noreferrer">
-              Play Full Game <i className="bi bi-play-fill" aria-hidden="true" />
+              {t('alurPlayFull')} <i className="bi bi-play-fill" aria-hidden="true" />
             </a>
             <a className="alur-cta" href="case-study-alur.html">
-              Case Study <i className="bi bi-arrow-up-right" aria-hidden="true" />
+              {t('alurCaseStudy')} <i className="bi bi-arrow-up-right" aria-hidden="true" />
             </a>
           </div>
         </header>
@@ -255,18 +259,18 @@ export default function AlurSection() {
           <div className="alur-frame-bar">
             <div className="alur-frame-title">
               <img className="alur-frame-logo" src={alurLogo} alt="" aria-hidden="true" loading="lazy" />
-              <span>ALUR — 3-level demo</span>
-              <span className="alur-frame-sub">Starts at Level 1 with Pio&apos;s tutorial</span>
+              <span>{t('alurFrameLabel')}</span>
+              <span className="alur-frame-sub">{t('alurFrameSub')}</span>
             </div>
             <div className="alur-frame-actions">
               <button type="button" className="alur-frame-fullscreen" onClick={toggleFullscreen}>
-                {isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'} <i className="bi bi-arrows-fullscreen" aria-hidden="true" />
+                {isFullscreen ? t('alurExitFullscreen') : t('alurFullscreen')} <i className="bi bi-arrows-fullscreen" aria-hidden="true" />
               </button>
               <a href={FULL_GAME_URL} target="_blank" rel="noreferrer">
-                Full Game <i className="bi bi-box-arrow-up-right" aria-hidden="true" />
+                {t('alurFullGame')} <i className="bi bi-box-arrow-up-right" aria-hidden="true" />
               </a>
               <a href="case-study-alur.html">
-                Case Study <i className="bi bi-arrow-up-right" aria-hidden="true" />
+                {t('alurCaseStudy')} <i className="bi bi-arrow-up-right" aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -274,7 +278,7 @@ export default function AlurSection() {
             {!loaded && (
               <div className="alur-frame-loading" role="status">
                 <span className="alur-frame-spinner" aria-hidden="true" />
-                <span>Loading the demo…</span>
+                <span>{t('alurLoading')}</span>
               </div>
             )}
             <iframe
@@ -289,7 +293,7 @@ export default function AlurSection() {
               style={!isFullscreen && frameHeight ? { height: `${frameHeight}px` } : undefined}
             />
           </div>
-          <p className="alur-frame-hint">On phones, fullscreen landscape gives the board the most room.</p>
+          <p className="alur-frame-hint">{t('alurPhoneHint')}</p>
         </div>
 
         <div className="alur-features reveal in-up" data-delay="0">
@@ -304,8 +308,8 @@ export default function AlurSection() {
 
         <div className="alur-shots reveal in-up" data-delay="100">
           <div className="alur-panel-head">
-            <span>Screenshots</span>
-            <span>From the live build</span>
+            <span>{t('alurShotsTitle')}</span>
+            <span>{t('alurShotsSub')}</span>
           </div>
           <div className="alur-shots-grid">
             {shots.map(([src, caption]) => (
@@ -319,8 +323,8 @@ export default function AlurSection() {
 
         <div className="alur-worlds reveal in-up" data-delay="0">
           <div className="alur-panel-head">
-            <span>Five worlds</span>
-            <span>Every level is a real system</span>
+            <span>{t('alurWorldsTitle')}</span>
+            <span>{t('alurWorldsSub')}</span>
           </div>
           <div className="alur-worlds-grid">
             {worlds.map(([number, name, concept, state, bg, sprite]) => (
@@ -350,7 +354,7 @@ export default function AlurSection() {
           ))}
           <a className="alur-cta alur-cta-primary alur-specs-cta" href={FULL_GAME_URL} target="_blank" rel="noreferrer">
             <img className="alur-specs-pio" src={pioCheer} alt="" aria-hidden="true" loading="lazy" />
-            Continue in Full Game <i className="bi bi-play-fill" aria-hidden="true" />
+            {t('alurCtaPlay')} <i className="bi bi-play-fill" aria-hidden="true" />
           </a>
         </div>
       </div>

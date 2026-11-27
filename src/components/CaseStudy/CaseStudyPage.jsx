@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageContext';
 import { useEffect } from 'react';
 import Navbar from '../Navbar/Navbar';
 import Footer from '../Footer/Footer';
@@ -67,6 +68,7 @@ function StandardSection({ section }) {
 }
 
 export default function CaseStudyPage({ studyId }) {
+  const { t } = useLanguage();
   const study = caseStudies[studyId];
   useReveal();
   useCursor();
@@ -90,7 +92,7 @@ export default function CaseStudyPage({ studyId }) {
         <section className="case-hero">
           <div className="container">
             <a href="index.html#works" className="case-back-link reveal in-left" data-delay="0">
-              <i className="bi bi-arrow-left" aria-hidden="true" /> Back to Selected Works
+              <i className="bi bi-arrow-left" aria-hidden="true" /> {t('caseBack')}
             </a>
             <div className="case-eyebrow reveal in-up mt-4" data-delay="100">{study.eyebrow}</div>
             <h1 className="case-title reveal in-up" data-delay="200">{study.title}</h1>

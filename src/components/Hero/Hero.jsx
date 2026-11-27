@@ -12,16 +12,15 @@ import {
 } from './heroMusic';
 import { shouldPlayHeroBuild, signalHeadlineLanded } from './heroBuildShared';
 import { soundStart, soundChime } from './heroSounds';
+import { useLanguage } from '../../i18n/LanguageContext';
 
-const ROLES = [
-  'SYSTEM ANALYST',
-  'UI/UX ENGINEER',
-  'VISUAL ARCHITECT',
-  'LOGIC & ALGORITHMS',
-  'CREATIVE TECHNOLOGIST'
-];
+function useRoles() {
+  const { t } = useLanguage();
+  return t('heroRoles');
+}
 
 function SlideToWork() {
+  const { t, lang } = useLanguage();
   const trackRef = useRef(null);
   const canvasRef = useRef(null);
   const knobRef = useRef(null);
@@ -38,8 +37,8 @@ function SlideToWork() {
     if (!track || !canvas || !knob || !fill || !img) return undefined;
     const ctx = canvas.getContext('2d');
 
-    const WORD_A = 'SEE MY WORK';
-    const WORD_B = "LET'S GO";
+    const WORD_A = t('heroCtaA');
+    const WORD_B = t('heroCtaB');
     const PAD = 6;
 
     let progress = 0;
@@ -310,7 +309,7 @@ function SlideToWork() {
       track.removeEventListener('pointerup', onUp);
       track.removeEventListener('pointercancel', endDrag);
     };
-  }, []);
+  }, [lang]);
 
   const handleKeyDown = event => {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -379,6 +378,8 @@ function homographyMatrix(src, dst) {
 }
 
 export default function Hero() {
+  const { t } = useLanguage();
+  const ROLES = useRoles();
   const headerRef = useRef(null);
   const badgeRef = useRef(null);
   const [building, setBuilding] = useState(() => shouldPlayHeroBuild());
@@ -791,7 +792,7 @@ export default function Hero() {
         </div>
 
         <div className="hero-kicker reveal in-left" data-delay="130" data-build>
-          <span>IDEAS</span><i>/</i><span>SYSTEMS</span><i>/</i><span>BETTER TOMORROW</span>
+          <span>{t('heroKicker1')}</span><i>/</i><span>{t('heroKicker2')}</span><i>/</i><span>{t('heroKicker3')}</span>
         </div>
 
         <div className="hero-title-wrap" data-parallax="0.022" data-parallax-scroll="0.1">
@@ -803,13 +804,13 @@ export default function Hero() {
 
         <div className="hero-copy reveal in-left" data-delay="460" data-build>
           <p>
-            I design systems, craft experiences, and turn ideas into meaningful digital solutions.
+            {t('heroCopy')}
           </p>
 
           <SlideToWork />
 
           <Magnetic className="hero-cv-link" href="./cv-raka.pdf" download>
-            <span>DOWNLOAD CV</span>
+            <span>{t('heroCv')}</span>
             <i className="bi bi-arrow-down-right" aria-hidden="true" />
           </Magnetic>
         </div>
@@ -831,18 +832,18 @@ export default function Hero() {
         <div className="hero-identity-tag reveal in-left" data-delay="560" data-build>
           <span>RAKA_01</span>
           <strong>Nakeshya Raka Putra Priyatna</strong>
-          <small>Visual System Architect &amp; UI/UX Engineer</small>
+          <small>{t('heroRole')}</small>
         </div>
 
         <div className="status-badge hero-status reveal in-right" data-delay="620" data-build>
           <span className="status-dot" />
-          <span>Available for work</span>
+          <span>{t('heroStatus')}</span>
         </div>
 
         <div className="hero-process" aria-hidden="true" data-build>
-          <div><b>01</b><span>THINK</span></div>
-          <div><b>02</b><span>DESIGN</span></div>
-          <div><b>03</b><span>BUILD</span></div>
+          <div><b>01</b><span>{t('heroProcess1')}</span></div>
+          <div><b>02</b><span>{t('heroProcess2')}</span></div>
+          <div><b>03</b><span>{t('heroProcess3')}</span></div>
         </div>
 
         <div className="hero-coordinate hero-coordinate-a" aria-hidden="true">A / 01</div>

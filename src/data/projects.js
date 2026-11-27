@@ -262,6 +262,7 @@ export const softwareProjects = [
     href: 'case-study-kamela.html',
     title: 'KAMELA — POS Multi-Lokasi',
     description: 'POS CodeIgniter 4 + MySQL yang di-upgrade jadi multi-lokasi: 2 gudang + 1 gerai, dengan transfer stok maker-checker, PO per lokasi, dan rekomendasi restock otomatis.',
+    descriptionEn: 'A CodeIgniter 4 + MySQL point-of-sale upgraded to multi-location: 2 warehouses + 1 store, with maker-checker stock transfers, per-location purchase orders, and automatic restock recommendations.',
     tags: ['CodeIgniter 4', '2026', 'Multi-location Inventory'],
     image: assets.kamelaThumb,
     imageAlt: 'Thumbnail Proyek KAMELA'
@@ -271,6 +272,7 @@ export const softwareProjects = [
     href: 'case-study-conspack.html',
     title: 'Conspack — Asset Reporting System',
     description: 'Sistem pelaporan aset Laravel untuk Telkom Infrastruktur Indonesia: membaca data dari data warehouse dan mengekspor ke template Excel resmi Conspack (48 sheet), laporan F-9.1 & F-11.',
+    descriptionEn: 'A Laravel asset reporting system for Telkom Infrastruktur Indonesia: reads warehouse data and exports it into the official Conspack Excel templates (48 sheets), reports F-9.1 & F-11.',
     tags: ['Laravel', '2026', 'Data Warehouse'],
     image: assets.conspackThumb,
     imageAlt: 'Thumbnail Proyek Conspack'
@@ -280,6 +282,7 @@ export const softwareProjects = [
     href: 'case-study-relaska.html',
     title: 'RELASKA — PC Builder & Smart Store',
     description: 'Toko komputer Laravel dengan Price Trend Radar berbasis Regresi Linear: arah harga tiap komponen diprediksi dari riwayat 6 bulan, lengkap dengan katalog dan alur checkout. PC Builder interaktif sedang dalam pengembangan.',
+    descriptionEn: 'A Laravel computer store with a Linear Regression Price Trend Radar: each component price direction is predicted from 6 months of history, complete with catalog and checkout flow. The interactive PC Builder is in development.',
     tags: ['Laravel', '2026', 'Linear Regression'],
     image: assets.relaskaThumb,
     imageAlt: 'Thumbnail Proyek RELASKA'
@@ -289,6 +292,7 @@ export const softwareProjects = [
     href: 'case-study-companion.html',
     title: 'Herta Companion — Desktop App',
     description: 'Aplikasi pendamping desktop Windows (WinForms + WebView2): fan-out launcher, rak file & riwayat clipboard, pemutar musik dengan lirik, dan notifikasi — antarmuka HTML/CSS yang dibangun pixel-faithful dari desain Figma.',
+    descriptionEn: 'A Windows desktop companion (WinForms + WebView2): fan-out launcher, file shelf & clipboard history, a music player with lyrics, and notifications — an HTML/CSS interface built pixel-faithful from Figma designs.',
     tags: ['C# WinForms', '2026', 'WebView2'],
     image: assets.companionThumb,
     imageAlt: 'Thumbnail Herta Companion'
@@ -297,7 +301,9 @@ export const softwareProjects = [
     id: 'registrasi',
     href: 'case-study-registrasi.html',
     title: 'Aplikasi Registrasi Pasien RS',
+    titleEn: 'Hospital Patient Registration App',
     description: 'Pendaftaran pasien rumah sakit yang patient-first: lihat jadwal dokter, booking online, check-in dengan QR atau kode booking, dan kartu antrean aktif yang selalu tampil di Beranda. Project UTS Sistem Informasi Manajemen.',
+    descriptionEn: 'A patient-first hospital registration app: view doctor schedules, book online, check in with a QR or booking code, and keep an active queue card on the home screen. A Management Information Systems midterm project.',
     tags: ['CodeIgniter 4', '2026', 'Queue System'],
     image: assets.registrasiThumb,
     imageAlt: 'Thumbnail Aplikasi Registrasi Pasien RS'
@@ -307,6 +313,7 @@ export const softwareProjects = [
     href: 'case-study-alur.html',
     title: 'ALUR — System-Flow Puzzle',
     description: 'Game puzzle merakit alur sistem: pasang mesin, sambungkan belt, jalankan flow, dan capai target output persis. 24 level dalam 5 dunia sistem nyata — bakery, parcel hub, warehouse, assembly plant, dan airport — lengkap dengan tutorial Pio dan Systems Notes.',
+    descriptionEn: 'A puzzle game about assembling system flows: place machines, connect belts, run the flow, and hit the target output exactly. 24 levels across 5 real-system worlds — bakery, parcel hub, warehouse, assembly plant, and airport — complete with Pio tutorial and Systems Notes.',
     tags: ['React + TypeScript', '2026', 'Playable Game'],
     image: assets.alurThumb,
     imageAlt: 'Thumbnail game ALUR',
@@ -320,13 +327,21 @@ export const featuredProject = {
   title: 'Website BEM LP3I Kampus Pusat',
   description:
     'The official website of the Student Executive Board (BEM) of Politeknik LP3I Jakarta, Kampus Pusat — designed and built end to end, from the public information pages to the internal systems the board actually runs on.',
+  descriptionId:
+    'Website resmi Badan Eksekutif Mahasiswa (BEM) Politeknik LP3I Jakarta, Kampus Pusat — dirancang dan dibangun dari ujung ke ujung, dari halaman informasi publik sampai sistem internal yang benar-benar dipakai pengurus.',
   points: [
     'PSDM Care Hub — two-level branching forms that route aspirations and reports to the right desk, with a confidential channel for sensitive cases.',
     'Layered admin security — a hidden login route, rate limiting, and activity logging, built on the assumption that a published site will be probed.',
     'Public pages for work programs, announcements, and campus events, managed through a role-based admin panel.'
   ],
+  pointsId: [
+    'PSDM Care Hub — form bercabang dua tingkat yang mengarahkan aspirasi dan laporan ke meja yang tepat, dengan kanal rahasia untuk kasus sensitif.',
+    'Keamanan admin berlapis — rute login tersembunyi, rate limiting, dan logging aktivitas, dibangun dengan asumsi situs yang terbit pasti akan dicoba.',
+    'Halaman publik untuk program kerja, pengumuman, dan acara kampus, dikelola lewat panel admin berbasis peran.'
+  ],
   tags: ['Laravel', 'MySQL', 'Role-Based Admin', '2026'],
   role: 'Built as IT Minister of BEM — design, development, and deployment.',
+  roleId: 'Dibangun sebagai Menteri IT BEM — desain, pengembangan, dan deployment.',
   frameLabel: 'bem portal — system demo',
   video: 'videos/bem-demo.mp4',
   videoAlt: 'Screen recording demo of the BEM LP3I Kampus Pusat website'

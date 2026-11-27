@@ -1,7 +1,9 @@
 import SceneChrome from '../common/SceneChrome';
+import { useLanguage } from '../../i18n/LanguageContext';
 import '../../styles/contact-intro.css';
 
 export default function Contact() {
+  const { t } = useLanguage();
   return (
     <section
       id="contact"
@@ -9,8 +11,8 @@ export default function Contact() {
     >
       <SceneChrome
         index="05"
-        label="OPEN CHANNEL"
-        meta="FINAL SCENE"
+        label={t('contactChromeLabel')}
+        meta={t('contactChromeMeta')}
       />
 
       <div className="contact-intro-inner">
@@ -20,14 +22,14 @@ export default function Contact() {
           aria-hidden="true"
         >
           <span />
-          START A CONVERSATION
+          {t('contactEyebrow')}
           <span />
         </div>
 
         <h2 className="contact-intro-title">
-          LET&apos;S BUILD A
+          {t('contactTitleA')}
           <br />
-          <span>SYSTEM TOGETHER.</span>
+          <span>{t('contactTitleB')}</span>
         </h2>
 
         <div
@@ -35,7 +37,7 @@ export default function Contact() {
           aria-hidden="true"
         >
           <span className="contact-scroll-label">
-            KEEP SCROLLING
+            {t('contactScroll')}
           </span>
 
           <div className="contact-scroll-line">

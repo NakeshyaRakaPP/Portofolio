@@ -518,20 +518,6 @@
 }
 
 /* =========================================================
-   LIGHT MODE
-   ========================================================= */
-
-[data-theme="light"] .scene-section::before,
-[data-theme="light"] .about-scroll-sticky::before {
-    opacity: .54;
-}
-
-[data-theme="light"] .contact-intro-title span,
-[data-theme="light"] .scene-title .outline {
-    -webkit-text-stroke-color: rgba(17, 24, 39, .38);
-}
-
-/* =========================================================
    RESPONSIVE
    ========================================================= */
 

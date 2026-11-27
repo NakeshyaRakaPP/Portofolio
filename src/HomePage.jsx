@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useLanguage } from './i18n/LanguageContext';
 import Navbar from './components/Navbar/Navbar';
 import Hero from './components/Hero/Hero';
 import Stats from './components/Stats/Stats';
@@ -27,6 +28,7 @@ import { useContactScrollGate } from './hooks/useContactScrollGate';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
 
 export default function HomePage() {
+  const { lang } = useLanguage();
   useEffect(() => {
     if (!window.location.hash) return;
     const frame = requestAnimationFrame(() => {
@@ -194,7 +196,7 @@ export default function HomePage() {
       <div className="portfolio-flow">
         <Hero />
         <Stats />
-        <AboutScroll />
+        <AboutScroll key={lang} />
         <ToolsSection />
         <Projects />
         <AlurSection />

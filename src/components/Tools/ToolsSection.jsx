@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageContext';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import ToolCard from './ToolCard';
@@ -17,6 +18,7 @@ const mix = (from, to, progress) =>
   from + (to - from) * progress;
 
 export default function ToolsSection() {
+  const { t } = useLanguage();
   const [activeTool, setActiveTool] = useState(null);
   const [draggingTool, setDraggingTool] = useState(null);
   const [assemblyReady, setAssemblyReady] = useState(false);
@@ -1003,17 +1005,16 @@ export default function ToolsSection() {
           <div className="tools-live-intro">
             <div>
               <span className="tools-live-state">
-                Interactive mode
+                {t('toolsLiveState')}
               </span>
 
               <h2 className="tools-live-title">
-                THE BENCH <span>IS LIVE.</span>
+                {t('toolsLiveTitleA')} <span>{t('toolsLiveTitleB')}</span>
               </h2>
             </div>
 
             <p className="tools-live-copy">
-              The stack is assembled. Pick a tool — or drag it into the
-              workbench — to inspect how it fits into my workflow.
+{t('toolsLiveCopy')}
             </p>
           </div>
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useLanguage } from '../../i18n/LanguageContext';
 import LogoCoverflow from './LogoCoverflow';
 import ProjectHighlight from './ProjectHighlight';
 import { logoProjects, softwareProjects, featuredProject } from '../../data/projects';
@@ -8,6 +9,7 @@ import alurLogo from '../../img/alur/logo.png';
 import pioWave from '../../img/alur/pio-wave.png';
 
 export default function Projects() {
+  const { t, lang } = useLanguage();
   const sectionRef = useRef(null);
 
   /* Card spotlight — an amber radial glow follows the cursor
@@ -59,28 +61,27 @@ export default function Projects() {
     <section id="works" ref={sectionRef} className="works-section scene-section scene-projects">
       <SceneChrome
         index="03"
-        label="SELECTED WORK"
-        meta="PROJECT ARCHIVE"
+        label={t('worksChromeLabel')}
+        meta={t('worksChromeMeta')}
       />
 
       <div className="container">
         <div className="scene-intro reveal in-up" data-delay="0">
           <div>
-            <span className="scene-kicker">Selected / Projects</span>
+            <span className="scene-kicker">{t('worksKicker')}</span>
             <h2 className="scene-title">
-              SYSTEMS I&apos;VE <span className="outline">SHIPPED.</span>
+              {t('worksTitleA')} <span className="outline">{t('worksTitleB')}</span>
             </h2>
           </div>
           <p className="scene-description">
-            A mix of identity work and software systems. Different outputs,
-            same approach: structure the problem, design the logic, then make it usable.
+{t('worksDesc')}
           </p>
         </div>
 
         <div className="project-category-block">
           <div className="project-category-header reveal in-left" data-delay="0">
-            <span className="cat-num">01 / VISUAL SYSTEMS</span>
-            <h3>Logo Designs</h3>
+            <span className="cat-num">{t('worksCat1')}</span>
+            <h3>{t('worksCat1Title')}</h3>
           </div>
 
           <div className="reveal in-up" data-delay="100">
@@ -90,8 +91,8 @@ export default function Projects() {
 
         <div className="project-category-block">
           <div className="project-category-header reveal in-left" data-delay="0">
-            <span className="cat-num">02 / FEATURED SYSTEM</span>
-            <h3>Project Highlight</h3>
+            <span className="cat-num">{t('worksCat2')}</span>
+            <h3>{t('worksCat2Title')}</h3>
           </div>
 
           <ProjectHighlight project={featuredProject} />
@@ -99,8 +100,8 @@ export default function Projects() {
 
         <div className="project-category-block">
           <div className="project-category-header reveal in-left" data-delay="0">
-            <span className="cat-num">03 / DIGITAL SYSTEMS</span>
-            <h3>Software Architecture &amp; Development</h3>
+            <span className="cat-num">{t('worksCat3')}</span>
+            <h3>{t('worksCat3Title')}</h3>
           </div>
 
           <div className="row g-4">
@@ -110,7 +111,7 @@ export default function Projects() {
                   {project.pending ? (
                     <div className="project-card-media is-pending">
                       <i className="bi bi-image" aria-hidden="true" />
-                      <span>Screenshot coming soon</span>
+                      <span>{t('worksPending')}</span>
                     </div>
                   ) : (
                     <div className="project-card-media">
@@ -125,7 +126,7 @@ export default function Projects() {
                         <>
                           <span className="project-card-game-badge">
                             <img src={alurLogo} alt="" aria-hidden="true" loading="lazy" />
-                            Playable demo
+                            {t('worksPlayable')}
                           </span>
                           <img className="project-card-game-pio" src={pioWave} alt="" aria-hidden="true" loading="lazy" />
                         </>
@@ -137,10 +138,10 @@ export default function Projects() {
                     <div className="project-card-tags">
                       {project.tags.map(tag => <span className="project-tag" key={tag}>{tag}</span>)}
                     </div>
-                    <h5 className="project-card-title">{project.title}</h5>
-                    <p className="project-card-desc">{project.description}</p>
+                    <h5 className="project-card-title">{lang === 'en' ? (project.titleEn ?? project.title) : project.title}</h5>
+                    <p className="project-card-desc">{lang === 'en' ? (project.descriptionEn ?? project.description) : project.description}</p>
                     <Magnetic as="span" className="project-card-btn">
-                      View Case Study <i className="bi bi-arrow-up-right" aria-hidden="true" />
+                      {t('worksCaseStudy')} <i className="bi bi-arrow-up-right" aria-hidden="true" />
                     </Magnetic>
                   </div>
                 </a>

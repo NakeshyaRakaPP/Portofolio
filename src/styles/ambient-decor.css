@@ -703,56 +703,6 @@
 
 
 /* =========================================================
-   LIGHT MODE
-   ========================================================= */
-
-[data-theme="light"] .ambient-word {
-    -webkit-text-stroke:
-        1px
-        rgba(30, 32, 41, .055);
-}
-
-[data-theme="light"] .ambient-meta {
-    color:
-        rgba(30, 32, 41, .18);
-}
-
-[data-theme="light"] .ambient-orbit {
-    border-color:
-        rgba(30, 32, 41, .045);
-}
-
-[data-theme="light"] .ambient-node {
-    border-color:
-        rgba(30, 32, 41, .06);
-
-    background:
-        rgba(30, 32, 41, .012);
-
-    color:
-        rgba(30, 32, 41, .17);
-}
-
-[data-theme="light"] .ambient-node i {
-    color:
-        rgba(30, 32, 41, .21);
-}
-
-[data-theme="light"] .ambient-grid {
-    background-image:
-        linear-gradient(
-            rgba(30, 32, 41, .035) 1px,
-            transparent 1px
-        ),
-        linear-gradient(
-            90deg,
-            rgba(30, 32, 41, .035) 1px,
-            transparent 1px
-        );
-}
-
-
-/* =========================================================
    MOTION
    ========================================================= */
 

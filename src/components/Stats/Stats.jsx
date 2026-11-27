@@ -1,10 +1,12 @@
-const stats = [
-  { value: 10, suffix: '+', label: 'Projects' },
-  { value: 5, suffix: '+', label: 'Years Designing' },
-  { value: 5, suffix: '+', label: 'Logo Designs' }
-];
+import { useLanguage } from '../../i18n/LanguageContext';
 
 export default function Stats() {
+  const { t } = useLanguage();
+  const stats = [
+    { value: 10, suffix: '+', label: t('statsProjects') },
+    { value: 5, suffix: '+', label: t('statsYears') },
+    { value: 5, suffix: '+', label: t('statsLogos') }
+  ];
   return (
     <section id="stats" className="stats-section">
       <div className="container">
@@ -19,8 +21,8 @@ export default function Stats() {
           ))}
           <div className="col-6 col-md-3">
             <div className="stat-item stat-tags text-center reveal in-up" data-delay="300">
-              <h3 className="stat-number">UI &nbsp;•&nbsp; System Analysis &nbsp;•&nbsp; Front-End</h3>
-              <p className="stat-label">Core Focus</p>
+              <h3 className="stat-number">{t('statsTags')}</h3>
+              <p className="stat-label">{t('statsFocus')}</p>
             </div>
           </div>
         </div>

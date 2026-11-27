@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useTheme } from '../../hooks/useTheme';
+import { useLanguage } from '../../i18n/LanguageContext';
 import { assets } from '../../data/assets';
 import {
   shouldShowStartGate,
@@ -7,8 +7,52 @@ import {
 } from '../Hero/heroBuildShared';
 import { soundBrandGlitch } from '../Hero/heroSounds';
 
+
+function FlagGB() {
+  return (
+    <svg viewBox="0 0 60 30" preserveAspectRatio="none" aria-hidden="true">
+      <rect width="60" height="30" fill="#012169" />
+      <path d="M0 0 L60 30 M60 0 L0 30" stroke="#fff" strokeWidth="6" />
+      <path d="M0 0 L60 30 M60 0 L0 30" stroke="#C8102E" strokeWidth="2.4" />
+      <path d="M30 0 V30 M0 15 H60" stroke="#fff" strokeWidth="10" />
+      <path d="M30 0 V30 M0 15 H60" stroke="#C8102E" strokeWidth="6" />
+    </svg>
+  );
+}
+
+function FlagID() {
+  return (
+    <svg viewBox="0 0 60 30" preserveAspectRatio="none" aria-hidden="true">
+      <rect width="60" height="15" fill="#E70011" />
+      <rect y="15" width="60" height="15" fill="#fff" />
+    </svg>
+  );
+}
+
+function LangToggle({ lang, toggleLang, label }) {
+  return (
+    <button
+      id="lang-toggle"
+      type="button"
+      role="switch"
+      aria-checked={lang === 'id'}
+      className={`lang-toggle-btn${lang === 'id' ? ' is-id' : ''}`}
+      onClick={toggleLang}
+      aria-label={label}
+    >
+      <span className={`lang-toggle-label${lang === 'en' ? ' is-active' : ''}`}>EN</span>
+      <span className="lang-toggle-track" aria-hidden="true">
+        <span className={`lang-toggle-flag${lang === 'en' ? ' is-on' : ''}`}><FlagGB /></span>
+        <span className={`lang-toggle-flag${lang === 'id' ? ' is-on' : ''}`}><FlagID /></span>
+        <span className="lang-toggle-knob" />
+      </span>
+      <span className={`lang-toggle-label${lang === 'id' ? ' is-active' : ''}`}>ID</span>
+    </button>
+  );
+}
+
 export default function Navbar({ subpage = false }) {
-  const { theme, toggleTheme } = useTheme();
+  const { lang, toggleLang, t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(subpage);
   const [active, setActive] = useState('about');
@@ -131,7 +175,7 @@ export default function Navbar({ subpage = false }) {
     if (!activeLink) return;
     indicatorRef.current.style.width = `${activeLink.offsetWidth}px`;
     indicatorRef.current.style.left = `${activeLink.offsetLeft}px`;
-  }, [active, subpage, open]);
+  }, [active, subpage, open, lang]);
 
   const homeHref = subpage ? 'index.html' : '#hero-section';
 
@@ -150,15 +194,7 @@ export default function Navbar({ subpage = false }) {
             <span className="brand-text" aria-hidden="true">RAKA<span className="brand-text-dot">.</span></span>
           </a>
           <div className="ms-auto">
-            <button
-              id="theme-toggle"
-              type="button"
-              className={`btn rounded-circle theme-toggle-btn ${theme === 'light' ? 'btn-outline-dark' : 'btn-outline-light'}`}
-              onClick={toggleTheme}
-              aria-label="Toggle color theme"
-            >
-              <i className={`bi ${theme === 'light' ? 'bi-sun-fill' : 'bi-moon-stars-fill'}`} aria-hidden="true" />
-            </button>
+            <LangToggle lang={lang} toggleLang={toggleLang} label={t('langToggle')} />
           </div>
         </div>
       </nav>
@@ -166,10 +202,10 @@ export default function Navbar({ subpage = false }) {
   }
 
   const links = [
-    ['about', 'About'],
-    ['skills', 'Toolkit'],
-    ['works', 'Projects'],
-    ['contact', 'Contact']
+    ['about', t('navAbout')],
+    ['skills', t('navToolkit')],
+    ['works', t('navProjects')],
+    ['contact', t('navContact')]
   ];
 
   return (
@@ -194,7 +230,7 @@ export default function Navbar({ subpage = false }) {
           type="button"
           aria-controls="navbarNav"
           aria-expanded={open}
-          aria-label="Toggle navigation"
+          aria-label={t('navToggle')}
           onClick={() => setOpen(value => !value)}
         >
           <span className="navbar-toggler-icon" />
@@ -215,15 +251,7 @@ export default function Navbar({ subpage = false }) {
               </li>
             ))}
             <li className="nav-item ms-3">
-              <button
-                id="theme-toggle"
-                type="button"
-                className={`btn rounded-circle theme-toggle-btn ${theme === 'light' ? 'btn-outline-dark' : 'btn-outline-light'}`}
-                onClick={toggleTheme}
-                aria-label="Toggle color theme"
-              >
-                <i className={`bi ${theme === 'light' ? 'bi-sun-fill' : 'bi-moon-stars-fill'}`} aria-hidden="true" />
-              </button>
+              <LangToggle lang={lang} toggleLang={toggleLang} label={t('langToggle')} />
             </li>
             <div className="nav-indicator" ref={indicatorRef} aria-hidden="true" />
           </ul>

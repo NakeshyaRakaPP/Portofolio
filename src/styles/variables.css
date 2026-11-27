@@ -102,33 +102,3 @@ a {
     font-weight: 600;
     letter-spacing: .01em;
 }
-
-[data-theme="light"] {
-    color-scheme: light;
-    --bg-deep: #e8ebf0;
-    --bg-dark: #f1f3f6;
-    --surface-1: #f8f9fb;
-    --surface-2: #ffffff;
-    --surface-3: #eef1f5;
-    --surface-glass: rgba(255, 255, 255, .54);
-    --card-bg: var(--surface-2);
-
-    --accent-color: #d99000;
-    --accent-line: rgba(217, 144, 0, .36);
-    --accent-glow: rgba(217, 144, 0, .10);
-
-    --text-main: #151922;
-    --text-muted: #667085;
-    --text-faint: rgba(21, 25, 34, .42);
-    --line-color: rgba(21, 25, 34, .10);
-    --grid-line: rgba(21, 25, 34, .035);
-    --outline-color: rgba(21, 25, 34, .34);
-
-    --shadow-soft: 0 20px 58px rgba(33, 43, 54, .08);
-    --shadow-scene: 0 34px 90px rgba(33, 43, 54, .12);
-}
-
-[data-theme="light"] .hero-bg-layer {
-    filter: invert(1) hue-rotate(180deg) brightness(1.08) opacity(.72);
-    mix-blend-mode: multiply;
-}

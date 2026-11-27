@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageContext';
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -7,14 +8,10 @@ import '../../styles/cinematic-footer.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const MARQUEE_ITEMS = [
-  'SYSTEM THINKING',
-  'UI/UX ENGINEERING',
-  'SYSTEM ANALYSIS',
-  'VISUAL DESIGN',
-  'WEB DEVELOPMENT',
-  'CREATIVE TECHNOLOGY'
-];
+function useMarqueeItems() {
+  const { t } = useLanguage();
+  return t('footerMarquee');
+}
 
 function MagneticAction({
   as: Component = 'a',
@@ -102,6 +99,7 @@ function MagneticAction({
 }
 
 function MarqueeGroup() {
+  const MARQUEE_ITEMS = useMarqueeItems();
   return (
     <div className="cinematic-footer-marquee-group">
       {MARQUEE_ITEMS.map(item => (
@@ -118,6 +116,7 @@ function MarqueeGroup() {
 }
 
 export default function CinematicFooter() {
+  const { t } = useLanguage();
   const shellRef = useRef(null);
   const giantTextRef = useRef(null);
   const headingRef = useRef(null);
@@ -303,16 +302,16 @@ export default function CinematicFooter() {
 
         <div className="cinematic-footer-center">
           <p className="cinematic-footer-kicker">
-            // END OF SYSTEM
+            {t('footerKicker')}
           </p>
 
           <h2
             ref={headingRef}
             className="cinematic-footer-heading"
           >
-            YOU&apos;VE REACHED
+            {t('footerTitleA')}
             <br />
-            <span>THE END.</span>
+            <span>{t('footerTitleB')}</span>
           </h2>
 
           <p
@@ -330,7 +329,7 @@ export default function CinematicFooter() {
           >
             <div className="cinematic-footer-actions-primary">
               <MagneticAction href="#about">
-                <span>About</span>
+                <span>{t('footerAbout')}</span>
                 <i
                   className="bi bi-arrow-up-right"
                   aria-hidden="true"
@@ -338,7 +337,7 @@ export default function CinematicFooter() {
               </MagneticAction>
 
               <MagneticAction href="#works">
-                <span>Projects</span>
+                <span>{t('footerProjects')}</span>
                 <i
                   className="bi bi-arrow-up-right"
                   aria-hidden="true"
@@ -375,14 +374,14 @@ export default function CinematicFooter() {
           <div className="cinematic-footer-copyright">
             © 2026 Nakeshya Raka Putra Priyatna
             <span className="cinematic-footer-music-credit">
-              Hero music — “Golden Sign” by Sān-Z STUDIO / HOYO-MiX (Zenless Zone Zero)
+              {t('footerMusic')}
             </span>
           </div>
 
           <div className="cinematic-footer-signature">
-            <span>DESIGNING SYSTEMS</span>
+            <span>{t('footerTagA')}</span>
             <i aria-hidden="true" />
-            <span>NOT JUST SCREENS</span>
+            <span>{t('footerTagB')}</span>
           </div>
 
           <MagneticAction

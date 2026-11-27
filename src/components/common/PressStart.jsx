@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLanguage } from '../../i18n/LanguageContext';
 import { shouldShowStartGate, signalStartPressed } from '../Hero/heroBuildShared';
 import {
   unlockHeroSounds,
@@ -209,6 +210,7 @@ function SceneBurst() {
 }
 
 export default function PressStart() {
+  const { t } = useLanguage();
   const [enabled] = useState(() => shouldShowStartGate());
   const [phase, setPhase] = useState('idle'); // idle | leaving | gone
   const [scene, setScene] = useState(0);
@@ -482,7 +484,7 @@ export default function PressStart() {
       </div>
       <div className="ps-corner ps-corner--tr" aria-hidden="true">EST. 2026</div>
       <div className="ps-corner ps-corner--bl" aria-hidden="true">JAKARTA, ID</div>
-      <div className="ps-corner ps-corner--br" aria-hidden="true">SOUND STARTS WITH YOU</div>
+      <div className="ps-corner ps-corner--br" aria-hidden="true">{t('pressSound')}</div>
 
       <div className="ps-stage">
         <div className="ps-scenes">

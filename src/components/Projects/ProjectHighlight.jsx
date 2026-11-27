@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 /* Featured-system highlight: copy on the left, a live
    demo reel on the right. The video only plays while
@@ -6,6 +7,7 @@ import { useEffect, useRef } from 'react';
    screen it pauses, so a looping demo never burns
    cycles or battery below the fold. */
 export default function ProjectHighlight({ project }) {
+  const { t, lang } = useLanguage();
   const videoRef = useRef(null);
 
   useEffect(() => {
@@ -32,12 +34,12 @@ export default function ProjectHighlight({ project }) {
       <div className="highlight-copy">
         <span className="highlight-eyebrow">
           <span className="highlight-live-dot" aria-hidden="true" />
-          Featured System — Live Demo
+          {t('worksHighlightEyebrow')}
         </span>
         <h4 className="highlight-title">{project.title}</h4>
-        <p className="highlight-desc">{project.description}</p>
+        <p className="highlight-desc">{lang === 'id' ? (project.descriptionId ?? project.description) : project.description}</p>
         <ul className="highlight-points">
-          {project.points.map(point => (
+          {(lang === 'id' ? (project.pointsId ?? project.points) : project.points).map(point => (
             <li key={point}>{point}</li>
           ))}
         </ul>
@@ -46,9 +48,9 @@ export default function ProjectHighlight({ project }) {
             <span className="project-tag" key={tag}>{tag}</span>
           ))}
         </div>
-        <p className="highlight-role">{project.role}</p>
+        <p className="highlight-role">{lang === 'id' ? (project.roleId ?? project.role) : project.role}</p>
         <a className="highlight-cta" href={project.href}>
-          View Case Study <i className="bi bi-arrow-up-right" aria-hidden="true" />
+          {t('worksCaseStudy')} <i className="bi bi-arrow-up-right" aria-hidden="true" />
         </a>
       </div>
 

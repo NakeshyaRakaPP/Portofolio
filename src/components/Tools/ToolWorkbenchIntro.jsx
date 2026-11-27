@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useLanguage } from '../../i18n/LanguageContext';
 import SceneChrome from '../common/SceneChrome';
 
 const clamp01 = value => Math.max(0, Math.min(1, value));
@@ -45,6 +46,7 @@ export default function ToolWorkbenchIntro({
   anchorRefs,
   sceneRef
 }) {
+  const { t } = useLanguage();
   const wrapRef = useRef(null);
   const stickyRef = useRef(null);
   const cardRefs = useRef([]);
@@ -220,8 +222,8 @@ export default function ToolWorkbenchIntro({
       >
         <SceneChrome
           index="02"
-          label="TOOLKIT"
-          meta="WORKBENCH"
+          label={t('toolsChromeLabel')}
+          meta={t('toolsChromeMeta')}
         />
 
         <div className="workbench-intro-grid" />
@@ -229,15 +231,15 @@ export default function ToolWorkbenchIntro({
 
         <div className="workbench-intro-copy">
           <span className="workbench-intro-kicker">
-            TOOLS / TECHNOLOGIES
+            {t('toolsKicker')}
           </span>
 
           <h2 ref={titleRef} className="workbench-intro-title">
-            MY <span>WORKBENCH</span>
+            {t('toolsTitleA')} <span>{t('toolsTitleB')}</span>
           </h2>
 
           <p ref={subtitleRef} className="workbench-intro-subtitle">
-            The stack behind how I design, build, test, and refine systems.
+            {t('toolsSubtitle')}
           </p>
         </div>
 

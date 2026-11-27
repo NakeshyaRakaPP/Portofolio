@@ -297,19 +297,6 @@
     transform: translateX(8px);
 }
 
-[data-theme="light"] .logo-case-page {
-    background:
-        radial-gradient(circle at 78% 14%, color-mix(in srgb, var(--logo-accent) 7%, transparent), transparent 30%),
-        var(--bg-dark);
-}
-
-[data-theme="light"] .logo-case-mark,
-[data-theme="light"] .logo-case-feature figure,
-[data-theme="light"] .logo-case-gallery-item {
-    border-color: rgba(30,32,41,.08);
-    background-color: rgba(30,32,41,.02);
-}
-
 @media (max-width: 900px) {
     .logo-case-head {
         grid-template-columns: 1fr;

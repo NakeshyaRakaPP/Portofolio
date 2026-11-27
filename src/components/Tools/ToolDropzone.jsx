@@ -1,4 +1,5 @@
 import { forwardRef } from 'react';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 const ToolDropzone = forwardRef(
   function ToolDropzone(
@@ -8,6 +9,7 @@ const ToolDropzone = forwardRef(
     },
     ref
   ) {
+    const { t, lang } = useLanguage();
     return (
       <div
         ref={ref}
@@ -35,11 +37,11 @@ const ToolDropzone = forwardRef(
           </span>
 
           <strong>
-            DROP HERE
+            {t('toolsDropHere')}
           </strong>
 
           <span>
-            or click any tool
+            {t('toolsDropOr')}
           </span>
         </div>
 
@@ -86,7 +88,7 @@ const ToolDropzone = forwardRef(
 
 
             <p>
-              {tool.description}
+              {lang === 'id' ? (tool.descriptionId ?? tool.description) : tool.description}
             </p>
 
 

@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageContext';
 import { useEffect, useRef } from 'react';
 import SceneChrome from '../common/SceneChrome';
 import poseStandImg from '../../img/fall/pose-stand.png';
@@ -44,6 +45,12 @@ const SHARD_CLIPS = [
 ];
 
 export default function AboutScroll() {
+  const { t } = useLanguage();
+  const renderPara = (text, strong) => {
+    if (!strong || !text.includes(strong)) return text;
+    const [before, after] = text.split(strong);
+    return (<>{before}<strong>{strong}</strong>{after}</>);
+  };
   const rootRef = useRef(null);
 
   useEffect(() => {
@@ -373,102 +380,88 @@ export default function AboutScroll() {
 
         <div className="fall-entry-seg" data-entry-seg>
         <div className="fall-entry">
-          <SceneChrome index="01" label="ABOUT / PROCESS" meta="SYSTEM THINKING" />
+          <SceneChrome index="01" label={t('aboutChromeLabel')} meta={t('aboutChromeMeta')} />
           <div className="fall-entry-inner">
-            <div className="fall-kicker">About Me</div>
+            <div className="fall-kicker">{t('aboutKicker')}</div>
             <h2 className="fall-h1">
-              I build systems.
+              {t('aboutH1a')}
               <br />
-              <span className="fall-mut">End to end.</span>
+              <span className="fall-mut">{t('aboutH1b')}</span>
             </h2>
-            <div className="fall-entry-spec">About me — in three parts</div>
+            <div className="fall-entry-spec">{t('aboutSpec')}</div>
             <p>
-              I&apos;m Raka. I build systems and I care about how they hold
-              together — the flow, the data, the interface, and every small
-              decision in between. Below is the short version: who I am, how
-              I work, and why the work holds up under real users, real data,
-              and real deadlines.
+{t('aboutEntry')}
             </p>
           </div>
         </div>
         </div>
 
         <div className="fall-station-sec fall-s1">
-          <div className="fall-ghost" data-ghost style={{ top: '6%', left: '3%' }}>Who</div>
+          <div className="fall-ghost" data-ghost style={{ top: '6%', left: '3%' }}>{t('aboutS1Ghost')}</div>
           <div className="fall-station">
             <div className="fall-bignum" aria-hidden="true">01</div>
             <div className="fall-spec-row">
-              <span><b>Fig. 01</b> — Identity</span>
-              <span>Sheet 01/03</span>
+              <span><b>Fig. 01</b> — {t('aboutS1Fig')}</span>
+              <span>{t('aboutSheet')} 01/03</span>
             </div>
-            <div className="fall-stag">01 / Who</div>
-            <h3>Curious by<br />default.</h3>
+            <div className="fall-stag">{t('aboutS1Stag')}</div>
+            <h3>{t('aboutS1H3a')}<br />{t('aboutS1H3b')}</h3>
             <p data-words>
-              I&apos;m <strong>Raka</strong> — an informatics student in Jakarta
-              who keeps taking systems apart to see why they work: a checkout
-              flow, a campus bureaucracy, a reporting pipeline. That habit
-              turned into real work for real organizations.
+{renderPara(t('aboutS1Para'), 'Raka')}
             </p>
             <div className="fall-chips">
               <span className="fall-chip fall-hot">Nakeshya Raka Putra Priyatna</span>
               <span className="fall-chip">Jakarta, ID</span>
-              <span className="fall-chip">Informatics student</span>
+              <span className="fall-chip">{t('aboutS1Chip')}</span>
             </div>
           </div>
         </div>
 
         <div className="fall-station-sec fall-s2">
-          <div className="fall-ghost" data-ghost style={{ top: '4%', right: '2%' }}>Method</div>
+          <div className="fall-ghost" data-ghost style={{ top: '4%', right: '2%' }}>{t('aboutS2Ghost')}</div>
           <div className="fall-station">
             <div className="fall-bignum" aria-hidden="true">02</div>
             <div className="fall-spec-row">
-              <span><b>Fig. 02</b> — Method</span>
-              <span>Sheet 02/03</span>
+              <span><b>Fig. 02</b> — {t('aboutS2Fig')}</span>
+              <span>{t('aboutSheet')} 02/03</span>
             </div>
-            <div className="fall-stag">02 / Method</div>
-            <h3>&ldquo;System thinker&rdquo;<br />is a sequence.</h3>
+            <div className="fall-stag">{t('aboutS2Stag')}</div>
+            <h3>{t('aboutS2H3a')}<br />{t('aboutS2H3b')}</h3>
             <p data-words>
-              It is not a title, it is an order of operations. Before color,
-              before code, I map three things — <strong>who acts, what data
-              flows, and where decisions happen</strong>. Get those right and
-              the interface almost designs itself. Get them wrong and no
-              polish can save it.
+{renderPara(t('aboutS2Para'), t('aboutS2Strong'))}
             </p>
             <div className="fall-chips">
-              <span className="fall-chip fall-hot">Web Systems</span>
-              <span className="fall-chip">Data &amp; Reporting Pipelines</span>
-              <span className="fall-chip">POS &amp; Inventory</span>
-              <span className="fall-chip">Interface Design</span>
+              <span className="fall-chip fall-hot">{t('aboutS2Chip1')}</span>
+              <span className="fall-chip">{t('aboutS2Chip2')}</span>
+              <span className="fall-chip">{t('aboutS2Chip3')}</span>
+              <span className="fall-chip">{t('aboutS2Chip4')}</span>
             </div>
           </div>
-          <div className="fall-ftag" data-ftag style={{ left: '48%', top: '24%' }}>Actors</div>
-          <div className="fall-ftag" data-ftag style={{ left: '55%', top: '47%' }}>Data</div>
-          <div className="fall-ftag" data-ftag style={{ left: '44%', top: '70%' }}>Decisions</div>
+          <div className="fall-ftag" data-ftag style={{ left: '48%', top: '24%' }}>{t('aboutS2Tag1')}</div>
+          <div className="fall-ftag" data-ftag style={{ left: '55%', top: '47%' }}>{t('aboutS2Tag2')}</div>
+          <div className="fall-ftag" data-ftag style={{ left: '44%', top: '70%' }}>{t('aboutS2Tag3')}</div>
         </div>
 
         <div className="fall-station-sec fall-s3">
-          <div className="fall-ghost" data-ghost style={{ top: '6%', left: '4%' }}>Why me</div>
+          <div className="fall-ghost" data-ghost style={{ top: '6%', left: '4%' }}>{t('aboutS3Ghost')}</div>
           <div className="fall-station">
             <div className="fall-bignum" aria-hidden="true">03</div>
             <div className="fall-spec-row">
-              <span><b>Fig. 03</b> — Outcome</span>
-              <span>Sheet 03/03</span>
+              <span><b>Fig. 03</b> — {t('aboutS3Fig')}</span>
+              <span>{t('aboutSheet')} 03/03</span>
             </div>
-            <div className="fall-stag">03 / Why me</div>
-            <h3>The whole system,<br />one pair of hands.</h3>
+            <div className="fall-stag">{t('aboutS3Stag')}</div>
+            <h3>{t('aboutS3H3a')}<br />{t('aboutS3H3b')}</h3>
             <p data-words>
-              Most designers stop at the mockup. Most developers skip the
-              design. I carry a problem from the first diagram to a system
-              running in production — and it has survived <strong>real users,
-              real data, and real deadlines</strong>.
+{renderPara(t('aboutS3Para'), t('aboutS3Strong'))}
             </p>
             <a className="fall-cta" data-cta href="#works">
-              See the systems <span aria-hidden="true">→</span>
+              {t('aboutS3Cta')} <span aria-hidden="true">→</span>
             </a>
           </div>
         </div>
 
-        <div className="fall-endmark">That&apos;s me — the systems are next</div>
+        <div className="fall-endmark">{t('aboutEndmark')}</div>
         <div className="fall-burst" data-burst aria-hidden="true" />
       </div>
     </section>

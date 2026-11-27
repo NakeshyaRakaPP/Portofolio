@@ -315,30 +315,6 @@
 
 
 /* =========================================================
-   LIGHT MODE
-   ========================================================= */
-
-[data-theme="light"] .contact-intro::after {
-    border-color:
-        rgba(30, 32, 41, .04);
-}
-
-
-[data-theme="light"] .contact-intro-title span {
-    -webkit-text-stroke:
-        1px
-        rgba(30, 32, 41, .46);
-}
-
-
-[data-theme="light"] .contact-intro-eyebrow,
-[data-theme="light"] .contact-scroll-label {
-    color:
-        rgba(30, 32, 41, .36);
-}
-
-
-/* =========================================================
    MOBILE
    ========================================================= */
 
