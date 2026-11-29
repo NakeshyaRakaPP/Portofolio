@@ -15,8 +15,11 @@ export function useParallax(enabled = true) {
 
     if (touch) {
       let ticking = false;
+      const heroBottomAbs = hero.getBoundingClientRect().bottom + window.scrollY;
       const apply = () => {
         ticking = false;
+        /* Hero parallax only matters while the hero is on screen. */
+        if (window.scrollY > heroBottomAbs + 50) return;
         const rect = hero.getBoundingClientRect();
         const scrollShift = Math.max(0, -rect.top);
         elements.forEach(el => {

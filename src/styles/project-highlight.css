@@ -206,5 +206,43 @@
     .highlight-media {
         order: -1;
     }
+
+    /* Tipografi mobile dirapatkan supaya card tidak terlalu
+       menjulang; isi teksnya utuh, tidak dipotong. */
+    .highlight-panel {
+        gap: 20px;
+        padding: 20px;
+    }
+
+    .highlight-title {
+        font-size: 24px;
+        margin: 10px 0 8px;
+    }
+
+    .highlight-desc {
+        font-size: 14px;
+        line-height: 1.6;
+        margin-bottom: 14px;
+    }
+
+    .highlight-points {
+        gap: 8px;
+        margin-bottom: 14px;
+    }
+
+    .highlight-points li {
+        font-size: 13.5px;
+        line-height: 1.5;
+        padding-left: 18px;
+    }
+
+    .highlight-tags {
+        margin-bottom: 14px;
+    }
+
+    .highlight-cta {
+        margin-top: 16px;
+        padding: 10px 18px;
+    }
 }
 

@@ -974,30 +974,45 @@
         height: 28px;
     }
 
-    /* Baris atas: 7 chip ikon sebaris penuh. */
-    .tools-top-row {
-        grid-template-columns: repeat(7, minmax(0, 1fr));
+    /* Sebelas chip jadi satu grid 6 kolom: 6 chip di baris atas,
+       5 chip di baris bawah, dropzone full-width paling bawah.
+       Kontainer baris desktop dilebur dengan display:contents
+       supaya slot-slotnya mengalir sebagai satu urutan. Blok ini
+       sengaja menimpa aturan <=767px dan <=420px di atasnya dalam
+       file ini (urutan terakhir menang). */
+    .tools-layout {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
         gap: 6px;
     }
 
-    /* Baris bawah: 4 chip samping (dari .tools-side yang
-       display:contents) sebaris di baris pertama, dropzone
-       full-width di baris kedua — paling bawah. Blok ini sengaja
-       menimpa aturan <=767px dan <=420px di atasnya dalam file
-       ini (urutan terakhir menang). */
-    .tools-bottom-layout {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 6px;
+    .tools-layout .tool-card-slot {
+        grid-column: span 2;
+    }
+
+    /* Chip ketujuh membuka baris bawah; digeser setengah kolom
+       supaya lima chip baris bawah berada di tengah. */
+    .tools-top-row > .tool-card-slot:nth-child(7) {
+        grid-column: 2 / span 2;
+    }
+
+    .tools-top-row,
+    .tools-bottom-layout,
+    .tools-side {
+        display: contents;
     }
 
     .tools-bottom-layout > .tool-dropzone {
+        order: 1;
         grid-column: 1 / -1;
-        grid-row: 2;
         margin-top: 6px;
         min-height: 150px;
     }
 
+    /* Slot persegi: tinggi mengikuti lebar, jadi margin logo
+       vertikal sama dengan horizontalnya. */
     .tool-card-slot {
-        min-height: 56px;
+        min-height: 0;
+        aspect-ratio: 1;
     }
 }

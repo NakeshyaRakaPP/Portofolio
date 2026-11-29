@@ -412,7 +412,7 @@
     visibility: hidden;
     pointer-events: none;
     transform-origin: center;
-    will-change: left, top, width, height, transform, opacity;
+    will-change: transform, opacity;
 }
 
 .workbench-tool-actor.is-docked {
@@ -512,8 +512,8 @@
 
     .workbench-tool-actor:not(.is-docked) .tool-card {
         justify-content: center;
-        padding: 8px;
-        border-radius: 14px;
+        padding: 13%;
+        border-radius: 20%;
     }
 
     .workbench-tool-actor:not(.is-docked) .tool-logo {
@@ -521,6 +521,7 @@
         width: 74%;
         height: auto;
         aspect-ratio: 1;
+        border-radius: 10%;
     }
 
     .workbench-intro-card {

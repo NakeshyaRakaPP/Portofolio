@@ -307,12 +307,20 @@ export default function ToolsSection() {
       }
     };
 
+    let actorsWereInRange = true;
+    let lastBridge = -1;
+    let lastInRange = false;
     const paintActors = () => {
       rafId = null;
 
       const viewportWidth = window.innerWidth;
       const viewportHeight = window.innerHeight;
       const sectionRect = section.getBoundingClientRect();
+      const sectionInRange =
+        sectionRect.bottom > -200 &&
+        sectionRect.top < viewportHeight + 200;
+      if (!sectionInRange && !actorsWereInRange) return;
+      actorsWereInRange = sectionInRange;
       const shellRect = liveShell.getBoundingClientRect();
       const scene = introSceneRef.current;
       const sceneRect = scene?.getBoundingClientRect();
@@ -332,6 +340,10 @@ export default function ToolsSection() {
             (bridgeStart - shellRect.top) /
               Math.max(bridgeStart - bridgeEnd, 1)
           );
+
+      if (Math.abs(bridge - lastBridge) < 0.0005 && sectionInRange === lastInRange) return;
+      lastBridge = bridge;
+      lastInRange = sectionInRange;
 
       const dropProgress = smoothstep(0.7, 0.96, bridge);
       const liveCopyProgress = smoothstep(0.48, 0.86, bridge);
@@ -359,6 +371,13 @@ export default function ToolsSection() {
           bridge >= 0.995 ? 'auto' : 'none';
       }
 
+      /* Read every rect first, then write: interleaving layout
+         reads with style writes forces a reflow per card and
+         makes the dock animation stutter on phones. */
+      const targetRects = tools.map(tool =>
+        slotRefs.current[tool.id]?.getBoundingClientRect()
+      );
+
       tools.forEach((tool, index) => {
         const actor = actorRefs.current[tool.id];
         const anchor = introAnchorRefs.current[tool.id];
@@ -366,7 +385,7 @@ export default function ToolsSection() {
 
         if (!actor || !target) return;
 
-        const targetRect = target.getBoundingClientRect();
+        const targetRect = targetRects[index];
 
         const sourceX = Number(anchor?.dataset.actorX || 0);
         const sourceY = Number(anchor?.dataset.actorY || 0);
@@ -444,13 +463,24 @@ export default function ToolsSection() {
 
         actor.style.visibility =
           inSectionRange ? 'visible' : 'hidden';
-        actor.style.left = `${centerX}px`;
-        actor.style.top = `${centerY}px`;
-        actor.style.width = `${Math.max(width, 1)}px`;
-        actor.style.height = `${Math.max(height, 1)}px`;
+        /* Size rides the transform as a scale over the slot size
+           (written only when the slot size itself changes), and
+           position is a translate — no per-frame layout writes. */
+        const baseW = Math.max(targetRect.width, 1);
+        const baseH = Math.max(targetRect.height, 1);
+        if (actor.dataset.baseW !== String(baseW) || actor.dataset.baseH !== String(baseH)) {
+          actor.dataset.baseW = String(baseW);
+          actor.dataset.baseH = String(baseH);
+          actor.style.left = '0px';
+          actor.style.top = '0px';
+          actor.style.width = `${baseW}px`;
+          actor.style.height = `${baseH}px`;
+        }
         actor.style.transform = `
-          translate3d(-50%, -50%, 0)
+          translate3d(${centerX}px, ${centerY}px, 0)
+          translate(-50%, -50%)
           rotate(${rotation}deg)
+          scale(${Math.max(width, 1) / baseW}, ${Math.max(height, 1) / baseH})
         `;
         actor.style.opacity = selected ? '0' : String(impact);
         actor.style.pointerEvents =

@@ -67,6 +67,7 @@ export default function ToolWorkbenchIntro({
     );
 
     let rafId = null;
+    let lastFlight = -1;
 
     const paint = () => {
       rafId = null;
@@ -85,6 +86,11 @@ export default function ToolWorkbenchIntro({
         : clamp01(
             (viewportHeight - rect.top) / (viewportHeight * 0.92)
           );
+
+      /* Outside the flight window the scene is static; skip the
+         per-card writes until scroll brings it back. */
+      if (flight === lastFlight && (rect.bottom < -100 || rect.top > viewportHeight + 100)) return;
+      lastFlight = flight;
 
       const compact =
         window.innerWidth <= 767 ||
@@ -147,14 +153,21 @@ export default function ToolWorkbenchIntro({
         // Expose the exact scene coordinates to the single, portaled ToolCard
         // actor layer. This lets the same card travel from stack -> scatter ->
         // grid and reverse on upward scroll without visual cloning.
-        anchor.dataset.actorX = String(x);
-        anchor.dataset.actorY = String(y);
-        anchor.dataset.actorRotation = String(rotation);
-        anchor.dataset.actorScale = String(scale);
-        anchor.dataset.actorSpread = String(flightEase);
-        anchor.dataset.actorImpact = String(
-          clamp01(localFlight / (compact ? 0.12 : 0.3))
-        );
+        /* Attribute writes only when the value actually moved:
+           66 dataset writes per frame churn style recalc. */
+        const ds = anchor.dataset;
+        const nx = Math.round(x * 2) / 2;
+        const ny = Math.round(y * 2) / 2;
+        if (ds.actorX !== String(nx)) ds.actorX = String(nx);
+        if (ds.actorY !== String(ny)) ds.actorY = String(ny);
+        const nr = Math.round(rotation * 10) / 10;
+        if (ds.actorRotation !== String(nr)) ds.actorRotation = String(nr);
+        const ns = Math.round(scale * 1000) / 1000;
+        if (ds.actorScale !== String(ns)) ds.actorScale = String(ns);
+        const nsp = Math.round(flightEase * 1000) / 1000;
+        if (ds.actorSpread !== String(nsp)) ds.actorSpread = String(nsp);
+        const ni = Math.round(clamp01(localFlight / (compact ? 0.12 : 0.3)) * 1000) / 1000;
+        if (ds.actorImpact !== String(ni)) ds.actorImpact = String(ni);
       });
 
       const copyIn = smoothstep(0.3, 0.75, flight);

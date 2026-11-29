@@ -217,6 +217,13 @@
         margin-top: auto;
         align-self: flex-start;
     }
+
+    /* Card game: geseran overlay desktop (translateY 40%) tidak
+       berlaku di mobile — tanpa ini blok teksnya melorot dan
+       menyisakan ruang kosong di bawah thumbnail. */
+    .works-section .project-card.is-game .project-card-overlay {
+        transform: none;
+    }
 }
 
 /* =========================================================

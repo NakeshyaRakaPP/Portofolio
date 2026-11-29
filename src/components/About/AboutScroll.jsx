@@ -166,20 +166,58 @@ export default function AboutScroll() {
     }
 
     let ticking = false;
+    let lastSc = -1;
 
+    /* Geometry is measured once (and on resize), never per frame:
+       per-frame getBoundingClientRect calls interleaved with style
+       writes force repeated layout on phones and make the fall
+       stutter. Viewport-relative tops are derived from cached
+       document-absolute positions minus scrollY. */
+    let geo = null;
+    function measure() {
+      const sy = window.scrollY;
+      const absTop = el => el.getBoundingClientRect().top + sy;
+      geo = {
+        docTopAbs: absTop(doc),
+        docH: doc.offsetHeight,
+        dwell: seg && entry
+          ? Math.max(seg.offsetHeight - entry.offsetHeight, 0)
+          : 0,
+        figH: figure.offsetHeight || 340,
+        paraTops: paras.map(pr => absTop(pr.el)),
+        tagTops: tags.map(t => absTop(t)),
+        ghostSecs: ghosts.map(g => {
+          const r = g.parentElement.getBoundingClientRect();
+          return { top: r.top + sy, height: r.height };
+        }),
+        ctaTop: cta ? absTop(cta) : 0
+      };
+    }
+    measure();
+
+    let wasInRange = true;
+    let lastScrollY = -1;
     function update() {
       ticking = false;
       const vh = window.innerHeight;
       const scrollY = window.scrollY;
-      const docRect = doc.getBoundingClientRect();
-      const docH = doc.offsetHeight;
-      const docTopAbs = docRect.top + scrollY;
+      /* Far outside the section there is nothing to paint; run
+         once more on exit so the fixed layers hide, then stop. */
+      const inRange =
+        scrollY + vh > geo.docTopAbs - 300 &&
+        scrollY < geo.docTopAbs + geo.docH + 300;
+      if (!inRange && !wasInRange) return;
+      wasInRange = inRange;
+      if (scrollY === lastScrollY) return;
+      lastScrollY = scrollY;
+      const docTopAbs = geo.docTopAbs;
+      const docH = geo.docH;
+      const docRectTop = docTopAbs - scrollY;
+      const docRectBottom = docRectTop + docH;
       /* The entry dwells (sticky) for the first stretch of the doc;
          the fall's progress only starts once that dwell is spent, so
          every beat below keeps its approved pacing. */
-      const dwell = seg && entry
-        ? Math.max(seg.offsetHeight - entry.offsetHeight, 0)
-        : 0;
+      const dwell = geo.dwell;
       const max = docH - dwell - vh;
       const p = max > 0 ? clamp01((scrollY - docTopAbs - dwell) / max) : 0;
       /* Entry staging progress: 0 while the entry stage pins,
@@ -187,8 +225,8 @@ export default function AboutScroll() {
       const e = dwell > 0 ? clamp01((scrollY - docTopAbs) / dwell) : 1;
 
       /* Fixed world layers must never leak past this section. */
-      const presIn = clamp01((vh - docRect.top) / (vh * 0.25));
-      const presOut = docRect.bottom < -40 ? 0 : 1 - ss(0.94, 1.0, p);
+      const presIn = clamp01((vh - docRectTop) / (vh * 0.25));
+      const presOut = docRectBottom < -40 ? 0 : 1 - ss(0.94, 1.0, p);
 
       /* ---- entry staging: the opening copy fades in alone and
          rides the pinned stage; the figure then appears at the
@@ -204,7 +242,7 @@ export default function AboutScroll() {
       if (halo) halo.style.opacity = String(figIn);
 
       /* ---- the fall ---- */
-      const figH = figure.offsetHeight || 340;
+      const figH = geo.figH;
       /* The figure stands on the bottom edge of the screen
          itself: while the entry stage is pinned, his feet line
          sits at a fixed offset from the viewport's bottom edge,
@@ -245,13 +283,16 @@ export default function AboutScroll() {
         wF2 = ss(0.05, 0.16, p) * (1 - ss(0.955, 0.995, p));
       }
       poses.stand.style.opacity = String(wS * figIn);
-      poses.stand.style.width = `${70 * sc}px`;
       poses.tip.style.opacity = String(wT * figIn);
-      poses.tip.style.width = `${210 * sc}px`;
       poses.fall.style.opacity = String(wF * figIn);
-      poses.fall.style.width = `${210 * sc}px`;
       poses.fall2.style.opacity = String(wF2 * figIn);
-      poses.fall2.style.width = `${110 * sc}px`;
+      if (Math.abs(sc - lastSc) > 0.004) {
+        lastSc = sc;
+        poses.stand.style.width = `${70 * sc}px`;
+        poses.tip.style.width = `${210 * sc}px`;
+        poses.fall.style.width = `${210 * sc}px`;
+        poses.fall2.style.width = `${110 * sc}px`;
+      }
 
       /* ---- impact burst at the section boundary ---- */
       const bp = clamp01((scrollY - (docTopAbs + docH - vh - vh * 0.05)) / vh);
@@ -292,31 +333,31 @@ export default function AboutScroll() {
       const fallSpeed = Math.max(d * (1 - l), 0);
       streaks.forEach(st => {
         const y = ((p * st.sp * 2.6 + st.off) % 1.25) - 0.15;
-        st.el.style.top = `${y * 100}vh`;
+        st.el.style.transform = `translate3d(0, ${y * 100}vh, 0)`;
         st.el.style.opacity = String(fallSpeed * 0.75 * presOut);
       });
-      tags.forEach(t => {
-        t.classList.toggle('is-on', t.getBoundingClientRect().top < vh * 0.62);
+      tags.forEach((t, ti) => {
+        t.classList.toggle('is-on', geo.tagTops[ti] - scrollY < vh * 0.62);
       });
 
       /* ---- station copy lighting + chips ---- */
-      paras.forEach(pr => {
-        const r = pr.el.getBoundingClientRect();
+      paras.forEach((pr, pi) => {
+        const top = geo.paraTops[pi] - scrollY;
         const start = vh * 0.92;
         const end = vh * (window.innerWidth < 821 ? 0.58 : 0.40);
-        const local = clamp01((start - r.top) / (start - end));
+        const local = clamp01((start - top) / (start - end));
         const count = Math.floor(local * 1.04 * pr.words.length);
         if (count !== pr.lit) {
           pr.words.forEach((w, wi) => w.classList.toggle('lit', wi < count));
           pr.lit = count;
         }
-        const chipsOn = r.top < vh * 0.62;
+        const chipsOn = top < vh * 0.62;
         pr.chips.forEach(c => c.classList.toggle('is-on', chipsOn));
       });
 
-      ghosts.forEach(g => {
-        const sec = g.parentElement.getBoundingClientRect();
-        const mid = (sec.top + sec.height / 2 - vh / 2) / vh;
+      ghosts.forEach((g, gi) => {
+        const sec = geo.ghostSecs[gi];
+        const mid = (sec.top - scrollY + sec.height / 2 - vh / 2) / vh;
         g.style.transform = `translate3d(0, ${mid * -46}px, 0)`;
       });
 
@@ -332,7 +373,7 @@ export default function AboutScroll() {
       if (cta) {
         cta.classList.toggle(
           'is-on',
-          cta.getBoundingClientRect().top < vh * 0.88
+          geo.ctaTop - scrollY < vh * 0.88
         );
       }
     }
@@ -342,16 +383,27 @@ export default function AboutScroll() {
         ticking = true;
         requestAnimationFrame(update);
       }
-      update();
+    }
+
+    function onResize() {
+      measure();
+      onScroll();
     }
 
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
+    window.addEventListener('resize', onResize);
+    /* Late layout shifts (fonts, images above) move the cached
+       geometry; remeasure once everything settles. */
+    window.addEventListener('load', onResize);
+    if (document.fonts?.ready) document.fonts.ready.then(onResize);
+    const settleTimer = window.setTimeout(onResize, 1500);
     update();
 
     return () => {
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('load', onResize);
+      window.clearTimeout(settleTimer);
       cleanupNodes();
     };
   }, []);

@@ -1644,3 +1644,34 @@
         transform: scale(1);
     }
 }
+
+/* Touch targets: pagination dots keep their 8px look but get a
+   finger-sized hit area on coarse pointers. */
+@media (pointer: coarse) {
+    .logo-coverflow-pagination {
+        gap: 2px;
+    }
+
+    .logo-coverflow-pagination button {
+        width: 28px;
+        height: 28px;
+        background: transparent;
+        position: relative;
+    }
+
+    .logo-coverflow-pagination button::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: rgba(255,255,255,.15);
+        transform: translate(-50%, -50%);
+    }
+
+    .logo-coverflow-pagination button.is-active::after {
+        background: var(--accent-color, #ffb800);
+    }
+}

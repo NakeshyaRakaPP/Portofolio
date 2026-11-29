@@ -266,9 +266,16 @@ function runBeatLoop() {
   let lastFrameAt = performance.now();
   const history = [];
 
+  const heroEl = document.getElementById('hero-section');
   const frame = () => {
     raf = requestAnimationFrame(frame);
     if (muted || failed) {
+      musicState.bass = 0;
+      return;
+    }
+    /* The beat only drives the hero circle; skip the analyser
+       work while the hero is scrolled away. */
+    if (heroEl && window.scrollY > heroEl.offsetTop + heroEl.offsetHeight + 100) {
       musicState.bass = 0;
       return;
     }

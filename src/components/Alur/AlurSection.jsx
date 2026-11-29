@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import SceneChrome from '../common/SceneChrome';
 import alurShot1 from '../../img/case/alur-1.webp';
+import alurPoster from '../../img/thumbnail-alur.webp';
 import alurShot2 from '../../img/case/alur-2.webp';
 import alurShot3 from '../../img/case/alur-3.webp';
 import alurShot4 from '../../img/case/alur-4.webp';
@@ -76,6 +77,36 @@ export default function AlurSection() {
   const observerRef = useRef(null);
   const mergedCleanupRef = useRef(null);
   const [loaded, setLoaded] = useState(false);
+  const videoRef = useRef(null);
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
+  );
+
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 767px)');
+    const onChange = event => setIsMobile(event.matches);
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, []);
+
+  // Mobile shows a gameplay video instead of the playable demo:
+  // the game is a landscape board, so on a portrait phone the
+  // embed plays badly. The video only runs while visible.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return undefined;
+    const io = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) video.play().catch(() => {});
+          else video.pause();
+        });
+      },
+      { threshold: 0.35 }
+    );
+    io.observe(video);
+    return () => io.disconnect();
+  }, [isMobile]);
   const [frameHeight, setFrameHeight] = useState(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -237,7 +268,7 @@ export default function AlurSection() {
             </span>
           </div>
           <p className="alur-hero-pitch">
-{t('alurPitch')}
+{isMobile ? t('alurPitchMobile') : t('alurPitch')}
           </p>
           <div className="alur-genre-row" aria-label="Game details">
             <span>{t('alurChip1')}</span>
@@ -255,17 +286,22 @@ export default function AlurSection() {
           </div>
         </header>
 
+        {/* Mobile: frame demo/video ditahan dulu sampai ada referensi
+            video yang cocok; desktop tetap playable seperti semula. */}
+        {!isMobile && (
         <div className="alur-frame reveal in-up" data-delay="100" ref={frameRef}>
           <div className="alur-frame-bar">
             <div className="alur-frame-title">
               <img className="alur-frame-logo" src={alurLogo} alt="" aria-hidden="true" loading="lazy" />
-              <span>{t('alurFrameLabel')}</span>
-              <span className="alur-frame-sub">{t('alurFrameSub')}</span>
+              <span>{isMobile ? t('alurFrameLabelMobile') : t('alurFrameLabel')}</span>
+              {!isMobile && <span className="alur-frame-sub">{t('alurFrameSub')}</span>}
             </div>
             <div className="alur-frame-actions">
-              <button type="button" className="alur-frame-fullscreen" onClick={toggleFullscreen}>
-                {isFullscreen ? t('alurExitFullscreen') : t('alurFullscreen')} <i className="bi bi-arrows-fullscreen" aria-hidden="true" />
-              </button>
+              {!isMobile && (
+                <button type="button" className="alur-frame-fullscreen" onClick={toggleFullscreen}>
+                  {isFullscreen ? t('alurExitFullscreen') : t('alurFullscreen')} <i className="bi bi-arrows-fullscreen" aria-hidden="true" />
+                </button>
+              )}
               <a href={FULL_GAME_URL} target="_blank" rel="noreferrer">
                 {t('alurFullGame')} <i className="bi bi-box-arrow-up-right" aria-hidden="true" />
               </a>
@@ -275,6 +311,20 @@ export default function AlurSection() {
             </div>
           </div>
           <div className="alur-frame-stage">
+            {isMobile ? (
+              <video
+                ref={videoRef}
+                className="alur-frame-video"
+                src={`${import.meta.env.BASE_URL}videos/alur-demo.mp4`}
+                poster={alurPoster}
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                aria-label="ALUR gameplay video"
+              />
+            ) : (
+              <>
             {!loaded && (
               <div className="alur-frame-loading" role="status">
                 <span className="alur-frame-spinner" aria-hidden="true" />
@@ -292,9 +342,12 @@ export default function AlurSection() {
               onLoad={handleLoad}
               style={!isFullscreen && frameHeight ? { height: `${frameHeight}px` } : undefined}
             />
+              </>
+            )}
           </div>
-          <p className="alur-frame-hint">{t('alurPhoneHint')}</p>
+          {!isMobile && <p className="alur-frame-hint">{t('alurPhoneHint')}</p>}
         </div>
+        )}
 
         <div className="alur-features reveal in-up" data-delay="0">
           {features.map(([sprite, title, text]) => (
