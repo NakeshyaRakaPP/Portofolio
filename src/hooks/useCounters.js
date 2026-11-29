@@ -14,6 +14,10 @@ export function useCounters() {
         return;
       }
 
+      /* The rendered text is the final value (so a language
+         re-render cannot reset it to 0); the count-up starts
+         from 0 explicitly here. */
+      el.textContent = '0';
       const duration = 1500;
       const start = performance.now();
       let frame = 0;

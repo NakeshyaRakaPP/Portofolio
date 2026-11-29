@@ -12,9 +12,13 @@ export default function Stats() {
       <div className="container">
         <div className="row g-4">
           {stats.map((stat, index) => (
-            <div className="col-6 col-md-3" key={stat.label}>
+            /* Key by index, not label: the label changes with the
+               language, and a label key remounts the item — the
+               counter's DOM node (and its animated value) dies
+               with it. */
+            <div className="col-6 col-md-3" key={index}>
               <div className="stat-item text-center reveal in-up" data-delay={index * 100}>
-                <h3 className="stat-number"><span className="stat-count" data-count={stat.value}>0</span><span className="stat-suffix">{stat.suffix}</span></h3>
+                <h3 className="stat-number"><span className="stat-count" data-count={stat.value}>{stat.value}</span><span className="stat-suffix">{stat.suffix}</span></h3>
                 <p className="stat-label">{stat.label}</p>
               </div>
             </div>

@@ -310,6 +310,7 @@ export default function ToolsSection() {
     let actorsWereInRange = true;
     let lastBridge = -1;
     let lastInRange = false;
+    let lastPaintScrollY = -1;
     const paintActors = () => {
       rafId = null;
 
@@ -341,9 +342,17 @@ export default function ToolsSection() {
               Math.max(bridgeStart - bridgeEnd, 1)
           );
 
-      if (Math.abs(bridge - lastBridge) < 0.0005 && sectionInRange === lastInRange) return;
+      /* The actors are fixed-positioned, so they must be repainted
+         whenever the page scrolls — even when the bridge value is
+         pinned at 0 or 1 — or they detach from their slots. */
+      if (
+        Math.abs(bridge - lastBridge) < 0.0005 &&
+        sectionInRange === lastInRange &&
+        window.scrollY === lastPaintScrollY
+      ) return;
       lastBridge = bridge;
       lastInRange = sectionInRange;
+      lastPaintScrollY = window.scrollY;
 
       const dropProgress = smoothstep(0.7, 0.96, bridge);
       const liveCopyProgress = smoothstep(0.48, 0.86, bridge);

@@ -385,6 +385,28 @@ export default function AboutScroll() {
       }
     }
 
+    /* While the section is on screen, sample scrollY every frame
+       instead of trusting scroll events: on phones, momentum
+       scrolling can outrun scroll-event delivery, which makes
+       the figure lag and jump. The loop stops off screen. */
+    let loopRaf = 0;
+    const loop = () => {
+      loopRaf = requestAnimationFrame(loop);
+      update();
+    };
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          if (!loopRaf) loopRaf = requestAnimationFrame(loop);
+        } else if (loopRaf) {
+          cancelAnimationFrame(loopRaf);
+          loopRaf = 0;
+          update();
+        }
+      });
+    }, { rootMargin: '300px 0px' });
+    io.observe(doc);
+
     function onResize() {
       measure();
       onScroll();
@@ -404,6 +426,8 @@ export default function AboutScroll() {
       window.removeEventListener('resize', onResize);
       window.removeEventListener('load', onResize);
       window.clearTimeout(settleTimer);
+      io.disconnect();
+      if (loopRaf) cancelAnimationFrame(loopRaf);
       cleanupNodes();
     };
   }, []);
