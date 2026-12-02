@@ -13,12 +13,12 @@ import { useCursor } from '../../hooks/useCursor';
 /* A section's visual frame: a real screenshot when the
    study carries one (v95), the labelled placeholder
    panel otherwise. */
-function SectionVisual({ section, tall = false, revealClass = 'in-scale' }) {
+function SectionVisual({ section, studyTitle = '', tall = false, revealClass = 'in-scale' }) {
   const classes = `case-visual${tall ? ' case-visual-tall' : ''}${section.image ? ' case-visual-photo' : ''}${revealClass ? ` reveal ${revealClass}` : ''}`;
   return (
     <div className={classes} data-delay={revealClass ? '100' : undefined}>
       {section.image ? (
-        <img src={section.image} alt={section.imageAlt || section.title} loading="lazy" />
+        <img src={section.image} alt={section.imageAlt || `${studyTitle || document.title} — ${section.title}`} loading="lazy" />
       ) : (
         section.visual
       )}
@@ -43,7 +43,7 @@ function StandardSection({ section }) {
             <h2>{section.title}</h2>
             {section.paragraphs.map((paragraph, index) => <Paragraph key={index}>{paragraph}</Paragraph>)}
           </div>
-          <SectionVisual section={section} tall />
+          <SectionVisual section={section} studyTitle={section.studyTitle} tall />
         </div>
       </section>
     );
@@ -59,7 +59,7 @@ function StandardSection({ section }) {
             {section.paragraphs.map((paragraph, index) => <Paragraph key={index}>{paragraph}</Paragraph>)}
           </div>
           <div className={`col-lg-6 reveal ${section.reverse ? 'order-lg-1 in-left' : 'in-right'}`} data-delay="150">
-            <SectionVisual section={section} revealClass="" />
+            <SectionVisual section={section} studyTitle={section.studyTitle} revealClass="" />
           </div>
         </div>
       </div>

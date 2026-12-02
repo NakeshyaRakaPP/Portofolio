@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://nakeshyarakapp.github.io/Portofolio/sitemap.xml

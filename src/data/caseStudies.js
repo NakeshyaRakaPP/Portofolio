@@ -27,6 +27,10 @@ import relaskaCase1 from '../img/case/relaska-1.webp';
 import relaskaCase2 from '../img/case/relaska-2.webp';
 import relaskaCase3 from '../img/case/relaska-3.webp';
 import relaskaCase4 from '../img/case/relaska-4.webp';
+import khitananCase1 from '../img/case/khitanan-1.webp';
+import khitananCase2 from '../img/case/khitanan-2.webp';
+import khitananCase3 from '../img/case/khitanan-3.webp';
+import khitananCase4 from '../img/case/khitanan-4.webp';
 
 export const caseStudies = {
   bem: {
@@ -520,6 +524,80 @@ export const caseStudies = {
         ['Live', 'Playable di Browser']
       ]
     },
+    next: { href: 'case-study-khitanan.html', label: 'Next Case Study: Walimatul Khitan Rasya' }
+  },
+  khitanan: {
+    eyebrow: 'Case Study — 03 // Digital Invitation',
+    title: 'Walimatul Khitan Rasya — Digital Invitation',
+    meta: [
+      ['Role', 'Designer & Developer — Built End to End'],
+      ['Timeline', '2026'],
+      ['Focus', 'Interactive Invitation, Mobile UX, Event Storytelling'],
+      ['Tools', 'HTML, CSS, JavaScript, Bootstrap'],
+      ['Repository', 'Public — Seikarsa origin project']
+    ],
+    sections: [
+      {
+        number: '01 // PROBLEM',
+        title: 'A Printed Invitation Cannot Carry the Whole Event',
+        paragraphs: [
+          'Undangan acara keluarga sering berhenti sebagai gambar atau teks yang diteruskan dari chat ke chat. Informasi penting — waktu, lokasi, rangkaian acara, galeri, sampai tanda kasih — tercecer dan mudah terlewat.',
+          'Walimatul Khitan Rasya membutuhkan satu halaman yang terasa personal sejak pertama dibuka: tamu disambut seperti menerima undangan sungguhan, lalu dipandu membuka isi acara tanpa harus mencari informasi di banyak tempat.'
+        ],
+        visual: 'Cover — Digital Envelope & Personal Greeting',
+        image: khitananCase1,
+      },
+      {
+        number: '02 // PROCESS',
+        title: 'Opening the Invitation as an Experience',
+        reverse: true,
+        paragraphs: [
+          'Pengalaman dimulai dari amplop digital. Tamu menekan segel, kertas undangan muncul, lalu tombol Buka Undangan membuka halaman utama dan memulai musik. Urutan kecil ini membuat undangan terasa hidup, bukan sekadar halaman informasi.',
+          'Setelah terbuka, hero menampilkan nama Rasya dengan visual islami hijau-emas, foto berbingkai, dan identitas acara yang langsung terbaca di layar ponsel.'
+        ],
+        visual: 'Hero — Emerald, Gold & Event Identity',
+        image: khitananCase2,
+      },
+      {
+        number: '03 // SOLUTION',
+        title: 'Every Guest Need in One Scroll',
+        paragraphs: [
+          'Seluruh kebutuhan tamu disusun dalam satu alur scroll: countdown menuju hari acara, rangkaian Prosesi Khitan dan Resepsi, tombol peta untuk lokasi, galeri foto, serta bagian tanda kasih dengan tombol salin rekening dan WhatsApp.',
+          'Setiap bagian dibuat ringkas agar mudah dibaca di ponsel, karena undangan digital hampir selalu dibuka dari chat dan dibaca sambil bergerak.'
+        ],
+        visual: 'Sections — Countdown, Schedule, Maps & Gallery',
+        image: khitananCase3,
+      },
+      {
+        number: '04 // IMPLEMENTATION',
+        title: 'The Origin of Seikarsa',
+        full: true,
+        paragraphs: [
+          'Project ini dibangun sebagai undangan statis HTML, CSS, dan JavaScript dengan Bootstrap, audio latar, animasi scroll, countdown, dan interaksi salin rekening. Struktur ini kemudian menjadi cikal bakal Seikarsa, layanan template undangan digital yang sedang dikembangkan bersama tim.',
+          'Versi showcase-nya dipoles lebih mewah: cover dan hero dibuat lebih berkelas, background halus dipasang di section lain, dan isi kertas amplop dirapikan agar tetap terbaca tanpa overlap di layar kecil.'
+        ],
+        visual: 'Showcase — Luxury Polish for Product Presentation',
+        image: khitananCase4,
+      }
+    ],
+    result: {
+      number: '05 // RESULT',
+      title: 'A Live Invitation That Became a Product Seed',
+      paragraphs: [
+        'Undangan ini live dan dapat dibuka langsung oleh tamu: amplop terbuka, musik berjalan, countdown tampil, peta dan WhatsApp dapat diakses, dan tombol salin rekening bekerja dari halaman yang sama.',
+        'Insight: undangan digital yang baik bukan hanya memindahkan teks undangan ke web. Ia harus meniru rasa menerima undangan — dibuka, dibaca, lalu ditindaklanjuti — dalam satu pengalaman yang utuh.'
+      ],
+      metrics: [
+        ['1', 'Halaman Undangan Utuh'],
+        ['6+', 'Fitur Tamu Terintegrasi'],
+        ['100%', 'Mobile-First Experience']
+      ]
+    },
+    links: [
+      { href: 'https://nakeshyarakapp.github.io/khitanan-rasya/', label: 'View Live Invitation' },
+      { href: 'https://github.com/NakeshyaRakaPP/khitanan-rasya', label: 'View Source Code' }
+    ],
     next: { href: 'case-study-bem.html', label: 'Next Case Study: Website BEM LP3I' }
   }
+
 };

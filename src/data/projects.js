@@ -265,7 +265,7 @@ export const softwareProjects = [
     descriptionEn: 'A CodeIgniter 4 + MySQL point-of-sale upgraded to multi-location: 2 warehouses + 1 store, with maker-checker stock transfers, per-location purchase orders, and automatic restock recommendations.',
     tags: ['CodeIgniter 4', '2026', 'Multi-location Inventory'],
     image: assets.kamelaThumb,
-    imageAlt: 'Thumbnail Proyek KAMELA'
+    imageAlt: 'KAMELA multi-location POS dashboard with stock per location'
   },
   {
     id: 'conspack',
@@ -275,7 +275,7 @@ export const softwareProjects = [
     descriptionEn: 'A Laravel asset reporting system for Telkom Infrastruktur Indonesia: reads warehouse data and exports it into the official Conspack Excel templates (48 sheets), reports F-9.1 & F-11.',
     tags: ['Laravel', '2026', 'Data Warehouse'],
     image: assets.conspackThumb,
-    imageAlt: 'Thumbnail Proyek Conspack'
+    imageAlt: 'Conspack asset reporting workflow from warehouse data to Excel templates'
   },
   {
     id: 'relaska',
@@ -285,7 +285,7 @@ export const softwareProjects = [
     descriptionEn: 'A Laravel computer store with a Linear Regression Price Trend Radar: each component price direction is predicted from 6 months of history, complete with catalog and checkout flow. The interactive PC Builder is in development.',
     tags: ['Laravel', '2026', 'Linear Regression'],
     image: assets.relaskaThumb,
-    imageAlt: 'Thumbnail Proyek RELASKA'
+    imageAlt: 'RELASKA computer store catalog with PC price trend radar'
   },
   {
     id: 'companion',
@@ -295,7 +295,7 @@ export const softwareProjects = [
     descriptionEn: 'A Windows desktop companion (WinForms + WebView2): fan-out launcher, file shelf & clipboard history, a music player with lyrics, and notifications — an HTML/CSS interface built pixel-faithful from Figma designs.',
     tags: ['C# WinForms', '2026', 'WebView2'],
     image: assets.companionThumb,
-    imageAlt: 'Thumbnail Herta Companion'
+    imageAlt: 'Herta Companion desktop app with shelf, music, lyrics, and notifications'
   },
   {
     id: 'registrasi',
@@ -306,7 +306,7 @@ export const softwareProjects = [
     descriptionEn: 'A patient-first hospital registration app: view doctor schedules, book online, check in with a QR or booking code, and keep an active queue card on the home screen. A Management Information Systems midterm project.',
     tags: ['CodeIgniter 4', '2026', 'Queue System'],
     image: assets.registrasiThumb,
-    imageAlt: 'Thumbnail Aplikasi Registrasi Pasien RS'
+    imageAlt: 'Hospital patient registration app with online queue and booking'
   },
   {
     id: 'alur',
@@ -316,8 +316,18 @@ export const softwareProjects = [
     descriptionEn: 'A puzzle game about assembling system flows: place machines, connect belts, run the flow, and hit the target output exactly. 24 levels across 5 real-system worlds — bakery, parcel hub, warehouse, assembly plant, and airport — complete with Pio tutorial and Systems Notes.',
     tags: ['React + TypeScript', '2026', 'Playable Game'],
     image: assets.alurThumb,
-    imageAlt: 'Thumbnail game ALUR',
+    imageAlt: 'ALUR system-flow puzzle gameplay board with machines and belts',
     game: true
+  },
+  {
+    id: 'khitanan',
+    href: 'case-study-khitanan.html',
+    title: 'Walimatul Khitan Rasya — Digital Invitation',
+    description: 'Undangan digital interaktif yang dibangun sendiri dan menjadi cikal bakal Seikarsa: amplop digital, musik, countdown, galeri, rangkaian acara, peta, dan tanda kasih dalam satu pengalaman mobile-first.',
+    descriptionEn: 'An interactive digital invitation built end to end and the origin of Seikarsa: a digital envelope, music, countdown, gallery, event schedule, maps, and gift actions in one mobile-first experience.',
+    tags: ['HTML/CSS/JS', '2026', 'Digital Invitation'],
+    image: assets.khitananThumb,
+    imageAlt: 'Digital invitation with envelope opening and mobile invitation hero'
   }
 ];
 

@@ -15,7 +15,7 @@ export default function App() {
 function PageRouter() {
   const page = document.body.dataset.page || 'home';
 
-  const caseStudyIds = ['relaska', 'bem', 'kamela', 'conspack', 'companion', 'registrasi', 'alur'];
+  const caseStudyIds = ['relaska', 'bem', 'kamela', 'conspack', 'companion', 'registrasi', 'alur', 'khitanan'];
   if (caseStudyIds.includes(page)) return <CaseStudyPage studyId={page} />;
 
   if (page.startsWith('logo-')) {
